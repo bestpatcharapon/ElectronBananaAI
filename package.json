@@ -1,11 +1,11 @@
 {
-  "name": "angular-electron",
+  "name": "sandclock",
   "version": "4.1.0",
-  "description": "Angular 6 with Electron (Typescript + SASS + Hot Reload)",
+  "description": "Time Tracking software made simple",
   "homepage": "https://github.com/maximegris/angular-electron",
   "author": {
-    "name": "Maxime GRIS",
-    "email": "maxime.gris@gmail.com"
+    "name": "Banana Coding",
+    "email": "hello@bananacoding.com"
   },
   "keywords": [
     "angular",
