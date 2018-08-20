@@ -2,6 +2,13 @@
   <table class="center">
     <tbody>
       <tr>
+        <td><h2 class="center">Work's Name</h2></td>
+        <td>
+          <input type="text" [(ngModel)]="projectName" disabled="{{inputDisable}}" placeholder="Input here">
+        </td>
+        <td><button (click)="saveName()">{{ buttonName }}</button></td>
+      </tr>
+      <tr>
         <td></td>
         <td><h1 class="title center">{{ display }}</h1></td>
         <td></td>

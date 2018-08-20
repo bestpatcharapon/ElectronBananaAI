@@ -1,4 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+const Store = require('../../../../store.js');
+
+const store = new Store({
+  configName: 'projectTimer',
+  defaults: {
+    projectName: 'StopWatch'
+  }
+});
 
 @Component({
   selector: 'app-home',
@@ -6,7 +14,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
-  private running;
+  private running: boolean;
   private display;
   private interval;
 
@@ -14,10 +22,16 @@ export class HomeComponent implements OnInit {
   private minutes;
   private seconds;
 
+  private projectName: string;
+  private inputDisable: boolean;
+  private buttonName: string;
+
   constructor() {}
 
   ngOnInit() {
+    this.inputDisable = false;
     this.running = false;
+    this.buttonName = 'Save';
     this.resetTime();
     this.displayTime();
   }
@@ -39,9 +53,19 @@ export class HomeComponent implements OnInit {
   }
 
   stopTimer() {
+    // Save Name and Time
+    store.set(this.projectName, this.display);
+
+    // Timer Field
     this.running = false;
     this.resetTime();
     this.displayTime();
+    
+    // Input Field
+    this.inputDisable = false;
+    this.buttonName = 'Save';
+    this.projectName = '';
+
     clearInterval(this.interval);
   }
 
@@ -72,6 +96,16 @@ export class HomeComponent implements OnInit {
 
   formatTime(time) {
     return time.toString().padStart(2, '0');
+  }
+
+  saveName() {
+    if (this.buttonName === 'Edit'){
+      this.inputDisable = false;
+      this.buttonName = 'Save';
+    } else {
+      this.inputDisable = true;
+      this.buttonName = 'Edit';
+    }
   }
 
 }
