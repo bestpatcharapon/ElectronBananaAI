@@ -1,5 +1,16 @@
 <div class="container">
-  <h1 class="title">
-    {{ 'PAGES.HOME.TITLE' | translate }}
-  </h1>
+  <table class="center">
+    <tbody>
+      <tr>
+        <td></td>
+        <td><h1 class="title center">{{ display }}</h1></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><button (click)="startTimer()">Start</button></td>
+        <td><button (click)="pauseTimer()">Pause</button></td>
+        <td><button (click)="stopTimer()">Stop</button></td>
+      </tr>
+    </tbody>
+  </table>
 </div>

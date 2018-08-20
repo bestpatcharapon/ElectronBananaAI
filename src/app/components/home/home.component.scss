@@ -10,8 +10,27 @@
 
   .title {
     color: white;
-    margin:0;
-    padding:50px 20px;
+    font-size: 50px;
+  }
+
+  button {
+    font-size: 20px;
+    width: 100px;
+    height: 50px;
+    margin: 10px;
+    color: #e2e2e2;
+    background: #333;
+    border: 0px;
+    border-radius: 10px;
+  }
+
+  button:hover {
+    color: white;
+    background: #a0a0a0;
+  }
+
+  .center {
+    text-align: center;
   }
 
 }
