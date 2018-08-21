@@ -9,9 +9,38 @@
   background-size: cover; /* version standardisée */
 
   .title {
+    font-size: 50px;
+  }
+
+  input {
+    font-size: 20px;
+    width: 200px;
+    height: 50px;
+    background: #ffffff;
+    border: 0px;
+    border-radius: 10px;
+    padding-left: 10px;
+  }
+
+  button {
+    font-size: 20px;
+    width: 100px;
+    height: 50px;
+    margin: 10px;
+    color: #e2e2e2;
+    background: #333;
+    border: 0px;
+    border-radius: 10px;
+  }
+
+  button:hover {
     color: white;
-    margin:0;
-    padding:50px 20px;
+    background: #a0a0a0;
+  }
+
+  .center {
+    color: white;
+    text-align: center;
   }
 
 }
