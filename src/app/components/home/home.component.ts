@@ -20,10 +20,10 @@ export class HomeComponent implements OnInit {
   private seconds;
   private running: boolean;
 
-  public display;
-  public projectName: string;
-  public inputDisable: boolean;
-  public buttonName: string;
+  display;
+  projectName: string;
+  inputDisable: boolean;
+  buttonName: string;
 
   constructor() {}
 
