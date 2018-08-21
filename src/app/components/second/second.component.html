@@ -1,0 +1,17 @@
+<div class="container">
+  <a class="button" routerLink="/">Back To Timer</a>
+  <div class="table_area">
+    <table>
+      <tbody>
+        <!-- All & Update -->
+        <tr *ngFor="let myData of myDatas">
+          <td><input type="text" [(ngModel)]="myData.userId"></td>
+          <td><input type="text" [(ngModel)]="myData.id"></td>
+          <td><input type="text" [(ngModel)]="myData.title"></td>
+          <td><input type="text" [(ngModel)]="myData.completed"></td><br>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+

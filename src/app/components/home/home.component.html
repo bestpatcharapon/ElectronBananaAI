@@ -1,23 +1,50 @@
 <div class="container">
-  <table class="center">
+  <div>
+    <table class="center">
+      <tbody>
+        <tr>
+          <td></td>
+          <td><a class="button" routerLink="/second">Go To API Test</a></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><h2 class="center">Work's Name</h2></td>
+          <td>
+            <input type="text" [(ngModel)]="projectName" disabled="{{inputDisable}}" placeholder="Input here">
+          </td>
+          <td><button (click)="saveName()">{{ buttonName }}</button></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><h1 class="title center">{{ display }}</h1></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><button (click)="startTimer()">Start</button></td>
+          <td><button (click)="pauseTimer()">Pause</button></td>
+          <td><button (click)="stopTimer()">Stop</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <thead>
+      <tr>
+        <th><h2 class="center">List of Work</h2></th>
+        <th><h2 class="center">Time</h2></th>
+      </tr>
+    </thead>
     <tbody>
-      <tr>
-        <td><h2 class="center">Work's Name</h2></td>
-        <td>
-          <input type="text" [(ngModel)]="projectName" disabled="{{inputDisable}}" placeholder="Input here">
-        </td>
-        <td><button (click)="saveName()">{{ buttonName }}</button></td>
-      </tr>
-      <tr>
-        <td></td>
-        <td><h1 class="title center">{{ display }}</h1></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td><button (click)="startTimer()">Start</button></td>
-        <td><button (click)="pauseTimer()">Pause</button></td>
-        <td><button (click)="stopTimer()">Stop</button></td>
+      <tr *ngFor="let myData of workarray">
+        <td><input class="report" type="text" [(ngModel)]="myData.name"></td>
+        <td><input class="report" type="text" [(ngModel)]="myData.time"></td>
       </tr>
     </tbody>
-  </table>
+  </div>
+  
 </div>
+
+
+
+
+

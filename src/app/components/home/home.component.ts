@@ -3,9 +3,7 @@ const Store = require('../../../../store.js');
 
 const store = new Store({
   configName: 'projectTimer',
-  defaults: {
-    projectName: 'StopWatch'
-  }
+  defaults: { projectCount: 0; }
 });
 
 @Component({
@@ -18,7 +16,10 @@ export class HomeComponent implements OnInit {
   private hours;
   private minutes;
   private seconds;
+  private count;
   private running: boolean;
+  private pause: boolean;
+  private workarray: { name: string, time: string }[] = [];
 
   display;
   projectName: string;
@@ -30,55 +31,82 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.inputDisable = false;
     this.running = false;
+    this.pause = false;
     this.buttonName = 'Save';
     this.resetTime();
     this.displayTime();
+    this.displayProject();
   }
 
   startTimer() {
-    if (!this.running) {
+    if (!this.running || this.pause) {
       this.running = true;
+      this.pause = false;
       this.interval = setInterval( r => {
         this.seconds += 1;
         this.calculateTime();
         this.displayTime();
-      }, 1000);
+      }, 10);
     }
   }
 
   pauseTimer() {
-    this.running = false;
+    this.pause = true;
     clearInterval(this.interval);
   }
 
   stopTimer() {
-    // Save Name and Time
-    store.set(this.projectName, this.display);
+    if (this.running) {
+      // Save Name and Time
+      this.count = store.get('projectCount');
+      this.convertToMyFormat();
+      this.displayTime();
+      store.set(this.count, { name: '' + this.projectName, time: this.display });
+      store.set('projectCount', this.count += 1);
 
-    // Timer Field
-    this.running = false;
-    this.resetTime();
-    this.displayTime();
-    
-    // Input Field
-    this.inputDisable = false;
-    this.buttonName = 'Save';
-    this.projectName = '';
+      // Timer Field
+      this.running = false;
+      this.resetTime();
+      this.displayTime();
 
-    clearInterval(this.interval);
+      // Input Field
+      this.inputDisable = false;
+      this.buttonName = 'Save';
+      this.projectName = '';
+
+      clearInterval(this.interval);
+      this.displayProject();
+    }
+  }
+
+  displayProject() {
+    this.count = store.get('projectCount');
+    var result;
+
+    for (var i = 0; i < this.count; i++) {
+      result = store.get(i);
+      this.workarray[i] = store.get(i);
+      console.log(this.workarray[i].time);
+    }
   }
 
   calculateTime() {
-      // 60 seconds to minute
-      if (this.seconds >= 60) {
-          this.minutes += 1;
-          this.seconds = 0;
-      }
-      // 60 minutes to hour
-      if (this.minutes >= 60) {
-          this.hours += 1;
-          this.minutes = 0;
-      }
+    // 60 seconds to minute
+    if (this.seconds >= 60) {
+        this.minutes += 1;
+        this.seconds = 0;
+    }
+    // 60 minutes to hour
+    if (this.minutes >= 60) {
+        this.hours += 1;
+        this.minutes = 0;
+    }
+  }
+
+  convertToMyFormat() {
+    this.hours = Math.floor(this.hours * 1.67);
+    this.minutes = Math.floor(this.minutes * 1.67);
+    this.seconds = Math.floor(this.minutes * 1.67);
   }
 
   resetTime() {
@@ -98,7 +126,7 @@ export class HomeComponent implements OnInit {
   }
 
   saveName() {
-    if (this.buttonName === 'Edit'){
+    if (this.buttonName === 'Edit') {
       this.inputDisable = false;
       this.buttonName = 'Save';
     } else {
