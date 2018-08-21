@@ -14,17 +14,16 @@ const store = new Store({
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
-  private running: boolean;
-  private display;
   private interval;
-
   private hours;
   private minutes;
   private seconds;
+  private running: boolean;
 
-  private projectName: string;
-  private inputDisable: boolean;
-  private buttonName: string;
+  public display;
+  public projectName: string;
+  public inputDisable: boolean;
+  public buttonName: string;
 
   constructor() {}
 
