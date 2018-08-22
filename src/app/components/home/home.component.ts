@@ -3,7 +3,7 @@ const Store = require('../../../../store.js');
 
 const store = new Store({
   configName: 'projectTimer',
-  defaults: { projectCount: 0; }
+  defaults: { projectCount: 0 }
 });
 
 @Component({
@@ -19,12 +19,12 @@ export class HomeComponent implements OnInit {
   private count;
   private running: boolean;
   private pause: boolean;
-  private workarray: { name: string, time: string }[] = [];
 
   display;
   projectName: string;
   inputDisable: boolean;
   buttonName: string;
+  workarray: { name: string, time: string }[] = [];
 
   constructor() {}
 

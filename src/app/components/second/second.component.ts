@@ -10,7 +10,7 @@ import { MyDataService } from '../../providers/my_data.service';
 })
 
 export class SecondComponent implements OnInit {
-  private myDatas: any;
+  myDatas: any;
   constructor(private myDataService: MyDataService) {}
 
   ngOnInit() {
