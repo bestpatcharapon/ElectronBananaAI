@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-const Store = require('../../../../store.js');
+import Store from '../../../../store.js';
+import { MyDataService } from '../../providers/my_data.service';
+import * as moment from 'moment';
 
 const store = new Store({
   configName: 'projectTimer',
@@ -9,130 +11,160 @@ const store = new Store({
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+  styleUrls: ['./home.component.scss'],
+  providers: [ MyDataService ]
 })
 export class HomeComponent implements OnInit {
-  private interval;
-  private hours;
-  private minutes;
-  private seconds;
   private count;
-  private running: boolean;
-  private pause: boolean;
 
-  display;
+  currDate;
+  displayDate;
+  displayTime;
+  projectArray: any;
+  time: string;
+  note: string;
   projectName: string;
-  inputDisable: boolean;
-  buttonName: string;
-  workarray: { name: string, time: string }[] = [];
+  workarray: Array<{time: number, project: string, note: string, displayTime: string, active: boolean, date: any}>;
 
-  constructor() {}
+  constructor(private myDataService: MyDataService) {}
 
   ngOnInit() {
-    this.inputDisable = false;
-    this.running = false;
-    this.pause = false;
-    this.buttonName = 'Save';
-    this.resetTime();
-    this.displayTime();
+    this.workarray = [];
+    this.getAll();
+    this.setInputField();
     this.displayProject();
+    this.activeTimer();
+    this.currDate = moment(new Date());
+    this.displayDate = this.currDate.format('DD MMM YYYY');
   }
 
-  startTimer() {
-    if (!this.running || this.pause) {
-      this.running = true;
-      this.pause = false;
-      this.interval = setInterval( r => {
-        this.seconds += 1;
-        this.calculateTime();
-        this.displayTime();
-      }, 10);
-    }
+  activeTimer() {
+    setInterval( r => {
+      this.workarray.filter(it => it.active)
+        .map(it => {
+          it.time = +it.time + 1;
+          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+        });
+    }, 1000);
   }
 
-  pauseTimer() {
-    this.pause = true;
-    clearInterval(this.interval);
+  getAll() {
+    this.myDataService.getData().subscribe(resp => {
+      console.log(resp);
+      this.projectArray = resp;
+    }, e => {
+      console.log(e);
+    });
   }
 
-  stopTimer() {
-    if (this.running) {
-      // Save Name and Time
-      this.count = store.get('projectCount');
-      this.convertToMyFormat();
-      this.displayTime();
-      store.set(this.count, { name: '' + this.projectName, time: this.display });
-      store.set('projectCount', this.count += 1);
-
-      // Timer Field
-      this.running = false;
-      this.resetTime();
-      this.displayTime();
-
-      // Input Field
-      this.inputDisable = false;
-      this.buttonName = 'Save';
-      this.projectName = '';
-
-      clearInterval(this.interval);
-      this.displayProject();
-    }
+  setInputField() {
+    this.projectName = null;
+    this.note = null;
+    this.time = null;
   }
 
   displayProject() {
     this.count = store.get('projectCount');
-    var result;
-
-    for (var i = 0; i < this.count; i++) {
-      result = store.get(i);
+    for (let i = 0; i < this.count; i++) {
+      // this.workarray[i] = store.get(i + this.currDate.format('YYYYMMDD'));
       this.workarray[i] = store.get(i);
-      console.log(this.workarray[i].time);
     }
+    console.log(this.workarray);
+    this.workarray.map(it => {
+      it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+    });
   }
 
-  calculateTime() {
-    // 60 seconds to minute
-    if (this.seconds >= 60) {
-        this.minutes += 1;
-        this.seconds = 0;
-    }
-    // 60 minutes to hour
-    if (this.minutes >= 60) {
-        this.hours += 1;
-        this.minutes = 0;
-    }
+  calculateSecondToDisplay(second) {
+    if (second == null) { second = 0; }
+    const hour = Math.floor(second / 3600);
+    const minute = Math.floor((second % 3600) / 36);
+    return hour + ':' + minute.toString().padStart(2, '0');
   }
 
-  convertToMyFormat() {
-    this.hours = Math.floor(this.hours * 1.67);
-    this.minutes = Math.floor(this.minutes * 1.67);
-    this.seconds = Math.floor(this.minutes * 1.67);
-  }
-
-  resetTime() {
-    this.hours = 0;
-    this.minutes = 0;
-    this.seconds = 0;
-  }
-
-  displayTime() {
-    this.display = this.formatTime(this.hours) +
-      ':' + this.formatTime(this.minutes) +
-      ':' + this.formatTime(this.seconds);
-  }
-
-  formatTime(time) {
-    return time.toString().padStart(2, '0');
-  }
-
-  saveName() {
-    if (this.buttonName === 'Edit') {
-      this.inputDisable = false;
-      this.buttonName = 'Save';
+  calculateTimeToSecond() {
+    let front;
+    let back;
+    if (this.time.toString().search(':') === 1) {
+      this.time = this.time.toString().replace(':', '.');
+      front = Math.floor(+this.time) * 3600;
+      back = +(+this.time % 1).toFixed(2) * 6000;
+      return front + back;
     } else {
-      this.inputDisable = true;
-      this.buttonName = 'Edit';
+      front = Math.floor(+this.time) * 3600;
+      back = +(+this.time % 1).toFixed(2) * 3600;
+      return front + back;
     }
+  }
+
+  filterToSaveNewTimeEntry() {
+    let checkFilter = false;
+    this.workarray.filter(it => it.project === this.projectName &&
+      it.note === this.note && it.date === this.currDate.format('YYYYMMDD'))
+      .map(it => {
+        this.startAndStopTimer(it);
+        checkFilter = true;
+      });
+
+    return checkFilter;
+  }
+
+  saveNewTimeEntry() {
+    if (!this.filterToSaveNewTimeEntry()) {
+      // Save Name and Time
+      this.workarray.map((it) => {
+          it.active = false;
+      });
+
+      this.count = store.get('projectCount');
+      store.set(this.count, { project: this.projectName ,
+          note: this.note, time: this.calculateTimeToSecond(), displayTime: '', active: true, date: this.currDate.format('YYYYMMDD')});
+      store.set('projectCount', this.count += 1);
+    }
+
+    // set empty to Input Field
+    this.setInputField();
+
+    this.displayProject();
+  }
+
+
+  startAndStopTimer(myData) {
+    if (myData.active) {
+      myData.active = !myData.active;
+
+      let i = 0;
+      for (const entry of this.workarray) {
+        store.set(i, { project: entry.project ,
+          note: entry.note, time: entry.time, displayTime: '', active: false, date: entry.date});
+          i += 1;
+      }
+
+      // set empty to Input Field
+      this.setInputField();
+
+      this.displayProject();
+    } else {
+      this.workarray.map((it) => {
+        it.active = false;
+      });
+
+      myData.active = true;
+    }
+  }
+
+  prevDay() {
+    this.currDate = moment(this.currDate.add(-1, 'days'));
+    this.displayDate = this.currDate.format('DD MMM YYYY');
+  }
+
+  nextDay() {
+    this.currDate = moment(this.currDate.add(1, 'days'));
+    this.displayDate = this.currDate.format('DD MMM YYYY');
+  }
+
+  checkDate() {
+    return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
   }
 
 }
