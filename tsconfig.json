@@ -16,6 +16,10 @@
       "es2016",
       "es2015",
       "dom"
-    ]
+    ],
+    "baseUrl": "src",
+    "paths": {
+      "root/*": ["app/*"]
+    }
   }
 }

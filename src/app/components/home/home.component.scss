@@ -12,7 +12,21 @@
     font-size: 50px;
   }
 
+  div {
+    margin-left: 30px;
+  }
+
   input {
+    font-size: 20px;
+    width: 200px;
+    height: 50px;
+    background: #ffffff;
+    border: 0px;
+    border-radius: 10px;
+    padding-left: 10px;
+  }
+
+  select {
     font-size: 20px;
     width: 200px;
     height: 50px;
@@ -41,6 +55,30 @@
   .center {
     color: white;
     text-align: center;
+  }
+
+  .button {
+    background-color: #008CBA;
+    width: 120px;
+    height: 25px;
+    color: white;
+    padding: 15px;
+    font-size: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .report {
+    margin: 5px;
+  }
+
+  span {
+    font-size: 3em; 
+    color: white;
+    margin-left: 15px;
   }
 
 }
