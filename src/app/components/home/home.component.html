@@ -4,7 +4,7 @@
       <tbody>
         <tr>
           <td></td>
-          <td><a class="button" routerLink="/second">Go To API Test</a></td>
+          <td><button (click)="testSendData()">Send API Test</button></td>
           <td></td>
         </tr>
 
@@ -13,8 +13,8 @@
           <td>
             <select name="project" [(ngModel)]="projectName">
               <option *ngFor="let myData of projectArray" 
-                  [value]="myData.title">
-                  {{ myData.title }}
+                  [value]="myData.name">
+                  {{ myData.name }}
               </option>
             </select>
           </td>

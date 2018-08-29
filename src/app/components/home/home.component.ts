@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import Store from '../../../../store.js';
 import { MyDataService } from '../../providers/my_data.service';
+import { Work } from '../model/workarray';
 import * as moment from 'moment';
 
 const store = new Store({
@@ -24,7 +25,7 @@ export class HomeComponent implements OnInit {
   time: string;
   note: string;
   projectName: string;
-  workarray: Array<{time: number, project: string, note: string, displayTime: string, active: boolean, date: any}>;
+  workarray: Array<Work>;
 
   constructor(private myDataService: MyDataService) {}
 
@@ -165,6 +166,14 @@ export class HomeComponent implements OnInit {
 
   checkDate() {
     return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+  }
+
+  testSendData() {
+    this.myDataService.sendData(this.workarray).subscribe(resp => {
+      console.log(resp);
+    }, e => {
+      console.log(e);
+    });
   }
 
 }
