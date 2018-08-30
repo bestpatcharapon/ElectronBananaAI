@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import Store from '../../../../store.js';
 import { MyDataService } from '../../providers/my_data.service';
-import { Work } from '../model/workarray';
+import { Workarray } from '../../model/workarray';
 import * as moment from 'moment';
 
 const store = new Store({
@@ -25,7 +25,7 @@ export class HomeComponent implements OnInit {
   time: string;
   note: string;
   projectName: string;
-  workarray: Array<Work>;
+  workarray: Array<Workarray>;
 
   constructor(private myDataService: MyDataService) {}
 
@@ -86,16 +86,22 @@ export class HomeComponent implements OnInit {
   calculateTimeToSecond() {
     let front;
     let back;
-    if (this.time.toString().search(':') === 1) {
-      this.time = this.time.toString().replace(':', '.');
-      front = Math.floor(+this.time) * 3600;
-      back = +(+this.time % 1).toFixed(2) * 6000;
-      return front + back;
-    } else {
-      front = Math.floor(+this.time) * 3600;
-      back = +(+this.time % 1).toFixed(2) * 3600;
-      return front + back;
+
+    if (this.time) {
+      if (this.time.toString().search(':') === 1) {
+        this.time = this.time.toString().replace(':', '.');
+        front = Math.floor(+this.time) * 3600;
+        back = +(+this.time % 1).toFixed(2) * 6000;
+        return front + back;
+      } else {
+        front = Math.floor(+this.time) * 3600;
+        back = +(+this.time % 1).toFixed(2) * 3600;
+        return front + back;
+      }
     }
+
+    return 0;
+
   }
 
   filterToSaveNewTimeEntry() {
@@ -168,7 +174,7 @@ export class HomeComponent implements OnInit {
     return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
   }
 
-  testSendData() {
+  sendToPastel() {
     this.myDataService.sendData(this.workarray).subscribe(resp => {
       console.log(resp);
     }, e => {
