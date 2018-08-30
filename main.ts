@@ -13,10 +13,11 @@ function createWindow() {
 
   // Create the browser window.
   win = new BrowserWindow({
+    resizable: false,
     x: 0,
     y: 0,
-    width: size.width,
-    height: size.height
+    width: 450,
+    height: 650
   });
 
   if (serve) {
