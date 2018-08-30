@@ -1,9 +1,9 @@
-import { HomeComponent } from './components/home/home.component';
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { UiModule } from './ui/ui.module';
 
 const routes: Routes = [
-    { path: '', component: HomeComponent }
+    { path: '', loadChildren: () => UiModule }
 ];
 
 @NgModule({
