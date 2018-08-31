@@ -1,83 +1,184 @@
+<nav class="navbar navbar-expand-lg navbar-light sub-bar">
+  <button (click)="prevDay()">Prev Day</button>
+  <h4 class="center">{{ displayDate }}</h4>
+  <button (click)="nextDay()">Next Day</button>
+</nav>
 <div class="container">
-  <div>
-    <table class="center">
-      <tbody>
-        <tr>
-          <td></td>
-          <td><button (click)="sendToPastel()">Send API Test</button></td>
-          <td></td>
-        </tr>
 
-        <tr>
-          <td><h2 class="center">Project</h2></td>
-          <td>
-            <select name="project" [(ngModel)]="projectName">
-              <option *ngFor="let myData of projectArray" 
-                  [value]="myData.name">
-                  {{ myData.name }}
-              </option>
-            </select>
-          </td>
-          <td></td>
-        </tr>
-
-        <tr>
-          <td><h2 class="center">Note</h2></td>
-          <td>
-            <input type="text" [(ngModel)]="note" placeholder="Input here">
-          </td>
-          <td></td>
-        </tr>
-
-        <tr>
-          <td><h2 class="center">Time</h2></td>
-          <td>
-            <input type="text" [(ngModel)]="time" placeholder="0.00">
-          </td>
-          <td></td>
-        </tr>
-
-        <tr>
-          <td></td>
-          <td><button (click)="saveNewTimeEntry()">START</button></td>
-          <td></td>
-        </tr>
-
-      </tbody>
-    </table>
-  </div>
-  <div>
-    <table class="center">
-      <thead>
-        <tr>
-          <th><button (click)="prevDay()">Prev Day</button></th>
-          <th><h2 class="center">{{ displayDate }}</h2></th>
-          <th><button (click)="nextDay()">Next Day</button></th>
-        </tr>
-        <tr>
-          <th><h2 class="center">Project</h2></th>
-          <th><h2 class="center">Note</h2></th>
-          <th><h2 class="center">Time</h2></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let myData of checkDate()">
-          <td><input class="report" type="text" [(ngModel)]="myData.project"></td>
-          <td><input class="report" type="text" [(ngModel)]="myData.note" placeholder="Note..."></td>
-          <td><input class="report" type="text" [(ngModel)]="myData.displayTime"></td>
-          <td>
-            <span>
-              <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Current Task -->
+  <div class="col-12">
+    <div class="row">
+      <div class="col-10">
+        <div *ngFor="let myData of runningTask()">
+          <p>{{ myData.project }}</p>
+          <h1>Task name</h1>
+          <span>
+            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+          </span>
+          <p>{{ myData.displayTime }}</p>
+        </div>
+      </div>
+    </div>
   </div>
   
+  <hr>
+  <!-- Current Task -->
+
+  <!-- Today -->
+  <div class="col-12">
+    <div class="row">
+      <div class="col-8">
+        <p>
+          <span class="nowrap">Today </span>
+          <span class="nowrap">{{ displayDate }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+  <!-- Today -->
+
+  <!-- Loop Project of today -->
+  <div *ngFor="let myData of dataForToday()">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-1">
+          <span>
+            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+          </span>
+        </div>
+
+        <div class="col-7">
+          <p>{{ myData.project }}</p>
+          <p>Task name</p>
+
+        </div>
+        <div class="col-4">
+          <p>{{ myData.displayTime }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Loop Project of today -->
+  <hr>
+
+  <!-- Yesterday -->
+  <div class="col-12">
+    <div class="row">
+      <div class="col-8">
+        <p>
+          <span class="nowrap">Yesterday </span>
+          <!-- <span class="nowrap">{{ displayDate }}</span> -->
+        </p>
+      </div>
+    </div>
+  </div>
+  <!-- Yesterday -->
+
+  <!-- Loop Project of today -->
+  <!-- <div *ngFor="let myData of dataForYesterday()">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-1">
+          <span>
+            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+          </span>
+        </div>
+
+        <div class="col-7" style="background-color: red">
+          <p>{{ myData.project }}</p>
+          <p>Task name</p>
+
+        </div>
+        <div class="col-4">
+          <p>{{ myData.displayTime }}</p>
+        </div>
+      </div>
+    </div>
+  </div> -->
+  <!-- Loop Project of today -->
+
 </div>
 
 
 
 
+<!--   <div class="col-12">
+    <div class="row">
+      <div class="col-6" style="background-color: red">
+      </div>
+      <div class="col-6" style="background-color: black">
+        <table class="center">
+          <thead>
 
+            <tr>
+              <th><button (click)="prevDay()">Prev Day</button></th>
+              <th><h2 class="center">{{ displayDate }}</h2></th>
+              <th><button (click)="nextDay()">Next Day</button></th>
+            </tr>
+
+            <tr>
+              <th><h2 class="center">Project</h2></th>
+              <th><h2 class="center">Note</h2></th>
+              <th><h2 class="center">Time</h2></th>
+            </tr>
+
+          </thead>
+          <tbody>
+            
+            <tr *ngFor="let myData of dataForToday()">
+              <td><input class="report" type="text" [(ngModel)]="myData.project"></td>
+              <td><input class="report" type="text" [(ngModel)]="myData.note" placeholder="Note..."></td>
+              <td><input class="report" type="text" [(ngModel)]="myData.displayTime"></td>
+              <td>
+                <span>
+                  <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+                </span>
+              </td>
+            </tr>
+
+            <tr>
+              <td></td>
+              <td><button (click)="sendToPastel()">Send API Test</button></td>
+              <td></td>
+            </tr>
+
+            <tr>
+              <td><h2 class="center">Project</h2></td>
+              <td>
+                <select name="project" [(ngModel)]="projectName">
+                  <option *ngFor="let myData of projectArray" 
+                      [value]="myData.name">
+                      {{ myData.name }}
+                  </option>
+                </select>
+              </td>
+              <td></td>
+            </tr>
+
+            <tr>
+              <td><h2 class="center">Note</h2></td>
+              <td>
+                <input type="text" [(ngModel)]="note" placeholder="Input here">
+              </td>
+              <td></td>
+            </tr>
+
+            <tr>
+              <td><h2 class="center">Time</h2></td>
+              <td>
+                <input type="text" [(ngModel)]="time" placeholder="0.00">
+              </td>
+              <td></td>
+            </tr>
+
+            <tr>
+              <td></td>
+              <td><button (click)="saveNewTimeEntry()">START</button></td>
+              <td></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div> -->

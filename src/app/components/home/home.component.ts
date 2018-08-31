@@ -36,7 +36,7 @@ export class HomeComponent implements OnInit {
     this.displayProject();
     this.activeTimer();
     this.currDate = moment(new Date());
-    this.displayDate = this.currDate.format('DD MMM YYYY');
+    this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
   activeTimer() {
@@ -162,16 +162,20 @@ export class HomeComponent implements OnInit {
 
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate = this.currDate.format('DD MMM YYYY');
+    this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
   nextDay() {
     this.currDate = moment(this.currDate.add(1, 'days'));
-    this.displayDate = this.currDate.format('DD MMM YYYY');
+    this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
-  checkDate() {
+  dataForToday() {
     return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+  }
+
+  runningTask() {
+    return this.workarray.filter(it => it.active === true);
   }
 
   sendToPastel() {
