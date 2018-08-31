@@ -1,10 +1,12 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { HomeComponent } from './components/home/home.component';
+import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
 import { UiModule } from './ui/ui.module';
 
 const routes: Routes = [
-    { path: '', component: HomeComponent }
+    { path: '', component: HomeComponent },
+    { path: 'addtracktime', component: AddTrackTimeComponent }
 ];
 
 @NgModule({

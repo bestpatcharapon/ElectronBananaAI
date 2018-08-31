@@ -19,6 +19,7 @@ export class HomeComponent implements OnInit {
   private count;
 
   currDate;
+  displayYesterday;
   displayDate;
   displayTime;
   projectArray: any;
@@ -37,6 +38,7 @@ export class HomeComponent implements OnInit {
     this.activeTimer();
     this.currDate = moment(new Date());
     this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.dataForYesterday();
   }
 
   activeTimer() {
@@ -172,6 +174,14 @@ export class HomeComponent implements OnInit {
 
   dataForToday() {
     return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+  }
+
+  dataForYesterday() {
+    this.currDate = moment(this.currDate.add(-1, 'days'));
+    this.displayYesterday = this.currDate.format('DD MMMM YYYY');
+    const arr = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+    this.currDate = moment(this.currDate.add(1, 'days'));
+    return arr;
   }
 
   runningTask() {
