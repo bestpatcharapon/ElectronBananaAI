@@ -22,6 +22,9 @@ export class HomeComponent implements OnInit {
   displayYesterday;
   displayDate;
   displayTime;
+  showToday: boolean;
+  showYesterday: boolean;
+  showNextButton: boolean;
   projectArray: any;
   time: string;
   note: string;
@@ -31,6 +34,9 @@ export class HomeComponent implements OnInit {
   constructor(private myDataService: MyDataService) {}
 
   ngOnInit() {
+    this.showToday = false;
+    this.showYesterday = true;
+    this.showNextButton = true;
     this.workarray = [];
     this.getAll();
     this.setInputField();
@@ -152,6 +158,9 @@ export class HomeComponent implements OnInit {
       // set empty to Input Field
       this.setInputField();
 
+      // send api to pastel
+      this.sendToPastel();
+
       this.displayProject();
     } else {
       this.workarray.map((it) => {
@@ -165,11 +174,19 @@ export class HomeComponent implements OnInit {
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
     this.displayDate = this.currDate.format('DD MMMM YYYY');
+    const today = moment(new Date());
+    if (!moment(this.currDate).isSameOrAfter(today, 'day')) {
+      this.showNextButton = false;
+    }
   }
 
   nextDay() {
     this.currDate = moment(this.currDate.add(1, 'days'));
     this.displayDate = this.currDate.format('DD MMMM YYYY');
+    const today = moment(new Date());
+    if (moment(this.currDate).isSameOrAfter(today, 'day')) {
+      this.showNextButton = true;
+    }
   }
 
   dataForToday() {

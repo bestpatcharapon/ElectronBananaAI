@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-light sub-bar">
   <button (click)="prevDay()">Prev Day</button>
   <h4 class="center">{{ displayDate }}</h4>
-  <button (click)="nextDay()">Next Day</button>
+  <button [hidden]="showNextButton" (click)="nextDay()">Next Day</button>
   <a routerLink="addtracktime">add</a>
 </nav>
 <div class="container">
@@ -35,14 +35,14 @@
         </p>
       </div>
       <div class="col-4">
-        <button (click)="showtoday=!showtoday">Next Day</button>
+        <button (click)="showToday=!showToday">Show</button>
       </div>
     </div>
   </div>
   <!-- Today -->
 
   <!-- Loop Project of today -->
-  <div [hidden]="!showtoday" *ngFor="let myData of dataForToday()">
+  <div [hidden]="showToday" *ngFor="let myData of dataForToday()">
     <div class="col-12">
       <div class="row">
         <div class="col-1">
@@ -75,14 +75,14 @@
         </p>
       </div>
       <div class="col-4">
-        <button (click)="showyesterday=!showyesterday">Next Day</button>
+        <button (click)="showYesterday=!showYesterday">Show</button>
       </div>
     </div>
   </div>
   <!-- Yesterday -->
 
   <!-- Loop Project of today -->
-  <div [hidden]="!showyesterday" *ngFor="let myData of dataForYesterday()">
+  <div [hidden]="showYesterday" *ngFor="let myData of dataForYesterday()">
     <div class="col-12">
       <div class="row">
         <div class="col-1">
