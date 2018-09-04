@@ -1,8 +1,9 @@
-<nav class="navbar navbar-expand-lg navbar-light sub-bar">
+<!-- <nav class="navbar navbar-expand-lg navbar-light sub-bar" *ngIf="!isAddTime">  -->
+<nav class="navbar navbar-expand-lg navbar-light sub-bar"> 
   <button (click)="prevDay()">Prev Day</button>
   <h4 class="center">{{ displayDate }}</h4>
   <button [hidden]="showNextButton" (click)="nextDay()">Next Day</button>
-  <a routerLink="addtracktime">add</a>
+  <!-- <a (click)="isAddTime = true">add</a> -->
 </nav>
 <div class="container">
 
@@ -105,3 +106,5 @@
   <!-- Loop Project of today -->
 
 </div>
+
+<app-add-track [date]="currDate"></app-add-track>

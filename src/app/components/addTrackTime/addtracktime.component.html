@@ -5,7 +5,7 @@
         <h5>Start Track Time</h5>
 
         <div>
-          <p>03 September 2018</p>
+          <p>{{ displayDate }}</p>
 
           <p>Task name</p>
           <input type="text" [(ngModel)]="taskName" placeholder="Input here...">
@@ -27,7 +27,7 @@
         </div>
            
 
-        <a routerLink="">close</a><br>
+        <a (click)="setIsStartTracking()">close</a><br>
       </div>
     </div>
   </div>

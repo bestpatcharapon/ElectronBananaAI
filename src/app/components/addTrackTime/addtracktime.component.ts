@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import Store from '../../../../store.js';
 import { Workarray } from '../../model/workarray';
 import { MyDataService } from '../../providers/my_data.service';
@@ -16,10 +16,11 @@ const store = new Store({
   providers: [ MyDataService ]
 })
 export class AddTrackTimeComponent implements OnInit {
+  @Input('date') currDate: any;
   private count;
-  private currDate = moment('2018-08-24');
 
   taskName;
+  displayDate;
   projectName;
   projectNote;
   projectTime;
@@ -33,7 +34,15 @@ export class AddTrackTimeComponent implements OnInit {
     this.setInputField();
     this.getPastelProject();
     this.displayProject();
+    this.displayDate = this.currDate.format('DD MMMM YYYY');
+    console.log(this.currDate);
   }
+
+  // setIsStartTracking() {
+  //   // console.log(this.myDataService.newRoute);
+  //   this.myDataService.changeRoute(' ');
+  //   // console.log(this.myDataService.newRoute);
+  // }
 
   setInputField() {
     this.taskName = null;

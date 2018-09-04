@@ -34,6 +34,7 @@ export class HomeComponent implements OnInit {
   constructor(private myDataService: MyDataService) {}
 
   ngOnInit() {
+    this.currDate = moment(new Date());
     this.showToday = false;
     this.showYesterday = true;
     this.showNextButton = true;
@@ -42,7 +43,6 @@ export class HomeComponent implements OnInit {
     this.setInputField();
     this.displayProject();
     this.activeTimer();
-    this.currDate = moment(new Date());
     this.displayDate = this.currDate.format('DD MMMM YYYY');
     this.dataForYesterday();
   }
@@ -59,7 +59,7 @@ export class HomeComponent implements OnInit {
 
   getAll() {
     this.myDataService.getData().subscribe(resp => {
-      console.log(resp);
+      // console.log(resp);
       this.projectArray = resp;
     }, e => {
       console.log(e);
@@ -78,7 +78,7 @@ export class HomeComponent implements OnInit {
       // this.workarray[i] = store.get(i + this.currDate.format('YYYYMMDD'));
       this.workarray[i] = store.get(i);
     }
-    console.log(this.workarray);
+    // console.log(this.workarray);
     this.workarray.map(it => {
       it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
     });
