@@ -12,17 +12,23 @@ let store = new Store({
 
 @Component({
   selector: 'app-home',
-  templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss'],
+  templateUrl: './mainApp.component.html',
+  styleUrls: ['./mainApp.component.scss'],
   providers: [ MyDataService ]
 })
-export class HomeComponent implements OnInit {
+export class MainAppComponent implements OnInit {
   private count;
+  private sumToday;
+  private sumYesterday;
 
   currDate;
-  displayYesterday;
-  displayDate;
+  displayYesterday_day;
+  displayYesterday_th;
+  displayDate_day;
+  displayDate_th;
   displayTime;
+  displaySumToday;
+  displaySumYesterday;
   showToday: boolean;
   showYesterday: boolean;
   showNextButton: boolean;
@@ -49,8 +55,10 @@ export class HomeComponent implements OnInit {
     this.getPastelProject();
     this.displayProject();
     this.activeTimer();
-    this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_day = 'Today';
     this.dataForYesterday();
+    this.dataForToday();
   }
 
   finishStartTimeTracking(value) {
@@ -133,32 +141,61 @@ export class HomeComponent implements OnInit {
 
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.dataForToday();
+    this.dataForYesterday();
     const today = moment(new Date());
-    if (!moment(this.currDate).isSameOrAfter(today, 'day')) {
+    if (moment(this.currDate).isBefore(today, 'day')) {
+      this.displayDate_day = this.currDate.format('dddd');
       this.showNextButton = false;
+    } else if (moment(this.currDate).isSame(today, 'day')) {
+      this.displayDate_day = 'Today';
+    } else {
+      this.displayDate_day = this.currDate.format('dddd');
     }
   }
 
   nextDay() {
     this.currDate = moment(this.currDate.add(1, 'days'));
-    this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.dataForToday();
+    this.dataForYesterday();
     const today = moment(new Date());
     if (moment(this.currDate).isSameOrAfter(today, 'day')) {
-      this.showNextButton = true;
+      if (moment(this.currDate).isSame(today, 'day')) {
+        this.displayDate_day = 'Today';
+      } else {
+        this.displayDate_day = this.currDate.format('dddd');
+        this.showNextButton = true;
+      }
+    } else {
+      this.displayDate_day = this.currDate.format('dddd');
     }
   }
 
   dataForToday() {
+    this.sumToday = 0;
+    this.workarray.filter(it =>
+      it.date === this.currDate.format('YYYYMMDD'))
+      .map(it => {
+        this.sumToday += +it.time;
+      });
+    this.displaySumToday = this.calculateSecondToDisplay(this.sumToday);
     return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
   }
 
   dataForYesterday() {
+    this.sumYesterday = 0;
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayYesterday = this.currDate.format('DD MMMM YYYY');
-    const arr = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+    this.displayYesterday_day = this.currDate.format('dddd');
+    this.displayYesterday_th = this.currDate.format('DD MMMM YYYY');
+    const yesterday_array = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+    yesterday_array.map(it => {
+      this.sumYesterday += +it.time;
+    });
+    this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
     this.currDate = moment(this.currDate.add(1, 'days'));
-    return arr;
+    return yesterday_array;
   }
 
   runningTask() {
