@@ -1,35 +1,54 @@
 <div class="addtimer">
+
+  <!-- <nav class="navbar navbar-expand-lg navbar-light bg-main">
+    <span id="menu" style="cursor:pointer">
+      <i class="fal fa-bars fa-lg"></i>
+    </span>
+    <p class="title">SandClock</p>
+    <i class="fal fa-plus-circle fa-lg" (click)="setIsStartTracking()"></i>
+  </nav> -->
   <div class="col-12" style="text-align: center;">
     <div class="row">
-      <div class="col-10 offset-1">
-        <h5>Start Track Time</h5>
-
-        <div>
-          <p>{{ displayDate }}</p>
-
-          <p>Task name</p>
-          <input type="text" [(ngModel)]="taskName" placeholder="Input here...">
-          
-          <p>Project</p>
-          <select [(ngModel)]="projectName">
-            <option *ngFor="let myData of projectArray" 
-                  [value]="myData.name">{{ myData.name }}</option>
-          </select>
-
-          <p>Note</p>
-          <input type="text" [(ngModel)]="projectNote" placeholder="Input here..."><br>
-
-
-          <p>Timer</p>
-          <input type="text" [(ngModel)]="projectTime" placeholder="0.00"><br>
-
-          <button type="submit" (click)="saveNewTimeEntry()">Start</button>
-        </div>
-           
-
-        <a (click)="setIsStartTracking()">close</a><br>
+      <div class="col-1">
+      </div>
+      <div class="col-10">
+        <p class="title_tracking">Start Track Time</p>
+      </div>
+      <div class="col-1">
+        <i class="fal fa-times fa-2x" (click)="setIsStartTracking()"></i>
       </div>
     </div>
   </div>
-  
+
+  <div class="add_tracking">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-10 offset-1">
+          <div>
+            <p class="title_tracking">{{ displayDate }}</p>
+
+            <span>Task name</span>
+            <input class="input" type="text" [(ngModel)]="taskName">
+            
+            <span>Project</span>
+            <select class="select" [(ngModel)]="projectName">
+              <option *ngFor="let myData of projectArray" 
+                    [value]="myData.name">{{ myData.name }}</option>
+            </select>
+
+            <span>Note</span>
+            <input class="input" type="text" [(ngModel)]="projectNote">
+
+
+            <span>Timer</span><br>
+            <input class="timer" type="text" [(ngModel)]="projectTime" placeholder="0.00">
+          </div>
+
+            <button class="start" type="submit" (click)="saveNewTimeEntry()">Start</button>
+
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+<footer class="footer_addTracking"></footer>

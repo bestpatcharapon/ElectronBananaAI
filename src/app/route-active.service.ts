@@ -1,12 +1,9 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class RouteActiveService {
-  private routeActived = new BehaviorSubject<string>('aaa');
-  newRoute = this.routeActived.asObservable();
+  routeActived = new BehaviorSubject<string>('aaa');
 
   constructor() { }
 

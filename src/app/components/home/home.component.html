@@ -1,110 +1,110 @@
-<!-- <nav class="navbar navbar-expand-lg navbar-light sub-bar" *ngIf="!isAddTime">  -->
-<nav class="navbar navbar-expand-lg navbar-light sub-bar"> 
-  <button (click)="prevDay()">Prev Day</button>
-  <h4 class="center">{{ displayDate }}</h4>
-  <button [hidden]="showNextButton" (click)="nextDay()">Next Day</button>
-  <!-- <a (click)="isAddTime = true">add</a> -->
-</nav>
-<div class="container">
+<div *ngIf="isStartTracking">
+  <nav class="navbar navbar-expand-lg navbar-light sub-bar"> 
+    <button (click)="prevDay()">Prev Day</button>
+    <h4 class="center">{{ displayDate }}</h4>
+    <button [hidden]="showNextButton" (click)="nextDay()">Next Day</button>
+    <!-- <a (click)="isAddTime = true">add</a> -->
+  </nav>
 
-  <!-- Current Task -->
-  <div class="col-12">
-    <div class="row">
-      <div class="col-10">
-        <div *ngFor="let myData of runningTask()">
-          <p>{{ myData.project }}</p>
-          <h1>Task name</h1>
-          <span>
-            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
-          </span>
-          <p>{{ myData.displayTime }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <hr>
-  <!-- Current Task -->
-
-  <!-- Today -->
-  <div class="col-12">
-    <div class="row">
-      <div class="col-6">
-        <p>
-          <span class="nowrap">Today </span>
-          <span class="nowrap">{{ displayDate }}</span>
-        </p>
-      </div>
-      <div class="col-4">
-        <button (click)="showToday=!showToday">Show</button>
-      </div>
-    </div>
-  </div>
-  <!-- Today -->
-
-  <!-- Loop Project of today -->
-  <div [hidden]="showToday" *ngFor="let myData of dataForToday()">
+  <div class="container">
+    <!-- Current Task -->
     <div class="col-12">
       <div class="row">
-        <div class="col-1">
-          <span>
-            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
-          </span>
-        </div>
-
-        <div class="col-7">
-          <p>{{ myData.project }}</p>
-          <p>Task name</p>
-
-        </div>
-        <div class="col-4">
-          <p>{{ myData.displayTime }}</p>
+        <div class="col-10">
+          <div *ngFor="let myData of runningTask()">
+            <p>{{ myData.project }}</p>
+            <h1>Task name</h1>
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+            <p>{{ myData.displayTime }}</p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <!-- Loop Project of today -->
-  <hr>
+    <hr>
+    <!-- Current Task -->
 
-  <!-- Yesterday -->
-  <div class="col-12">
-    <div class="row">
-      <div class="col-6">
-        <p>
-          <span class="nowrap">Yesterday </span>
-          <span class="nowrap">{{ displayYesterday }}</span>
-        </p>
-      </div>
-      <div class="col-4">
-        <button (click)="showYesterday=!showYesterday">Show</button>
-      </div>
-    </div>
-  </div>
-  <!-- Yesterday -->
-
-  <!-- Loop Project of today -->
-  <div [hidden]="showYesterday" *ngFor="let myData of dataForYesterday()">
+    <!-- Today -->
     <div class="col-12">
       <div class="row">
-        <div class="col-1">
-          <span>
-            <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
-          </span>
-        </div>
-
-        <div class="col-7">
-          <p>{{ myData.project }}</p>
-          <p>Task name</p>
-
+        <div class="col-6">
+          <p>
+            <span class="nowrap">Today </span>
+            <span class="nowrap">{{ displayDate }}</span>
+          </p>
         </div>
         <div class="col-4">
-          <p>{{ myData.displayTime }}</p>
+          <button (click)="showToday=!showToday">Show</button>
         </div>
       </div>
     </div>
+    <!-- Today -->
+
+    <!-- Loop Project of today -->
+    <div [hidden]="showToday" *ngFor="let myData of dataForToday()">
+      <div class="col-12">
+        <div class="row">
+          <div class="col-1">
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+          </div>
+
+          <div class="col-7">
+            <p>{{ myData.project }}</p>
+            <p>Task name</p>
+
+          </div>
+          <div class="col-4">
+            <p>{{ myData.displayTime }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Loop Project of today -->
+    <hr>
+
+    <!-- Yesterday -->
+    <div class="col-12">
+      <div class="row">
+        <div class="col-6">
+          <p>
+            <span class="nowrap">Yesterday </span>
+            <span class="nowrap">{{ displayYesterday }}</span>
+          </p>
+        </div>
+        <div class="col-4">
+          <button (click)="showYesterday=!showYesterday">Show</button>
+        </div>
+      </div>
+    </div>
+    <!-- Yesterday -->
+
+    <!-- Loop Project of today -->
+    <div [hidden]="showYesterday" *ngFor="let myData of dataForYesterday()">
+      <div class="col-12">
+        <div class="row">
+          <div class="col-1">
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+          </div>
+
+          <div class="col-7">
+            <p>{{ myData.project }}</p>
+            <p>Task name</p>
+
+          </div>
+          <div class="col-4">
+            <p>{{ myData.displayTime }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Loop Project of today -->
   </div>
-  <!-- Loop Project of today -->
 
 </div>
 
-<app-add-track [date]="currDate"></app-add-track>
+<app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event)" *ngIf="!isStartTracking"></app-add-track>

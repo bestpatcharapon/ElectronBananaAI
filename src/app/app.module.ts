@@ -20,6 +20,7 @@ import { AppComponent } from './app.component';
 import { HomeComponent } from './components/home/home.component';
 import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
 import { UiModule } from './ui/ui.module';
+import { RouteActiveService } from './route-active.service';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -47,7 +48,10 @@ export function HttpLoaderFactory(http: HttpClient) {
     }),
     UiModule
   ],
-  providers: [ElectronService],
+  providers: [
+    ElectronService,
+    RouteActiveService
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

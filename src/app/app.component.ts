@@ -7,10 +7,10 @@ import { RouteActiveService } from './route-active.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
-  providers: [ RouteActiveService ]
+  styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
+  isStartTracking: boolean;
 
   constructor(public electronService: ElectronService,
     private translate: TranslateService, private routeActiveService: RouteActiveService) {
@@ -27,7 +27,6 @@ export class AppComponent {
     }
 
     this.routeActiveService.routeActived.subscribe(resp => {
-        // console.log(resp);
         if (resp === 'isStartTrackingPage') {
           this.isStartTracking = false;
         } else {
