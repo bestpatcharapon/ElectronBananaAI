@@ -26,6 +26,4 @@ export class HeaderComponent implements OnInit {
   setIsStartTracking() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
   }
-
-
 }
