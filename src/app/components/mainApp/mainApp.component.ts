@@ -69,6 +69,13 @@ export class MainAppComponent implements OnInit {
 // ======= Finished from AddTrackingTime =======
   finishStartTimeTracking(value) {
     if (value) {
+      let i = 0;
+      for (const entry of this.workarray) {
+        store.set(i, { project: entry.project, task: entry.task,
+          note: entry.note, time: entry.time, displayTime: '', active: entry.active, date: entry.date});
+          i += 1;
+      }
+
       store = new Store({
         configName: 'projectTimer',
         defaults: { projectCount: 0 }
@@ -118,7 +125,7 @@ export class MainAppComponent implements OnInit {
           i += 1;
       }
 
-      this.sendToPastel();
+      // this.sendToPastel();
       this.cancleEditTask();
       this.displayProject();
     } else {
@@ -244,7 +251,7 @@ export class MainAppComponent implements OnInit {
         i += 1;
     }
 
-    this.sendToPastel();
+    // this.sendToPastel();
     this.cancleEditTask();
     this.displayProject();
   }
