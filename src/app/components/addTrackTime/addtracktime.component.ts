@@ -91,10 +91,10 @@ export class AddTrackTimeComponent implements OnInit {
       if (checkDuplicate.project === this.projectName &&
         checkDuplicate.note === this.projectNote && checkDuplicate.date === this.saveDate) {
           checkFilter = true;
-          store.set(i, { project: checkDuplicate.project ,
+          store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
             note: checkDuplicate.note, time: this.calculateTimeToSecond(), displayTime: '', active: true, date: checkDuplicate.date});
       } else {
-        store.set(i, { project: checkDuplicate.project ,
+        store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
             note: checkDuplicate.note, time: checkDuplicate.time, displayTime: '', active: false, date: checkDuplicate.date});
       }
     }
@@ -106,7 +106,7 @@ export class AddTrackTimeComponent implements OnInit {
     if (!this.filterToSaveNewTimeEntry()) {
       // Save Name and Time
       this.count = store.get('projectCount');
-      store.set(this.count, { project: this.projectName ,
+      store.set(this.count, { project: this.projectName, task: this.taskName,
         note: this.projectNote, time: this.calculateTimeToSecond(), displayTime: '', active: true, date: this.saveDate});
       store.set('projectCount', this.count += 1);
     }
