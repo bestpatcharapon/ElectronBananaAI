@@ -5,7 +5,7 @@ import { Workarray } from '../../model/workarray';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 
-let store = new Store({
+const store = new Store({
   configName: 'projectTimer',
   defaults: { projectCount: 0 }
 });
@@ -29,7 +29,7 @@ export class MainAppComponent implements OnInit {
   displaySumYesterday;
   displayYesterday_day;
   displayYesterday_th;
-  editarray: Array<Workarray>;
+  editarray: Workarray;
   isStartTracking: boolean;
   projectArray: any;
   showNextButton: boolean;
@@ -56,6 +56,7 @@ export class MainAppComponent implements OnInit {
     this.showYesterday = true;
     this.showNextButton = false;
     this.workarray = [];
+    this.editarray = new Workarray();
     this.cancleEditTask();
     this.getPastelProject();
     this.displayProject();
@@ -67,21 +68,33 @@ export class MainAppComponent implements OnInit {
   }
 
 // ======= Finished from AddTrackingTime =======
-  finishStartTimeTracking(value) {
-    if (value) {
-      // let i = 0;
-      // for (const entry of this.workarray) {
-      //   store.set(i, { project: entry.project, task: entry.task,
-      //     note: entry.note, time: entry.time, displayTime: '', active: entry.active, date: entry.date});
-      //     i += 1;
-      // }
-
-      store = new Store({
-        configName: 'projectTimer',
-        defaults: { projectCount: 0 }
-      });
+  finishStartTimeTracking(myData) {
+    if (myData && !this.filterToSaveNewTimeEntry(myData)) {
+      this.count = store.get('projectCount');
+      store.set(this.count, { project: myData.project, task: myData.task,
+        note: myData.note, time: myData.time, displayTime: myData.displayTime, active: myData.active, date: myData.date});
+      store.set('projectCount', this.count += 1);
       this.displayProject();
     }
+  }
+
+  filterToSaveNewTimeEntry(myData) {
+    let checkFilter = false;
+    let checkDuplicate;
+    this.count = store.get('projectCount');
+    for (let i = 0; i < this.count; i++) {
+      checkDuplicate = store.get(i);
+      if (checkDuplicate.project === myData.project && checkDuplicate.task === myData.task &&
+        checkDuplicate.note === myData.note && checkDuplicate.date === myData.date) {
+          checkFilter = true;
+          store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
+            note: checkDuplicate.note, time: myData.time, displayTime: '', active: true, date: checkDuplicate.date});
+      } else {
+        store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
+            note: checkDuplicate.note, time: checkDuplicate.time, displayTime: '', active: false, date: checkDuplicate.date});
+      }
+    }
+    return checkFilter;
   }
 // ======= Finished from AddTrackingTime =======
 
@@ -232,7 +245,7 @@ export class MainAppComponent implements OnInit {
   }
 
   setFieldEditTask(myData) {
-    this.editarray[0] = myData;
+    this.editarray = myData;
     this.updateTaskName = myData.task;
     this.updateProjectName = myData.project;
     this.updateProjectTime = this.calculateSecondToDisplay(myData.time);
@@ -240,9 +253,9 @@ export class MainAppComponent implements OnInit {
   }
 
   updateEditTask() {
-    this.editarray[0].task = this.updateTaskName;
-    this.editarray[0].project = this.updateProjectName;
-    this.editarray[0].time = this.calculateTimeToSecond(this.updateProjectTime);
+    this.editarray.task = this.updateTaskName;
+    this.editarray.project = this.updateProjectName;
+    this.editarray.time = this.calculateTimeToSecond(this.updateProjectTime);
 
     let i = 0;
     for (const entry of this.workarray) {
@@ -257,7 +270,7 @@ export class MainAppComponent implements OnInit {
   }
 
   cancleEditTask() {
-    this.editarray = [];
+    this.editarray = null;
     this.updateTaskName = '';
     this.updateProjectName = '';
     this.updateProjectTime = '';

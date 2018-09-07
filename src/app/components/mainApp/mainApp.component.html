@@ -34,7 +34,7 @@
     <div class="col-12">
       <div class="row">
         <div class="col-12">
-          <div *ngIf="editarray?.length != 0">
+          <div *ngIf="editarray">
 
             <select class="select" [(ngModel)]="updateProjectName">
               <option *ngFor="let myData of projectArray" 

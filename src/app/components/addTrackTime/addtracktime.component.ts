@@ -18,7 +18,7 @@ const store = new Store({
 })
 export class AddTrackTimeComponent implements OnInit {
   @Input('date') currDate: any;
-  @Output() finished: EventEmitter<boolean> = new EventEmitter();
+  @Output() finished: EventEmitter<Workarray> = new EventEmitter();
   private count;
 
   taskName;
@@ -29,21 +29,22 @@ export class AddTrackTimeComponent implements OnInit {
   projectTime;
   projectArray: any;
   workarray: Array<Workarray>;
+  saveObject: Workarray;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
 
   ngOnInit() {
     this.saveDate = this.currDate.format('YYYYMMDD');
     this.workarray = [];
+    this.saveObject = new Workarray();
     this.setInputField();
     this.getPastelProject();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
-  setIsStartTracking() {
-    // console.log(this.myDataService.newRoute);
+  closeTracking() {
     this.routeActiveService.changeRoute('Added');
-    this.finished.emit(true);
+    this.finished.emit(null);
   }
 
   setInputField() {
@@ -77,41 +78,20 @@ export class AddTrackTimeComponent implements OnInit {
         return front + back;
       }
     }
-
     return 0;
 
   }
 
-  filterToSaveNewTimeEntry() {
-    let checkFilter = false;
-    let checkDuplicate;
-    this.count = store.get('projectCount');
-    for (let i = 0; i < this.count; i++) {
-      checkDuplicate = store.get(i);
-      if (checkDuplicate.project === this.projectName &&
-        checkDuplicate.note === this.projectNote && checkDuplicate.date === this.saveDate) {
-          checkFilter = true;
-          store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
-            note: checkDuplicate.note, time: this.calculateTimeToSecond(), displayTime: '', active: true, date: checkDuplicate.date});
-      } else {
-        store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
-            note: checkDuplicate.note, time: checkDuplicate.time, displayTime: '', active: false, date: checkDuplicate.date});
-      }
-    }
-
-    return checkFilter;
-  }
-
   saveNewTimeEntry() {
-    if (!this.filterToSaveNewTimeEntry()) {
-      // Save Name and Time
-      this.count = store.get('projectCount');
-      store.set(this.count, { project: this.projectName, task: this.taskName,
-        note: this.projectNote, time: this.calculateTimeToSecond(), displayTime: '', active: true, date: this.saveDate});
-      store.set('projectCount', this.count += 1);
-    }
-
-    this.setIsStartTracking();
+      this.saveObject.project = this.projectName;
+      this.saveObject.task = this.taskName;
+      this.saveObject.note = this.projectNote;
+      this.saveObject.time = this.calculateTimeToSecond();
+      this.saveObject.displayTime = '';
+      this.saveObject.active = true;
+      this.saveObject.date = this.saveDate;
+      this.routeActiveService.changeRoute('Added');
+      this.finished.emit(this.saveObject);
   }
 
 
