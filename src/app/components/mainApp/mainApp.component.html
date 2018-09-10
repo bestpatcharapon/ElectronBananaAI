@@ -2,11 +2,11 @@
 <div *ngIf="isStartTracking">
 
   <!-- Display Date In Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-light sub-bar"> 
-    <i class="far fa-chevron-left fa-lg" (click)="prevDay()"></i>
-    <h5 class="color-basic">{{ displayDate_th }}</h5>
+  <nav class="navbar-light sub-bar text-center py-2"> 
+    <i class="far fa-chevron-left fa-lg d-inline" (click)="prevDay()"></i>
+    <h5 class="color-basic d-inline">{{ displayDate_th }}</h5>
     <!-- <button []="showNextButton" ></button> -->
-    <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : 'far fa-chevron-left fa-lg' }}" (click)="nextDay()" style="color: Tomato;"></i>
+    <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : ' ' }} d-inline ml-2" (click)="nextDay()" style="color: Tomato;"></i>
   </nav>
   <!-- Display Date In Navbar -->
 
@@ -161,5 +161,5 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event)" *ngIf="!isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event[0], $event[1])" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
