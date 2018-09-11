@@ -1,0 +1,33 @@
+<!-- <a routerLink="mainapp" routerLinkActive="active-link" (click)="getPastelProject()">Submit</a> -->
+
+<div class="addtimer">
+  <div class="col-12" style="text-align: center;">
+    <div class="row">
+      <div class="col-1">
+      </div>
+      <div class="col-10">
+        <p class="title_tracking">Test Login</p>
+      </div>
+      <!-- <div class="col-1">
+        <i class="fal fa-times fa-2x" (click)="closeTracking()"></i>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="add_tracking">
+    <div class="col-12">
+        <div class="row">
+          <div class="col-10 offset-1">
+            <span>Username: testteammember@bananacoding.com</span>
+            <input class="input" type="text" name="taskNameInput" [(ngModel)]="username" #taskNameInput="ngModel" required>
+            
+            <span>Password: 12345678</span>
+            <input class="input" name="projectNote" type="password" [(ngModel)]="password">
+
+            <button class="start" type="submit" (click)="getPastelProject()">Start</button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+

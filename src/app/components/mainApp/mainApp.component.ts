@@ -48,6 +48,10 @@ export class MainAppComponent implements OnInit {
           this.isStartTracking = true;
         }
       });
+
+    this.routeActiveService.userProject.subscribe(resp => {
+        this.projectArray = this.routeActiveService.userProject.value;
+      });
   }
 
   ngOnInit() {
@@ -58,7 +62,7 @@ export class MainAppComponent implements OnInit {
     this.workarray = [];
     this.editarray = new Workarray();
     this.cancleEditTask();
-    this.getPastelProject();
+    // this.getPastelProject();
     this.displayProject();
     this.activeTimer();
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
@@ -70,6 +74,7 @@ export class MainAppComponent implements OnInit {
 // ======= Finished from AddTrackingTime =======
   finishStartTimeTracking(myData) {
     if (myData && !this.filterToSaveNewTimeEntry(myData)) {
+      console.log('Added !021-93-0123');
       this.count = store.get('projectCount');
       store.set(this.count, { project: myData.project, task: myData.task,
         note: myData.note, time: myData.time, displayTime: myData.displayTime, active: myData.active, date: myData.date});
@@ -99,21 +104,21 @@ export class MainAppComponent implements OnInit {
 // ======= Finished from AddTrackingTime =======
 
 // ======= Service =======
-  getPastelProject() {
-    this.myDataService.getData().subscribe(resp => {
-      this.projectArray = resp;
-    }, e => {
-      console.log(e);
-    });
-  }
+  // getPastelProject() {
+  //   this.myDataService.getData().subscribe(resp => {
+  //     this.projectArray = resp;
+  //   }, e => {
+  //     console.log(e);
+  //   });
+  // }
 
-  sendToPastel() {
-    this.myDataService.sendData(this.workarray).subscribe(resp => {
-      console.log(resp);
-    }, e => {
-      console.log(e);
-    });
-  }
+  // sendToPastel() {
+  //   this.myDataService.sendData(this.workarray).subscribe(resp => {
+  //     console.log(resp);
+  //   }, e => {
+  //     console.log(e);
+  //   });
+  // }
 // ======= Service =======
 
 // ======= Timer =======

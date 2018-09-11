@@ -21,6 +21,7 @@ import { MainAppComponent } from './components/mainApp/mainApp.component';
 import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
 import { UiModule } from './ui/ui.module';
 import { RouteActiveService } from './route-active.service';
+import { LoginComponent } from './components/login/login.component';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -32,7 +33,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     AppComponent,
     WebviewDirective,
     MainAppComponent,
-    AddTrackTimeComponent
+    AddTrackTimeComponent,
+    LoginComponent
   ],
   imports: [
     BrowserModule,

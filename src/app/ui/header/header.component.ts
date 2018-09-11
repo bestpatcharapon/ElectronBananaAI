@@ -26,4 +26,9 @@ export class HeaderComponent implements OnInit {
   setIsStartTracking() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
   }
+
+  closeMainApp() {
+    this.routeActiveService.changeRoute('Login');
+    this.routeActiveService.setUserProject('');
+  }
 }
