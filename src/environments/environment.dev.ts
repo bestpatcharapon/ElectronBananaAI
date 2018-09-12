@@ -6,5 +6,5 @@
 export const AppConfig = {
   production: false,
   environment: 'DEV',
-  baseUrl: 'https://jsonplaceholder.typicode.com'
+  baseUrl: 'http://lvh.me:3000'
 };

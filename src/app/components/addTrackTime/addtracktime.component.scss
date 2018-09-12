@@ -1,0 +1,59 @@
+.select {
+  width: 100%;
+  height: 40px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.addtimer {
+  background-color: #F6852C;
+  background-size: auto;
+  color: #fff;
+  padding: 20px 20px 0px 20px;
+}
+
+.add_tracking {
+  padding-top: 60px;
+}
+
+.input {
+  width: 100%;
+  padding: 5px;
+  margin-bottom: 20px;
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 1px;
+  box-sizing: border-box;
+}
+
+.title_tracking {
+  font-size: 20px;
+}
+
+.start {
+  background-color: #fff;
+  border: none;
+  width: 100%;
+  color: #F6852C;
+  padding: 5px;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.footer_addTracking {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 70px;
+  background-color: #F6852C;
+}
+
+.timer {
+  width: 20%;
+  padding: 5px;
+  margin-bottom: 30px;
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 1px;
+  box-sizing: border-box;
+}

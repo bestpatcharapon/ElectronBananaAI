@@ -3,8 +3,7 @@ import 'reflect-metadata';
 import '../polyfills';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-
+import { FormsModule, NgModel } from '@angular/forms';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -18,8 +17,10 @@ import { ElectronService } from './providers/electron.service';
 import { WebviewDirective } from './directives/webview.directive';
 
 import { AppComponent } from './app.component';
-import { HomeComponent } from './components/home/home.component';
+import { MainAppComponent } from './components/mainApp/mainApp.component';
+import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
 import { UiModule } from './ui/ui.module';
+import { RouteActiveService } from './route-active.service';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -29,14 +30,15 @@ export function HttpLoaderFactory(http: HttpClient) {
 @NgModule({
   declarations: [
     AppComponent,
-    HomeComponent,
-    WebviewDirective
+    WebviewDirective,
+    MainAppComponent,
+    AddTrackTimeComponent
   ],
   imports: [
     BrowserModule,
-    FormsModule,
     HttpClientModule,
     AppRoutingModule,
+    FormsModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -46,7 +48,10 @@ export function HttpLoaderFactory(http: HttpClient) {
     }),
     UiModule
   ],
-  providers: [ElectronService],
+  providers: [
+    ElectronService,
+    RouteActiveService
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

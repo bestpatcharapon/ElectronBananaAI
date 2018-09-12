@@ -1,0 +1,165 @@
+<!-- Main App -->
+<div *ngIf="isStartTracking">
+
+  <!-- Display Date In Navbar -->
+  <nav class="navbar-light sub-bar text-center py-2"> 
+    <i class="far fa-chevron-left fa-lg d-inline" (click)="prevDay()"></i>
+    <h5 class="color-basic d-inline">{{ displayDate_th }}</h5>
+    <!-- <button []="showNextButton" ></button> -->
+    <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : ' ' }} d-inline ml-2" (click)="nextDay()" style="color: Tomato;"></i>
+  </nav>
+  <!-- Display Date In Navbar -->
+
+  <!-- Body Main App -->
+  <div class="container">
+    <!-- Current Task -->
+    <div class="col-12">
+      <div class="row">
+        <div class="col-12">
+          <div *ngFor="let myData of runningTask()">
+            <p class="color-gray">{{ myData.project }}</p>
+            <p class="title">{{ myData.task }}<p>
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+            <label class="title"> {{ myData.displayTime }}</label>
+            <hr>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Current Task -->
+
+    <!-- Edit Task -->
+    <div class="col-12">
+      <div class="row">
+        <div class="col-12">
+          <div *ngIf="editarray">
+
+            <select class="select" [(ngModel)]="updateProjectName">
+              <option *ngFor="let myData of projectArray" 
+                    [value]="myData.name">{{ myData.name }}</option>
+            </select>
+
+            <input class="input" type="text" [(ngModel)]="updateTaskName">
+
+            <input class="input1" type="text" [(ngModel)]="updateProjectTime">
+            
+            <div>
+              <button class="button" type="submit" (click)="updateEditTask()">Update</button>
+              <button class="button1" type="submit" (click)="cancelEditTask()">Cancel</button>
+            </div>
+
+            <hr>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Edit Task -->
+
+    <!-- Today -->
+    <div class="col-12">
+      <div class="row">
+        <div class="col-7">
+          <p>
+            <span class="nowrap">{{ displayDate_day }} </span>
+            <span class="nowrap">{{ displayDate_th }}</span>
+          </p>
+        </div>
+        <div class="col-3">
+          <i class="{{ showToday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"    (click)="showToday=!showToday"></i>
+        </div>
+        <div class="col-2">
+          <p>{{ displaySumToday }}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Today -->
+
+    <!-- Loop Project of today -->
+    <div [hidden]="showToday" *ngFor="let myData of dataForToday()">
+      <div class="col-12">
+        <div class="row">
+          <div class="col-1">
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin fa-lg color-basic' : 'far fa-play-circle fa-lg color-gray' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+          </div>
+
+          <div class="col-7">
+            <p class="color-gray project_title">{{ myData.project }}</p>
+            <p class="task_title">{{ myData.task }}</p>
+
+          </div>
+          <div class="col-2">
+            <p>{{ myData.displayTime }}</p>
+          </div>
+          <div class="col-1">
+            <i class="fal fa-edit" (click)="setFieldEditTask(myData)"></i>
+          </div>
+          <div class="col-1">
+            <i class="fal fa-trash-alt"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Loop Project of today -->
+
+    <hr>
+
+    <!-- Yesterday -->
+    <div class="col-12">
+      <div class="row">
+        <div class="col-7">
+          <p>
+            <span class="nowrap">{{ displayYesterday_day }} </span>
+            <span class="nowrap"> {{ displayYesterday_th }}</span>
+          </p>
+        </div>
+        <div class="col-3">
+          <i class="{{ showYesterday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}" (click)="showYesterday=!showYesterday"></i>
+        </div>
+        <div class="col-2">
+          <p>{{ displaySumYesterday }}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Yesterday -->
+
+    <!-- Loop Project of today -->
+    <div [hidden]="showYesterday" *ngFor="let myData of dataForYesterday()">
+      <div class="col-12">
+        <div class="row">
+          <div class="col-1">
+            <span>
+              <i class="{{ myData.active ? 'fas fa-cog fa-spin' : 'far fa-play-circle' }}" (click)="startAndStopTimer(myData)"></i>
+            </span>
+          </div>
+
+          <div class="col-7">
+            <p>{{ myData.project }}</p>
+            <p>{{ myData.task }}</p>
+
+          </div>
+          <div class="col-2">
+            <p>{{ myData.displayTime }}</p>
+          </div>
+          <div class="col-1">
+            <i class="fal fa-edit" (click)="setFieldEditTask(myData)"></i>
+          </div>
+          <div class="col-1">
+            <i class="fal fa-trash-alt"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Loop Project of today -->
+  </div>
+  <!-- Body Main App -->
+
+</div>
+<!-- Main App -->
+
+<!-- AddStartTrackingTime -->
+<app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event)" *ngIf="!isStartTracking"></app-add-track>
+<!-- AddStartTrackingTime -->
