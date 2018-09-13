@@ -7,4 +7,5 @@ export const AppConfig = {
   production: false,
   environment: 'DEV',
   baseUrl: 'http://lvh.me:3000'
+  // baseUrl: 'http://www.bananabreaking.com'
 };

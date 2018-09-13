@@ -61,7 +61,7 @@ export class MainAppComponent implements OnInit {
     this.showNextButton = false;
     this.workarray = [];
     this.editarray = new Workarray();
-    this.cancleEditTask();
+    this.cancelEditTask();
     // this.getPastelProject();
     this.displayProject();
     this.activeTimer();
@@ -144,7 +144,7 @@ export class MainAppComponent implements OnInit {
       }
 
       // this.sendToPastel();
-      this.cancleEditTask();
+      this.cancelEditTask();
       this.displayProject();
     } else {
       this.workarray.map((it) => {
@@ -270,11 +270,11 @@ export class MainAppComponent implements OnInit {
     }
 
     // this.sendToPastel();
-    this.cancleEditTask();
+    this.cancelEditTask();
     this.displayProject();
   }
 
-  cancleEditTask() {
+  cancelEditTask() {
     this.editarray = null;
     this.updateTaskName = '';
     this.updateProjectName = '';

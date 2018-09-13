@@ -15,10 +15,6 @@
   box-sizing: border-box;
 }
 
-.title_tracking {
-  font-size: 20px;
-}
-
 .start {
   background-color: #F6852C;
   border: none;
@@ -27,4 +23,25 @@
   padding: 5px;
   margin-bottom: 20px;
   cursor: pointer;
+}
+
+.popup {
+  background-color: #fcf8e3;
+  border: none;
+  width: 100%;
+  color: #916d3b;
+  padding: 10px;
+  cursor: pointer;
+}
+
+span {
+  color: black;
+}
+
+#forgot {
+  color: #a1a1a1;
+}
+
+#sign_up {
+  color: #F6852C;
 }

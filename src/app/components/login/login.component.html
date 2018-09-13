@@ -6,7 +6,7 @@
       <div class="col-1">
       </div>
       <div class="col-10">
-        <p class="title_tracking">Test Login</p>
+        <h2>SandClock</h2>
       </div>
       <!-- <div class="col-1">
         <i class="fal fa-times fa-2x" (click)="closeTracking()"></i>
@@ -14,20 +14,27 @@
     </div>
   </div>
 
-  <div class="add_tracking">
-    <div class="col-12">
-        <div class="row">
-          <div class="col-10 offset-1">
-            <span>Username: testteammember@bananacoding.com</span>
-            <input class="input" type="text" name="taskNameInput" [(ngModel)]="username" #taskNameInput="ngModel" required>
-            
-            <span>Password: 12345678</span>
-            <input class="input" name="projectNote" type="password" [(ngModel)]="password">
-
-            <button class="start" type="submit" (click)="getPastelProject()">Start</button>
+  <div class="col-12">
+      <div class="row">
+        <div class="col-10 offset-1">
+          <div *ngIf="unauthorized" class="popup">
+            <span>Incorrect username or password.</span>
           </div>
+
+          <span>Email</span>
+          <input class="input" type="text" name="taskNameInput" [(ngModel)]="username" #taskNameInput="ngModel" required>
+          
+          <span>Password</span>
+          <input class="input" name="projectNote" type="password" [(ngModel)]="password">
+
+          <a id="forgot" href="http://lvh.me:3000/users/password/new" target="_blank">Forgot password ?</a>
+          <button class="start" type="submit" (click)="getPastelProject()">Start</button>
+
+          <span>Don't have an account? </span> 
+          <a id="sign_up" href="http://lvh.me:3000/users/sign_up" target="_blank"> Sign up here</a> 
+
         </div>
-    </div>
+      </div>
   </div>
 </div>
 

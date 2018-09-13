@@ -13,13 +13,18 @@ import { Router } from '@angular/router';
 export class LoginComponent implements OnInit {
   username: string;
   password: string;
+  unauthorized: boolean;
 
   private token;
 
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.unauthorized = false;
+    this.username = 'testteammember@bananacoding.com';
+    this.password = '12345678';
+  }
 
   closeTracking() {
     this.routeActiveService.changeRoute('');
@@ -31,8 +36,11 @@ export class LoginComponent implements OnInit {
       this.token = resp;
       this.sendToken();
     }, e => {
-      console.log(e);
       // Incorrect username or password
+      if (e.statusText === 'Unauthorized') {
+        this.unauthorized = true;
+        console.log('Incorrect username or password');
+      }
     });
   }
 
@@ -43,6 +51,7 @@ export class LoginComponent implements OnInit {
       this.closeTracking();
     }, e => {
       console.log(e);
+      console.log('No Token');
     });
   }
 }

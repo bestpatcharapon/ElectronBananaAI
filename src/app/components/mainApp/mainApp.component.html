@@ -47,7 +47,7 @@
             
             <div>
               <button class="button" type="submit" (click)="updateEditTask()">Update</button>
-              <button class="button1" type="submit" (click)="cancleEditTask()">Cancle</button>
+              <button class="button1" type="submit" (click)="cancelEditTask()">Cancel</button>
             </div>
 
             <hr>
@@ -161,7 +161,6 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<!-- <app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event[0], $event[1])" *ngIf="!isStartTracking"></app-add-track> -->
 <app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event)" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
 
