@@ -1,6 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import Store from '../../../../store.js';
 import { RouteActiveService } from '../../route-active.service';
 import * as $ from 'jquery';
+
+const store = new Store({
+  configName: 'projectTimer'
+});
 
 @Component({
   selector: 'app-header',
@@ -27,8 +32,11 @@ export class HeaderComponent implements OnInit {
     this.routeActiveService.changeRoute('isStartTrackingPage');
   }
 
-  closeMainApp() {
+  Logout() {
     this.routeActiveService.changeRoute('Login');
     this.routeActiveService.setUserProject('');
+
+    store.set('projectCount', 0);
+    window.location.reload();
   }
 }

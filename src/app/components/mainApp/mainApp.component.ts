@@ -74,7 +74,6 @@ export class MainAppComponent implements OnInit {
 // ======= Finished from AddTrackingTime =======
   finishStartTimeTracking(myData) {
     if (myData && !this.filterToSaveNewTimeEntry(myData)) {
-      console.log('Added !021-93-0123');
       this.count = store.get('projectCount');
       store.set(this.count, { project: myData.project, task: myData.task,
         note: myData.note, time: myData.time, displayTime: myData.displayTime, active: myData.active, date: myData.date});
