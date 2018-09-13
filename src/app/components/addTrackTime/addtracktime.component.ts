@@ -42,7 +42,6 @@ export class AddTrackTimeComponent implements OnInit {
     this.workarray = [];
     this.saveObject = new Workarray();
     this.setInputField();
-    // this.getPastelProject();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
@@ -57,14 +56,6 @@ export class AddTrackTimeComponent implements OnInit {
     this.projectNote = null;
     this.projectTime = null;
   }
-
-  // getPastelProject() {
-  //   this.myDataService.getData().subscribe(resp => {
-  //     this.projectArray = resp;
-  //   }, e => {
-  //     console.log(e);
-  //   });
-  // }
 
   calculateTimeToSecond() {
     let front;
@@ -97,6 +88,4 @@ export class AddTrackTimeComponent implements OnInit {
       this.routeActiveService.changeRoute('Added');
       this.finished.emit(this.saveObject);
   }
-
-
 }
