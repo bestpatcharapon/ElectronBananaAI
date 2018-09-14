@@ -48,6 +48,10 @@ export class MainAppComponent implements OnInit {
           this.isStartTracking = true;
         }
       });
+
+    this.routeActiveService.userProject.subscribe(resp => {
+        this.projectArray = this.routeActiveService.userProject.value;
+      });
   }
 
   ngOnInit() {
@@ -58,7 +62,6 @@ export class MainAppComponent implements OnInit {
     this.workarray = [];
     this.editarray = new Workarray();
     this.cancelEditTask();
-    this.getPastelProject();
     this.displayProject();
     this.activeTimer();
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
@@ -97,24 +100,6 @@ export class MainAppComponent implements OnInit {
     return checkFilter;
   }
 // ======= Finished from AddTrackingTime =======
-
-// ======= Service =======
-  getPastelProject() {
-    this.myDataService.getData().subscribe(resp => {
-      this.projectArray = resp;
-    }, e => {
-      console.log(e);
-    });
-  }
-
-  sendToPastel() {
-    this.myDataService.sendData(this.workarray).subscribe(resp => {
-      console.log(resp);
-    }, e => {
-      console.log(e);
-    });
-  }
-// ======= Service =======
 
 // ======= Timer =======
   activeTimer() {

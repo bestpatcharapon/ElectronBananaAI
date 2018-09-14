@@ -31,14 +31,17 @@ export class AddTrackTimeComponent implements OnInit {
   workarray: Array<Workarray>;
   saveObject: Workarray;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
+    this.routeActiveService.userProject.subscribe(resp => {
+        this.projectArray = this.routeActiveService.userProject.value;
+      });
+  }
 
   ngOnInit() {
     this.saveDate = this.currDate.format('YYYYMMDD');
     this.workarray = [];
     this.saveObject = new Workarray();
     this.setInputField();
-    this.getPastelProject();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
   }
 
@@ -52,14 +55,6 @@ export class AddTrackTimeComponent implements OnInit {
     this.projectName = null;
     this.projectNote = null;
     this.projectTime = null;
-  }
-
-  getPastelProject() {
-    this.myDataService.getData().subscribe(resp => {
-      this.projectArray = resp;
-    }, e => {
-      console.log(e);
-    });
   }
 
   calculateTimeToSecond() {
@@ -93,6 +88,4 @@ export class AddTrackTimeComponent implements OnInit {
       this.routeActiveService.changeRoute('Added');
       this.finished.emit(this.saveObject);
   }
-
-
 }

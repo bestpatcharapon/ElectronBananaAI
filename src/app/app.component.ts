@@ -3,6 +3,7 @@ import { ElectronService } from './providers/electron.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AppConfig } from '../environments/environment';
 import { RouteActiveService } from './route-active.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -12,7 +13,7 @@ import { RouteActiveService } from './route-active.service';
 export class AppComponent {
   isStartTracking: boolean;
 
-  constructor(public electronService: ElectronService,
+  constructor(private router: Router, public electronService: ElectronService,
     private translate: TranslateService, private routeActiveService: RouteActiveService) {
 
     translate.setDefaultLang('en');
@@ -29,6 +30,9 @@ export class AppComponent {
     this.routeActiveService.routeActived.subscribe(resp => {
         if (resp === 'isStartTrackingPage') {
           this.isStartTracking = false;
+        } else if (resp === 'Login') {
+          this.isStartTracking = false;
+          this.router.navigate(['']);
         } else {
           this.isStartTracking = true;
         }
