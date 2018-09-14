@@ -39,4 +39,8 @@ export class HeaderComponent implements OnInit {
     store.set('projectCount', 0);
     window.location.reload();
   }
+
+  changeLog() {
+    this.routeActiveService.changeRoute('Changelog');
+  }
 }

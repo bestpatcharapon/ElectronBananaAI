@@ -3,12 +3,14 @@ import { Routes, RouterModule } from '@angular/router';
 import { MainAppComponent } from './components/mainApp/mainApp.component';
 import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
 import { LoginComponent } from './components/login/login.component';
+import { ChangelogComponent } from './components/changelog/changelog.component';
 import { UiModule } from './ui/ui.module';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
     { path: 'addtracktime', component: AddTrackTimeComponent },
-    { path: 'mainapp' , component: MainAppComponent}
+    { path: 'mainapp' , component: MainAppComponent },
+    { path: 'changelog' , component: ChangelogComponent }
 ];
 
 @NgModule({
