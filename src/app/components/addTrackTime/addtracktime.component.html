@@ -28,9 +28,9 @@
               <input class="input" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required>
               
               <span>Project</span>
-              <select class="select" name="projectName" [(ngModel)]="projectName"required (change)="getCatagoryOfProject()">
+              <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCatagoryOfProject()">
                 <option *ngFor="let myData of projectArray" 
-                      [value]="myData.name" >{{ myData.name }}</option>
+                      [value]="myData.name">{{ myData.name }}</option>
               </select>
 
               <span>Catagory</span>

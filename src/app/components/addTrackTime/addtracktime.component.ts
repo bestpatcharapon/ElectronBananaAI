@@ -28,10 +28,10 @@ export class AddTrackTimeComponent implements OnInit {
   projectNote;
   projectTime;
   projectArray: any;
+  catagoryArray: any;
   workarray: Array<Workarray>;
   saveObject: Workarray;
 
-  catagoryArray: any;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
     this.getProjectFromPastel();
