@@ -15,14 +15,13 @@ export class LoginComponent implements OnInit {
   password: string;
   unauthorized: boolean;
 
-
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
 
   ngOnInit() {
     this.unauthorized = false;
-    this.username = 'test@bananacoding.com';
-    this.password = 'Password';
+    this.username = '';
+    this.password = '';
   }
 
   closeTracking() {
