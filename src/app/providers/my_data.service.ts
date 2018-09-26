@@ -8,11 +8,7 @@ export class MyDataService {
 
   constructor (protected http: HttpClient) {}
 
-  getData() {
-    return this.http.get(`${AppConfig.baseUrl}/api`);
-  }
-
-  getTestData(username, password) {
+  getPastelToken(username, password) {
     return this.http.post(`${AppConfig.baseUrl}/api/users/sign_in`, {
       user_login: {
         email: username,
@@ -21,8 +17,8 @@ export class MyDataService {
     });
   }
 
-  sendTokenToPastel(token) {
-    return this.http.get(`${AppConfig.baseUrl}/api/v1/projects/6`, {
+  getProjectAndCatagory(token) {
+    return this.http.get(`${AppConfig.baseUrl}/api/v1/projects`, {
       headers: {
         'X-User-Email': token.email,
         'X-User-Token': token.auth_token

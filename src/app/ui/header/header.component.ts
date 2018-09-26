@@ -35,6 +35,7 @@ export class HeaderComponent implements OnInit {
   Logout() {
     this.routeActiveService.changeRoute('Login');
     this.routeActiveService.setUserProject('');
+    this.routeActiveService.setUserProject('');
 
     store.set('projectCount', 0);
     window.location.reload();
