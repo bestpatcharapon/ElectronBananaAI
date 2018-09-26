@@ -14,7 +14,6 @@
 
   <div class="add_tracking">
     <div class="col-12">
-
       <form (ngSubmit)="saveNewTimeEntry()" #addTrackingForm="ngForm">
         <div class="row">
           <div class="col-10 offset-1">
@@ -29,14 +28,16 @@
               <input class="input" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required>
               
               <span>Project</span>
-              <select class="select" name="projectName" [(ngModel)]="projectName" required>
+              <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCatagoryOfProject()">
                 <option *ngFor="let myData of projectArray" 
                       [value]="myData.name">{{ myData.name }}</option>
               </select>
 
-              <span>Note</span>
-              <input class="input" name="projectNote" type="text" [(ngModel)]="projectNote">
-
+              <span>Catagory</span>
+              <select class="select" name="projectNote" [(ngModel)]="projectNote" required>
+                <option *ngFor="let myData of catagoryArray" 
+                      [value]="myData.name">{{ myData.name }}</option>
+              </select>
 
               <span>Timer</span><br>
               <input class="timer" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00">

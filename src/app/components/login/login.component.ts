@@ -15,14 +15,13 @@ export class LoginComponent implements OnInit {
   password: string;
   unauthorized: boolean;
 
-
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
 
   ngOnInit() {
     this.unauthorized = false;
-    this.username = 'test@bananacoding.com';
-    this.password = 'Password';
+    this.username = '';
+    this.password = '';
   }
 
   closeTracking() {
@@ -30,9 +29,9 @@ export class LoginComponent implements OnInit {
     this.router.navigate(['mainapp']);
   }
 
-  getPastelProject() {
-    this.myDataService.getTestData(this.username, this.password).subscribe(resp => {
-      this.sendToken(resp);
+  loginPastel() {
+    this.myDataService.getPastelToken(this.username, this.password).subscribe(resp => {
+      this.getProjectFromPastel(resp);
     }, e => {
       // Incorrect username or password
       if (e.statusText === 'Unauthorized') {
@@ -42,10 +41,10 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  sendToken(token) {
-    this.myDataService.sendTokenToPastel(token).subscribe(resp => {
-      console.log(resp);
+  getProjectFromPastel(token) {
+    this.myDataService.getProjectAndCatagory(token).subscribe(resp => {
       this.routeActiveService.setUserProject(resp);
+      this.routeActiveService.setUserToken(token);
       this.closeTracking();
     }, e => {
       console.log(e);
