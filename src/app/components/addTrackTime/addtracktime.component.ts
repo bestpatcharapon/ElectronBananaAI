@@ -36,7 +36,6 @@ export class AddTrackTimeComponent implements OnInit {
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
 
   ngOnInit() {
-    console.log(this.selected);
     this.saveDate = this.currDate.format('YYYYMMDD');
     this.workarray = [];
     this.saveObject = new Workarray();
@@ -117,7 +116,7 @@ export class AddTrackTimeComponent implements OnInit {
       this.saveObject.active = true;
       this.saveObject.date = this.saveDate;
       this.routeActiveService.changeRoute('Added');
-      const arr_test = [this.saveObject, [this.projectName, this.projectNote]];
-      this.finished.emit(arr_test);
+      const sendObject = [this.saveObject, [this.projectName, this.projectNote]];
+      this.finished.emit(sendObject);
   }
 }

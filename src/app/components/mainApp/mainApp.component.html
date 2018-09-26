@@ -160,7 +160,6 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<!-- <app-add-track [date]="currDate" (finished)="finishStartTimeTracking($event)" *ngIf="!isStartTracking"></app-add-track> -->
 <app-add-track [date]="currDate" [selected]="selectproject" (finished)="finishStartTimeTracking($event[0], $event[1])" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
 
