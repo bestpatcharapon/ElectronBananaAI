@@ -36,8 +36,12 @@ export class AppComponent {
         } else if (resp === 'Changelog') {
           this.isStartTracking = false;
           this.router.navigate(['changelog']);
+        } else if (resp === 'About') {
+          this.isStartTracking = false;
+          this.router.navigate(['about']);
         } else {
           this.isStartTracking = true;
+          this.router.navigate(['mainapp']);
         }
       });
   }
