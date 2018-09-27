@@ -42,6 +42,7 @@ export class HeaderComponent implements OnInit {
   }
 
   changeLog() {
-    this.routeActiveService.changeRoute('Changelog');
+    // this.routeActiveService.changeRoute('Changelog');
+    this.routeActiveService.changeRoute('About');
   }
 }
