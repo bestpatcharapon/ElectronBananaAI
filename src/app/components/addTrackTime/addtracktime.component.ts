@@ -18,7 +18,8 @@ const store = new Store({
 })
 export class AddTrackTimeComponent implements OnInit {
   @Input('date') currDate: any;
-  @Output() finished: EventEmitter<Workarray> = new EventEmitter();
+  @Input('selected') selected: any;
+  @Output() finished: EventEmitter<any> = new EventEmitter();
   private count;
 
   taskName;
@@ -28,14 +29,11 @@ export class AddTrackTimeComponent implements OnInit {
   projectNote;
   projectTime;
   projectArray: any;
+  catagoryArray: any;
   workarray: Array<Workarray>;
   saveObject: Workarray;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
-    this.routeActiveService.userProject.subscribe(resp => {
-        this.projectArray = this.routeActiveService.userProject.value;
-      });
-  }
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
 
   ngOnInit() {
     this.saveDate = this.currDate.format('YYYYMMDD');
@@ -43,11 +41,43 @@ export class AddTrackTimeComponent implements OnInit {
     this.saveObject = new Workarray();
     this.setInputField();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.getProjectFromPastel();
+  }
+
+  setProjectSelected() {
+    if (this.selected && this.selected[0]) {
+      this.projectName = this.selected[0];
+      this.projectNote = this.selected[1];
+      this.getCatagoryOfProject();
+    }
+  }
+
+  getProjectFromPastel() {
+    const token = this.routeActiveService.userToken.value;
+    this.myDataService.getProjectAndCatagory(token).subscribe(resp => {
+      this.routeActiveService.setUserProject(resp);
+      this.projectArray = resp;
+      this.setProjectSelected();
+    }, e => {
+      console.log(e);
+    });
+  }
+
+  getCatagoryOfProject() {
+    if (this.projectName) {
+      for (const entry of this.projectArray) {
+        if (entry.name === this.projectName) {
+          console.log(entry.catagories);
+          this.catagoryArray = entry.catagories;
+        }
+      }
+    }
   }
 
   closeTracking() {
+    const sendObject = [null, [this.projectName, this.projectNote]];
     this.routeActiveService.changeRoute('Added');
-    this.finished.emit(null);
+    this.finished.emit(sendObject);
   }
 
   setInputField() {
@@ -86,6 +116,7 @@ export class AddTrackTimeComponent implements OnInit {
       this.saveObject.active = true;
       this.saveObject.date = this.saveDate;
       this.routeActiveService.changeRoute('Added');
-      this.finished.emit(this.saveObject);
+      const sendObject = [this.saveObject, [this.projectName, this.projectNote]];
+      this.finished.emit(sendObject);
   }
 }

@@ -40,6 +40,8 @@ export class MainAppComponent implements OnInit {
   updateProjectTime;
   workarray: Array<Workarray>;
 
+  selectproject: any;
+
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
     this.routeActiveService.routeActived.subscribe(resp => {
         if (resp === 'isStartTrackingPage') {
@@ -68,10 +70,11 @@ export class MainAppComponent implements OnInit {
     this.displayDate_day = 'Today';
     this.dataForYesterday();
     this.dataForToday();
+    this.selectproject = null;
   }
 
 // ======= Finished from AddTrackingTime =======
-  finishStartTimeTracking(myData) {
+  finishStartTimeTracking(myData, selected) {
     if (myData && !this.filterToSaveNewTimeEntry(myData)) {
       this.count = store.get('projectCount');
       store.set(this.count, { project: myData.project, task: myData.task,
@@ -79,6 +82,7 @@ export class MainAppComponent implements OnInit {
       store.set('projectCount', this.count += 1);
       this.displayProject();
     }
+    this.selectproject = selected;
   }
 
   filterToSaveNewTimeEntry(myData) {
@@ -155,7 +159,7 @@ export class MainAppComponent implements OnInit {
     if (second == null) { second = 0; }
     const hour = Math.floor(second / 3600);
     const minute = Math.floor((second % 3600) / 36);
-    return hour + '.' + minute.toString().padStart(2, '0');
+    return hour + '.' + minute.toString();
   }
 
   prevDay() {
