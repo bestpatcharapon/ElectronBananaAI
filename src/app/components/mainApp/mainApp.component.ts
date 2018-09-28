@@ -159,7 +159,7 @@ export class MainAppComponent implements OnInit {
     if (second == null) { second = 0; }
     const hour = Math.floor(second / 3600);
     const minute = Math.floor((second % 3600) / 36);
-    return hour + '.' + minute.toString().padStart(2, '0');
+    return hour + '.' + minute.toString();
   }
 
   prevDay() {
