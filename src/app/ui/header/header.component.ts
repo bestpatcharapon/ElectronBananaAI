@@ -32,10 +32,10 @@ export class HeaderComponent implements OnInit {
     this.routeActiveService.changeRoute('isStartTrackingPage');
   }
 
-  Logout() {
+  logout() {
     this.routeActiveService.changeRoute('Login');
     this.routeActiveService.setUserProject('');
-    this.routeActiveService.setUserProject('');
+    this.routeActiveService.setUserToken('');
 
     store.set('projectCount', 0);
     window.location.reload();
