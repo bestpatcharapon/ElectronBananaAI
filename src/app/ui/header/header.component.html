@@ -26,10 +26,10 @@
     </div>
   </div>
   <br>
-  <a href="#"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
-  <a routerLink="" routerLinkActive="active-link" (click)="Logout()"><i class="fal fa-sign-out fa-lg"></i>  Log out</a>
+  <a class="no-drop"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
+  <a class="pointer" (click)="logout()"><i class="fal fa-sign-out fa-lg"></i>  Log out</a>
   <hr>
-  <a (click)="changeLog()"><i class="fal fa-info-circle fa-lg"></i>  About</a>
+  <a class="pointer" ng-href="about" (click)="changeLog()"><i class="fal fa-info-circle fa-lg"></i>  About</a>
   <hr>
-  <a href="#"><i class="fal fa-power-off fa-lg"></i>  Quit</a>
+  <a class="no-drop"><i class="fal fa-power-off fa-lg"></i>  Quit</a>
 </div>
