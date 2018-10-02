@@ -20,8 +20,8 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.unauthorized = false;
-    this.username = '';
-    this.password = '';
+    this.username = 'test@bananacoding.com';
+    this.password = '12345678';
   }
 
   closeTracking() {

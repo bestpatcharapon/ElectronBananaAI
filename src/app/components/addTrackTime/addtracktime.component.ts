@@ -45,11 +45,16 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   setProjectSelected() {
+    const general_project = this.projectArray.filter(it => it.name === 'General Project');
+    if (general_project) {
+      this.projectName = general_project[0].name;
+      this.projectNote = general_project[0].catagories[0].name;
+    }
     if (this.selected && this.selected[0]) {
       this.projectName = this.selected[0];
       this.projectNote = this.selected[1];
-      this.getCatagoryOfProject();
     }
+    this.getCatagoryOfProject();
   }
 
   getProjectFromPastel() {
