@@ -20,9 +20,7 @@
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>
-                <div *ngIf="taskNameInput.touched" style="text-align: right;">
-                  <small [hidden]="!taskNameInput.hasError('required')">is required</small>
-                </div>
+                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
                 <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required>
                 </textarea> 
               </div>
