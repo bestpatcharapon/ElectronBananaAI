@@ -107,7 +107,6 @@ export class AddTrackTimeComponent implements OnInit {
       }
     }
     return 0;
-
   }
 
   saveNewTimeEntry() {
@@ -120,7 +119,7 @@ export class AddTrackTimeComponent implements OnInit {
       task_id: taskId, machine_name: os.hostname()});
 
     this.routeActiveService.changeRoute('Added');
-    const sendObject = [null , [this.projectName, this.catagoryId]];
+    const sendObject = [taskId , [this.projectName, this.catagoryId]];
     this.finished.emit(sendObject);
   }
 }
