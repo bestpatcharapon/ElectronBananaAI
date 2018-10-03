@@ -3,6 +3,8 @@ import Store from '../../../../store.js';
 import { Workarray } from '../../model/workarray';
 import { MyDataService } from '../../providers/my_data.service';
 import { RouteActiveService } from '../../route-active.service';
+import storage from 'electron-json-storage';
+import uuidv4 from 'uuid/v4';
 import * as moment from 'moment';
 
 const store = new Store({
@@ -108,15 +110,22 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   saveNewTimeEntry() {
-      this.saveObject.project = this.projectName;
-      this.saveObject.task = this.taskName;
-      this.saveObject.note = this.projectNote;
-      this.saveObject.time = this.calculateTimeToSecond();
-      this.saveObject.displayTime = '';
-      this.saveObject.active = true;
-      this.saveObject.date = this.saveDate;
-      this.routeActiveService.changeRoute('Added');
-      const sendObject = [this.saveObject, [this.projectName, this.projectNote]];
-      this.finished.emit(sendObject);
+    const task_id = uuidv4();
+    const time_entrie_id = uuidv4();
+    storage.set(task_id, { id: task_id, name: this.taskName, user_id: 1,
+      catagory_id: this.catagoryId, count_date: this.saveDate, duration_in_minutes: null});
+    storage.set(time_entrie_id, { id: time_entrie_id, started_at: null, stopped_at: null,
+      task_id: task_id, machine_name: 'Macbook pro'});
+
+    this.saveObject.project = this.projectName;
+    this.saveObject.task = this.taskName;
+    this.saveObject.note = this.projectNote;
+    this.saveObject.time = this.calculateTimeToSecond();
+    this.saveObject.displayTime = '';
+    this.saveObject.active = true;
+    this.saveObject.date = this.saveDate;
+    this.routeActiveService.changeRoute('Added');
+    const sendObject = [null , [this.projectName, this.projectNote]];
+    this.finished.emit(sendObject);
   }
 }
