@@ -11,40 +11,38 @@
       </div>
     </div>
   </div>
-
   <div class="add_tracking">
     <div class="col-12">
       <form (ngSubmit)="saveNewTimeEntry()" #addTrackingForm="ngForm">
         <div class="row">
           <div class="col-10 offset-1">
-            <div>
-              <p class="title_tracking">{{ displayDate }}</p>
-
-              <span>Task name</span>
-              <div *ngIf="taskNameInput.touched" style="text-align: right;">
-                <small [hidden]="!taskNameInput.hasError('required')">is required</small>
+            <p class="title_tracking">{{ displayDate }}</p>
+            <div class="row">
+              <div class="col-8 task">
+                <span>Task name</span>
+                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required>
+                </textarea> 
               </div>
-
-              <input class="input" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required>
-              
-              <span>Project</span>
-              <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCatagoryOfProject()">
-                <option *ngFor="let myData of projectArray" 
-                      [value]="myData.name">{{ myData.name }}</option>
-              </select>
-
-              <span>Catagory</span>
-              <select class="select" name="projectNote" [(ngModel)]="projectNote" required>
-                <option *ngFor="let myData of catagoryArray" 
-                      [value]="myData.name">{{ myData.name }}</option>
-              </select>
-
-              <span>Timer</span><br>
-              <input class="timer" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00">
+              <div id="time" class="col-4">
+                <span>Timer</span><br>
+                <input class="input" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00">
+              </div>
             </div>
 
-              <button class="start" type="submit" [disabled]="!addTrackingForm.form.valid">Start</button>
+            <span>Project</span>
+            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCatagoryOfProject()">
+              <option *ngFor="let myData of projectArray" 
+                    [value]="myData.name">{{ myData.name }}</option>
+            </select>
 
+            <span>Catagory</span>
+            <select class="select" name="projectNote" [(ngModel)]="projectNote" required>
+              <option *ngFor="let myData of catagoryArray" 
+                    [value]="myData.name">{{ myData.name }}</option>
+            </select>
+
+            <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid">Start</button>
           </div>
         </div>
       </form>
