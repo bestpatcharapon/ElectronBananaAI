@@ -31,12 +31,12 @@
             </div>
 
             <span>Project</span>
-            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getcategoryOfProject()">
+            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCategoryOfProject()">
               <option *ngFor="let myData of projectArray" 
                     [value]="myData.name">{{ myData.name }}</option>
             </select>
 
-            <span>category</span>
+            <span>Category</span>
             <select class="select" name="categoryId" [(ngModel)]="categoryId" required>
               <option *ngFor="let myData of categoryArray" 
                     [value]="myData.id">{{ myData.name }}</option>

@@ -59,7 +59,7 @@ export class AddTrackTimeComponent implements OnInit {
       this.projectName = this.selected[0];
       this.categoryId = this.selected[1];
     }
-    this.getcategoryOfProject();
+    this.getCategoryOfProject();
   }
 
   getProjectFromPastel() {
@@ -73,7 +73,7 @@ export class AddTrackTimeComponent implements OnInit {
     });
   }
 
-  getcategoryOfProject() {
+  getCategoryOfProject() {
     if (this.projectName) {
       for (const entry of this.projectArray) {
         if (entry.name === this.projectName) {
