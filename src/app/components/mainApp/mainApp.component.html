@@ -12,18 +12,16 @@
   <!-- Body Main App -->
   <div class="container">
     <!-- Current Task -->
-    <div class="col-12">
+    <div class="col-12" *ngIf="runningTimer.active">
       <div class="row">
-        <div class="col-12">
-          <div *ngFor="let myData of runningTask()">
-            <p class="color-gray">{{ myData.project }}</p>
-            <p class="title">{{ myData.task }}<p>
-            <span>
-              <i class="{{ myData.active ? 'fas fa-cog fa-spin fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(myData)"></i>
-            </span>
-            <label class="title"> {{ myData.displayTime }}</label>
-            <hr>
-          </div>
+        <div class="col-12" >
+          <p class="color-gray">{{ runningTimer.project }}</p>
+          <p class="title">{{ runningTimer.task }}<p>
+          <span>
+            <i class="fas fa-cog fa-spin fa-3x color-basic"></i>
+          </span>
+          <label class="title"> {{ runningTimer.time }}</label>
+          <hr>
         </div>
       </div>
     </div>

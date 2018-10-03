@@ -37,9 +37,9 @@
             </select>
 
             <span>Catagory</span>
-            <select class="select" name="projectNote" [(ngModel)]="projectNote" required>
+            <select class="select" name="catagoryId" [(ngModel)]="catagoryId" required>
               <option *ngFor="let myData of catagoryArray" 
-                    [value]="myData.name">{{ myData.name }}</option>
+                    [value]="myData.id">{{ myData.name }}</option>
             </select>
 
             <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid">Start</button>

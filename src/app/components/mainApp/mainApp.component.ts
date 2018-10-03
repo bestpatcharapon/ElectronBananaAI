@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import Store from '../../../../store.js';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
+import storage from 'electron-json-storage';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 
@@ -39,6 +40,7 @@ export class MainAppComponent implements OnInit {
   updateProjectName;
   updateProjectTime;
   workarray: Array<Workarray>;
+  runningTimer: Workarray;
 
   selectproject: any;
 
@@ -63,9 +65,10 @@ export class MainAppComponent implements OnInit {
     this.showNextButton = false;
     this.workarray = [];
     this.editarray = new Workarray();
+    this.runningTimer = new Workarray();
     this.cancelEditTask();
     this.displayProject();
-    this.activeTimer();
+    this.startTimer();
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.displayDate_day = 'Today';
     this.dataForYesterday();
@@ -74,15 +77,26 @@ export class MainAppComponent implements OnInit {
   }
 
 // ======= Finished from AddTrackingTime =======
-  finishStartTimeTracking(myData, selected) {
-    if (myData && !this.filterToSaveNewTimeEntry(myData)) {
-      this.count = store.get('projectCount');
-      store.set(this.count, { project: myData.project, task: myData.task,
-        note: myData.note, time: myData.time, displayTime: myData.displayTime, active: myData.active, date: myData.date});
-      store.set('projectCount', this.count += 1);
-      this.displayProject();
-    }
+  finishStartTimeTracking(startId, selected) {
+    const project = this.routeActiveService.userProject.value;
     this.selectproject = selected;
+    if (startId) {
+      storage.get(startId, (error, data) => {
+        this.runningTimer.project = this.selectproject[0];
+        this.runningTimer.task = data.name;
+        this.runningTimer.time = 0;
+        this.runningTimer.active = true;
+      });
+    }
+  }
+
+  startTimer() {
+    setInterval( r => {
+      if (this.runningTimer.active) {
+        this.runningTimer.time += 1;
+        this.runningTimer.displayTime = `${this.calculateSecondToDisplay(this.runningTimer.time)}`;
+      }
+    }, 1000);
   }
 
   filterToSaveNewTimeEntry(myData) {
