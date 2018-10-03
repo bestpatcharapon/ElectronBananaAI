@@ -78,7 +78,6 @@ export class MainAppComponent implements OnInit {
 
 // ======= Finished from AddTrackingTime =======
   finishStartTimeTracking(startId, selected) {
-    const project = this.routeActiveService.userProject.value;
     this.selectproject = selected;
     if (startId) {
       storage.get(startId, (error, data) => {
@@ -87,6 +86,8 @@ export class MainAppComponent implements OnInit {
         this.runningTimer.time = 0;
         this.runningTimer.active = true;
       });
+    } else {
+      this.runningTimer.active = false;
     }
   }
 

@@ -35,6 +35,7 @@ export class AddTrackTimeComponent implements OnInit {
   catagoryArray: any;
   workarray: Array<Workarray>;
   saveObject: Workarray;
+  btnStartName;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
 
@@ -45,13 +46,14 @@ export class AddTrackTimeComponent implements OnInit {
     this.setInputField();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
     this.getProjectFromPastel();
+    this.btnStartName = 'Start';
   }
 
   setProjectSelected() {
     const general_project = this.projectArray.filter(it => it.name === 'General Project');
     if (general_project) {
       this.projectName = general_project[0].name;
-      this.projectNote = general_project[0].catagories[0].name;
+      this.catagoryId = general_project[0].catagories[0].name;
     }
     if (this.selected && this.selected[0]) {
       this.projectName = this.selected[0];
@@ -82,6 +84,14 @@ export class AddTrackTimeComponent implements OnInit {
     }
   }
 
+  changeBtnName() {
+    if (this.projectTime) {
+      this.btnStartName = 'Save';
+    } else {
+      this.btnStartName = 'Start';
+    }
+  }
+
   closeTracking() {
     const sendObject = [null, [this.projectName, this.catagoryId]];
     this.routeActiveService.changeRoute('Added');
@@ -95,19 +105,19 @@ export class AddTrackTimeComponent implements OnInit {
     this.projectTime = null;
   }
 
-  calculateTimeToSecond() {
+  calculateTimeToMinute() {
     let front;
     let back;
 
     if (this.projectTime) {
       if (this.projectTime.toString().search(':') === 1) {
         this.projectTime = this.projectTime.toString().replace(':', '.');
-        front = Math.floor(+this.projectTime) * 3600;
-        back = +(+this.projectTime % 1).toFixed(2) * 6000;
+        front = Math.floor(+this.projectTime) * 60;
+        back = +(+this.projectTime % 1).toFixed(2) * 100;
         return front + back;
       } else {
-        front = Math.floor(+this.projectTime) * 3600;
-        back = +(+this.projectTime % 1).toFixed(2) * 3600;
+        front = Math.floor(+this.projectTime) * 60;
+        back = +(+this.projectTime % 1).toFixed(2) * 60;
         return front + back;
       }
     }
@@ -119,12 +129,18 @@ export class AddTrackTimeComponent implements OnInit {
     const taskId = uuidv4();
     const timeEntrieId = uuidv4();
     storage.set(taskId, { id: taskId, name: this.taskName, user_id: userId,
-      catagory_id: this.catagoryId, count_date: this.saveDate, duration_in_minutes: 0});
-    storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
-      task_id: taskId, machine_name: os.hostname()});
+      catagory_id: this.catagoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
 
     this.routeActiveService.changeRoute('Added');
-    const sendObject = [taskId , [this.projectName, this.catagoryId]];
+    let sendObject;
+    if (this.projectTime) {
+      storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
+        task_id: taskId, machine_name: os.hostname()});
+      sendObject = [null , [this.projectName, this.catagoryId]];
+    } else {
+      sendObject = [taskId , [this.projectName, this.catagoryId]];
+    }
+
     this.finished.emit(sendObject);
   }
 }
