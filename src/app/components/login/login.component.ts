@@ -42,7 +42,7 @@ export class LoginComponent implements OnInit {
   }
 
   getProjectFromPastel(token) {
-    this.myDataService.getProjectAndCatagory(token).subscribe(resp => {
+    this.myDataService.getProjectAndCategory(token).subscribe(resp => {
       this.routeActiveService.setUserProject(resp);
       this.routeActiveService.setUserToken(token);
       this.closeTracking();

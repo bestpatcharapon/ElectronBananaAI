@@ -29,10 +29,10 @@ export class AddTrackTimeComponent implements OnInit {
   displayDate;
   saveDate;
   projectName;
-  catagoryId;
+  categoryId;
   projectTime;
   projectArray: any;
-  catagoryArray: any;
+  categoryArray: any;
   workarray: Array<Workarray>;
   saveObject: Workarray;
   btnStartName;
@@ -53,18 +53,18 @@ export class AddTrackTimeComponent implements OnInit {
     const general_project = this.projectArray.filter(it => it.name === 'General Project');
     if (general_project) {
       this.projectName = general_project[0].name;
-      this.catagoryId = general_project[0].catagories[0].name;
+      this.categoryId = general_project[0].catagories[0].name;
     }
     if (this.selected && this.selected[0]) {
       this.projectName = this.selected[0];
-      this.catagoryId = this.selected[1];
+      this.categoryId = this.selected[1];
     }
-    this.getCatagoryOfProject();
+    this.getcategoryOfProject();
   }
 
   getProjectFromPastel() {
     const token = this.routeActiveService.userToken.value;
-    this.myDataService.getProjectAndCatagory(token).subscribe(resp => {
+    this.myDataService.getProjectAndCategory(token).subscribe(resp => {
       this.routeActiveService.setUserProject(resp);
       this.projectArray = resp;
       this.setProjectSelected();
@@ -73,12 +73,12 @@ export class AddTrackTimeComponent implements OnInit {
     });
   }
 
-  getCatagoryOfProject() {
+  getcategoryOfProject() {
     if (this.projectName) {
       for (const entry of this.projectArray) {
         if (entry.name === this.projectName) {
           console.log(entry.catagories);
-          this.catagoryArray = entry.catagories;
+          this.categoryArray = entry.catagories;
         }
       }
     }
@@ -93,7 +93,7 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   closeTracking() {
-    const sendObject = [null, [this.projectName, this.catagoryId]];
+    const sendObject = [null, [this.projectName, this.categoryId]];
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
@@ -101,7 +101,7 @@ export class AddTrackTimeComponent implements OnInit {
   setInputField() {
     this.taskName = null;
     this.projectName = null;
-    this.catagoryId = null;
+    this.categoryId = null;
     this.projectTime = null;
   }
 
@@ -129,16 +129,16 @@ export class AddTrackTimeComponent implements OnInit {
     const taskId = uuidv4();
     const timeEntrieId = uuidv4();
     storage.set(taskId, { id: taskId, name: this.taskName, user_id: userId,
-      catagory_id: this.catagoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
+      category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
 
     this.routeActiveService.changeRoute('Added');
     let sendObject;
     if (this.projectTime) {
+      sendObject = [null , [this.projectName, this.categoryId]];
+    } else {
       storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
         task_id: taskId, machine_name: os.hostname()});
-      sendObject = [null , [this.projectName, this.catagoryId]];
-    } else {
-      sendObject = [taskId , [this.projectName, this.catagoryId]];
+      sendObject = [taskId , [this.projectName, this.categoryId]];
     }
 
     this.finished.emit(sendObject);

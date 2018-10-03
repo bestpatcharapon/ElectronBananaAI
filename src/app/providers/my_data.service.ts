@@ -17,7 +17,7 @@ export class MyDataService {
     });
   }
 
-  getProjectAndCatagory(token) {
+  getProjectAndCategory(token) {
     return this.http.get(`${AppConfig.baseUrl}/api/v1/projects`, {
       headers: {
         'X-User-Email': token.email,
