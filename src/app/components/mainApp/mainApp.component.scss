@@ -30,6 +30,15 @@ p {
   margin: 0px;
 }
 
+.btn-timer .fa-stop-circle,
+.btn-timer:hover .fa-circle-notch {
+  display: none;
+}
+
+.btn-timer:hover .fa-stop-circle {
+  display: inline;
+}
+
 .project_title {
   font-size: 14px;
 }
