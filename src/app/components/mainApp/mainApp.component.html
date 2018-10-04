@@ -12,13 +12,13 @@
   <!-- Body Main App -->
   <div class="container">
     <!-- Current Task -->
-    <div class="col-12" *ngIf="runningTimer.active">
+    <div class="col-12" *ngIf="runningStatus">
       <div class="row">
         <div class="col-12" >
           <p class="color-gray">{{ runningTimer.project }}</p>
           <p class="title">{{ runningTimer.task }}<p>
           <span>
-            <i class="fal fa-stop-circle fa-3x color-basic"></i>
+            <i class="{{ runningTimer.active ? 'fas fa-circle-notch fa-spin fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="runningTimer.active = !runningTimer.active"></i>
           </span>
           <label class="title"> {{ runningTimer.displayTime }}</label>
           <hr>
@@ -158,7 +158,7 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" [selected]="selectproject" (finished)="finishStartTimeTracking($event[0], $event[1])" *ngIf="!isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" [selected]="selectproject" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
 
 

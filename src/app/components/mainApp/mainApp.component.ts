@@ -41,6 +41,7 @@ export class MainAppComponent implements OnInit {
   updateProjectTime;
   workarray: Array<Workarray>;
   runningTimer: Workarray;
+  runningStatus: boolean;
 
   selectproject: any;
 
@@ -66,6 +67,7 @@ export class MainAppComponent implements OnInit {
     this.workarray = [];
     this.editarray = new Workarray();
     this.runningTimer = new Workarray();
+    this.runningStatus = false;
     this.cancelEditTask();
     this.displayProject();
     this.startTimer();
@@ -77,16 +79,29 @@ export class MainAppComponent implements OnInit {
   }
 
 // ======= Finished from AddTrackingTime =======
-  finishStartTimeTracking(startId, selected) {
-    const project = this.routeActiveService.userProject.value;
+  finishStartTimeTracking(startId, selected, start) {
     this.selectproject = selected;
-    if (startId) {
+    if (start) {
       storage.get(startId, (error, data) => {
         this.runningTimer.project = this.selectproject[0];
         this.runningTimer.task = data.name;
         this.runningTimer.time = 0;
         this.runningTimer.active = true;
       });
+      this.runningStatus = true;
+    } else {
+      if (startId) {
+        storage.get(startId, (error, data) => {
+          this.runningTimer.project = this.selectproject[0];
+          this.runningTimer.task = data.name;
+          this.runningTimer.time = data.duration_in_minutes * 60;
+          this.runningTimer.active = false;
+          this.runningTimer.displayTime = this.calculateSecondToDisplay(this.runningTimer.time);
+          });
+        this.runningStatus = true;
+      } else {
+        this.runningStatus = false;
+      }
     }
   }
 

@@ -25,24 +25,24 @@
                 </textarea> 
               </div>
               <div id="time" class="col-4">
-                <span>Timer</span><br>
-                <input class="input" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00">
+                <span>Time</span><br>
+                <input class="input" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00" (keyup)="changeBtnName()">
               </div>
             </div>
 
             <span>Project</span>
-            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCatagoryOfProject()">
+            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCategoryOfProject()">
               <option *ngFor="let myData of projectArray" 
                     [value]="myData.name">{{ myData.name }}</option>
             </select>
 
-            <span>Catagory</span>
-            <select class="select" name="catagoryId" [(ngModel)]="catagoryId" required>
-              <option *ngFor="let myData of catagoryArray" 
+            <span>Category</span>
+            <select class="select" name="categoryId" [(ngModel)]="categoryId" required>
+              <option *ngFor="let myData of categoryArray" 
                     [value]="myData.id">{{ myData.name }}</option>
             </select>
 
-            <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid">Start</button>
+            <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid" >{{ btnStartName }}</button>
           </div>
         </div>
       </form>
