@@ -26,6 +26,23 @@ i {
   margin-right: 10px;
 }
 
+p {
+  margin: 0px;
+}
+
+.btn-timer {
+  cursor: pointer;
+}
+
+.btn-timer .fa-stop-circle,
+.btn-timer:hover .fa-circle-notch {
+  display: none;
+}
+
+.btn-timer:hover .fa-stop-circle {
+  display: inline;
+}
+
 .project_title {
   font-size: 14px;
 }

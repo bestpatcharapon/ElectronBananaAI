@@ -94,12 +94,11 @@ export class MainAppComponent implements OnInit {
         storage.get(startId, (error, data) => {
           this.runningTimer.project = this.selectproject[0];
           this.runningTimer.task = data.name;
-          this.runningTimer.time = data.duration_in_minutes;
+          this.runningTimer.time = data.duration_in_minutes * 60;
           this.runningTimer.active = false;
+          this.runningTimer.displayTime = this.calculateSecondToDisplay(this.runningTimer.time);
           });
         this.runningStatus = true;
-      } else {
-        this.runningStatus = false;
       }
     }
   }
