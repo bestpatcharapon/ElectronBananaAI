@@ -30,6 +30,10 @@ p {
   margin: 0px;
 }
 
+.btn-timer {
+  cursor: pointer;
+}
+
 .btn-timer .fa-stop-circle,
 .btn-timer:hover .fa-circle-notch {
   display: none;
