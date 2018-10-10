@@ -229,6 +229,32 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray.push(createTimeEntry);
   }
 
+  deleteTaskAndTimeEntry(taskId) {
+    storage.remove(taskId);
+    this.workarray.forEach( (task, index) => {
+      if (taskId === task.id) {
+        this.workarray.splice(index, 1);
+      }
+    });
+
+    this.timeEntryArray.forEach( (timeEntry, index) => {
+      if (taskId === timeEntry.task_id) {
+        this.timeEntryArray.splice(index, 1);
+        storage.remove(timeEntry.id);
+      }
+    });
+  }
+
+  getCategoryOfProject(categoryId) {
+    for (const project of this.projectArray) {
+      for (const category of project.catagories) {
+        if (+categoryId === +category.id) {
+          return project.name;
+        }
+      }
+    }
+  }
+
   startAndStopTimer(myData) {
     if (myData.active) {
       myData.active = !myData.active;
