@@ -21,13 +21,11 @@ export class MainAppComponent implements OnInit {
   private sumToday;
   private sumYesterday;
 
-  model1: Date;
-
+  calendar: Date;
   currDate;
   yesterdayDate;
   displayDate_day;
   displayDate_th;
-  displayTime;
   displaySumToday;
   displaySumYesterday;
   displayYesterday_day;
@@ -38,14 +36,9 @@ export class MainAppComponent implements OnInit {
   showYesterday: boolean;
   showToday: boolean;
   showCalendar: boolean;
-  updateTaskName;
-  updateProjectName;
-  updateProjectTime;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
-  runningTimer: Workarray;
-
-  selectproject: any;
+  selectProject: any;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
     this.routeActiveService.routeActived.subscribe(resp => {
@@ -69,18 +62,17 @@ export class MainAppComponent implements OnInit {
     this.showCalendar = false;
     this.workarray = [];
     this.timeEntryArray = [];
-    this.runningTimer = new Workarray();
     this.getProjectToDisplay();
     this.activeTimer();
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.displayDate_day = 'Today';
     this.projectInYesterday();
     this.projectInToday();
-    this.selectproject = null;
+    this.selectProject = null;
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
-    this.selectproject = selected;
+    this.selectProject = selected;
     if (timeEntryId) {
       const saveTask = this.workarray.filter(it => it.active);
       if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }

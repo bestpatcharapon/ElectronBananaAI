@@ -18,10 +18,9 @@
   </nav>
   <!-- Display Date In Navbar -->
 
-
   <!-- Body Main App -->
   <div class="container">
-    <ngb-datepicker [(ngModel)]="model1" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
+    <ngb-datepicker [(ngModel)]="calendar" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
     <!-- Current Task -->
     <div class="col-12">
       <div class="row">
@@ -71,7 +70,7 @@
             <p>{{ myData.displayTime }}</p>
           </div>
           <div class="col-1 edit">
-            <i class="fal fa-edit" (click)="setFieldEditTask(myData)"></i>
+            <i class="fal fa-edit"></i>
           </div>
           <div class="col-1 delete">
             <i class="fal fa-trash-alt"></i>
@@ -80,7 +79,7 @@
       </div>
     </div>
     <!-- Loop Project of today -->
-    <p class="add_task" (click)="toStartTrackingTimePage()">+ Add task</p>
+    <label class="add_task" (click)="toStartTrackingTimePage()">+ Add task</label>
 
     <div class="bottom_project" >
       <!-- Yesterday -->
@@ -115,7 +114,7 @@
               <p>{{ myData.displayTime }}</p>
             </div>
             <div class="col-1 edit">
-              <i class="fal fa-edit" (click)="setFieldEditTask(myData)"></i>
+              <i class="fal fa-edit"></i>
             </div>
             <div class="col-1 delete">
               <i class="fal fa-trash-alt"></i>
@@ -132,5 +131,5 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" [selected]="selectproject" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" [selected]="selectProject" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
