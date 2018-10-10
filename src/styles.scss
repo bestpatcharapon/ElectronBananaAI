@@ -11,6 +11,20 @@ body {
   font-family: 'Roboto', sans-serif;
 }
 
+.datepick {
+  .ngb-dp-navigation-chevron {
+    color: #F6852C;
+  }
+
+  .ngb-dp-weekday {
+    color: #F6852C !important;
+  }
+  
+  .ngb-dp-months {
+    background: white;
+  }
+}
+
 .footer {
   position: absolute;
   bottom: 0;

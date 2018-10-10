@@ -6,4 +6,7 @@ export class Workarray {
   displayTime: string;
   active: boolean;
   date: any;
+  id: any;
+  userId: number;
+  categoryId: number;
 }
