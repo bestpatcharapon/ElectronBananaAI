@@ -31,10 +31,11 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isToday: boolean;
   projectArray: any;
   showNextButton: boolean;
-  showYesterday: boolean;
-  showToday: boolean;
+  hiddenYesterday: boolean;
+  hiddenToday: boolean;
   showCalendar: boolean;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
@@ -56,10 +57,11 @@ export class MainAppComponent implements OnInit {
 
   ngOnInit() {
     this.currDate = moment(new Date());
-    this.showToday = false;
-    this.showYesterday = true;
+    this.hiddenToday = false;
+    this.hiddenYesterday = true;
     this.showNextButton = false;
     this.showCalendar = false;
+    this.isToday = true;
     this.workarray = [];
     this.timeEntryArray = [];
     this.getProjectToDisplay();
@@ -106,15 +108,26 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.displayDate_day = this.currDate.format('dddd');
+    this.checkDate(this.currDate);
+  }
+
+  checkDate(date) {
+    const today = moment(new Date());
+    if (moment(date).isBefore(today, 'day')) {
+      this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
-    } else if (moment(this.currDate).isSame(today, 'day')) {
+      this.isToday = false;
+      this.hiddenToday = true;
+    } else if (moment(date).isSame(today, 'day')) {
       this.displayDate_day = 'Today';
       this.showNextButton = false;
+      this.isToday = true;
+      this.hiddenToday = false;
     } else {
-      this.displayDate_day = this.currDate.format('dddd');
+      this.displayDate_day = date.format('dddd');
       this.showNextButton = false;
+      this.isToday = false;
+      this.hiddenToday = true;
     }
   }
 
@@ -277,11 +290,7 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.projectInToday();
     this.projectInYesterday();
-    const today = moment(new Date());
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.displayDate_day = this.currDate.format('dddd');
-      this.showNextButton = true;
-    }
+    this.checkDate(this.currDate);
   }
 
   nextDay() {
@@ -291,12 +300,7 @@ export class MainAppComponent implements OnInit {
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
       this.projectInToday();
       this.projectInYesterday();
-      if (moment(this.currDate).isSame(today, 'day')) {
-        this.displayDate_day = 'Today';
-        this.showNextButton = false;
-      } else {
-        this.displayDate_day = this.currDate.format('dddd');
-      }
+      this.checkDate(this.currDate);
     }
   }
 }

@@ -11,7 +11,7 @@
           <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p>
         </div>
         <div class="col-3 right">
-          <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : ' ' }} d-inline ml-2" (click)="nextDay()"></i>
+          <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : 'far fa-chevron-right fa-lg disable' }} d-inline ml-2" (click)="nextDay()"></i>
         </div>
       </div>
     </div>
@@ -41,7 +41,7 @@
     <!-- Current Task -->
 
     <!-- Today -->
-    <div class="col-12 project_today">
+    <div class="col-12 project_today" [hidden]="!isToday">
       <div class="row">
         <div class="col-10">
           <p class="today">{{ displayDate_day }}</p>
@@ -51,10 +51,22 @@
         </div>
       </div>
     </div>
+    <div class="col-12 project_yesterday" [hidden]="isToday" (click)="hiddenToday=!hiddenToday">
+      <div class="row">
+        <div class="col-10">
+          <label class="day">{{ displayDate_day }}</label>
+          <label class="date">{{ displayDate_th }}</label>
+          <i id="icon" class="{{ hiddenToday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i>
+        </div>
+        <div class="col-2">
+          <p>{{ displaySumToday }}</p>
+        </div>
+      </div>
+    </div>
     <!-- Today -->
 
     <!-- Loop Project of today -->
-    <div [hidden]="showToday" *ngFor="let myData of projectInToday()">
+    <div [hidden]="hiddenToday" *ngFor="let myData of projectInToday()">
       <div class="col-12 project">
         <div class="row">
           <div class="col-1 icon">
@@ -79,16 +91,16 @@
       </div>
     </div>
     <!-- Loop Project of today -->
-    <label class="add_task" (click)="toStartTrackingTimePage()">+ Add task</label>
+    <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
 
-    <div class="bottom_project" >
+    <div class="bottom_project" [hidden]="!isToday">
       <!-- Yesterday -->
-      <div class="col-12 project_yesterday" (click)="showYesterday=!showYesterday">
+      <div class="col-12 project_yesterday" (click)="hiddenYesterday=!hiddenYesterday">
         <div class="row">
           <div class="col-10">
             <label class="day">{{ displayYesterday_day }}</label>
             <label class="date">{{ displayYesterday_th }}</label>
-            <i id="icon" class="{{ showYesterday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i>
+            <i id="icon" class="{{ hiddenYesterday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i>
           </div>
           <div class="col-2">
             <p>{{ displaySumYesterday }}</p>
@@ -98,7 +110,7 @@
       <!-- Yesterday -->
 
       <!-- Loop Project of yesterday -->
-      <div [hidden]="showYesterday" *ngFor="let myData of projectInYesterday()">
+      <div [hidden]="hiddenYesterday" *ngFor="let myData of projectInYesterday()">
         <div class="col-12 project">
           <div class="row">
             <div class="col-1 icon">
