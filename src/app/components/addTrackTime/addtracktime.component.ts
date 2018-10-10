@@ -53,7 +53,7 @@ export class AddTrackTimeComponent implements OnInit {
     const general_project = this.projectArray.filter(it => it.name === 'General Project');
     if (general_project) {
       this.projectName = general_project[0].name;
-      this.categoryId = general_project[0].catagories[0].name;
+      this.categoryId = general_project[0].catagories[0].id;
     }
     if (this.selected && this.selected[0]) {
       this.projectName = this.selected[0];
@@ -93,7 +93,7 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   closeTracking() {
-    const sendObject = [null, [this.projectName, this.categoryId], false];
+    const sendObject = [null, null, [this.projectName, this.categoryId]];
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
@@ -134,11 +134,11 @@ export class AddTrackTimeComponent implements OnInit {
     this.routeActiveService.changeRoute('Added');
     let sendObject;
     if (this.projectTime) {
-      sendObject = [taskId , [this.projectName, this.categoryId], false];
+      sendObject = [taskId, null, [this.projectName, this.categoryId]];
     } else {
       storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
         task_id: taskId, machine_name: os.hostname()});
-      sendObject = [taskId , [this.projectName, this.categoryId], true];
+      sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId]];
     }
 
     this.finished.emit(sendObject);
