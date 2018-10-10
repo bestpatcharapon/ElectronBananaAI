@@ -245,16 +245,6 @@ export class MainAppComponent implements OnInit {
     });
   }
 
-  getCategoryOfProject(categoryId) {
-    for (const project of this.projectArray) {
-      for (const category of project.catagories) {
-        if (+categoryId === +category.id) {
-          return project.name;
-        }
-      }
-    }
-  }
-
   startAndStopTimer(myData) {
     if (myData.active) {
       myData.active = !myData.active;
