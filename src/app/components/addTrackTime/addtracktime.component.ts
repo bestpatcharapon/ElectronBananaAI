@@ -32,6 +32,7 @@ export class AddTrackTimeComponent implements OnInit {
   categoryArray: any;
   btnStartName;
   showCalendar: boolean;
+  titlePage;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
@@ -50,8 +51,10 @@ export class AddTrackTimeComponent implements OnInit {
     this.displayDate = this.currDate.format('DD MMMM YYYY');
     if (this.editTask[0]) {
       this.btnStartName = 'Save';
+      this.titlePage = 'Edit Task';
     } else {
       this.btnStartName = 'Start';
+      this.titlePage = 'Start Track Time';
     }
     this.getProjectFromPastel();
     this.showCalendar = false;
