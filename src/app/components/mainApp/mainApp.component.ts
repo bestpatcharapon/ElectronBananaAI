@@ -36,9 +36,11 @@ export class MainAppComponent implements OnInit {
   showYesterday: boolean;
   showToday: boolean;
   showCalendar: boolean;
+  showAlertToDelete: boolean;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   selectProject: any;
+  deleteTaskId;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
     this.routeActiveService.routeActived.subscribe(resp => {
@@ -60,6 +62,7 @@ export class MainAppComponent implements OnInit {
     this.showYesterday = true;
     this.showNextButton = false;
     this.showCalendar = false;
+    this.showAlertToDelete = false;
     this.workarray = [];
     this.timeEntryArray = [];
     this.getProjectToDisplay();
@@ -229,20 +232,28 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray.push(createTimeEntry);
   }
 
-  deleteTaskAndTimeEntry(taskId) {
-    storage.remove(taskId);
+  alertDeleteTask(taskId) {
+    this.showAlertToDelete = true;
+    this.deleteTaskId = taskId;
+  }
+
+  deleteTaskAndTimeEntry() {
+    storage.remove(this.deleteTaskId);
     this.workarray.forEach( (task, index) => {
-      if (taskId === task.id) {
+      if (this.deleteTaskId === task.id) {
         this.workarray.splice(index, 1);
       }
     });
 
     this.timeEntryArray.forEach( (timeEntry, index) => {
-      if (taskId === timeEntry.task_id) {
+      if (this.deleteTaskId === timeEntry.task_id) {
         this.timeEntryArray.splice(index, 1);
         storage.remove(timeEntry.id);
       }
     });
+
+    this.deleteTaskId = null;
+    this.showAlertToDelete = false;
   }
 
   startAndStopTimer(myData) {
