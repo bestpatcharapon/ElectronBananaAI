@@ -1,4 +1,5 @@
 <div class="addtimer">
+  <div class="bg_alert" *ngIf="showCalendar" (click)="showCalendar = !showCalendar"></div>
   <div class="col-12" style="text-align: center;">
     <div class="row">
       <div class="col-1">
@@ -13,11 +14,11 @@
   </div>
   <div class="add_tracking">
     <div class="col-12">
+      <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
       <form (ngSubmit)="saveNewTimeEntry()" #addTrackingForm="ngForm">
         <div class="row">
           <div class="col-10 offset-1">
-            <p class="title_tracking">{{ displayDate }}</p>
-            <ngb-datepicker [(ngModel)]="calendar" class="datepick" (select)="onDateSelection($event)"></ngb-datepicker>
+            <label class="{{ editTask[0] ? 'edit_date' : 'date' }}" (click)="editDate()">{{ displayDate }}</label>
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>

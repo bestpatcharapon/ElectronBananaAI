@@ -1,31 +1,27 @@
+import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import Store from '../../../../store.js';
-import { Workarray } from '../../model/workarray';
 import { MyDataService } from '../../providers/my_data.service';
+import { Workarray } from '../../model/workarray';
 import { RouteActiveService } from '../../route-active.service';
+import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
-import * as moment from 'moment';
 
 const os = require('os');
-const store = new Store({
-  configName: 'projectTimer',
-  defaults: { projectCount: 0 }
-});
 
 @Component({
   selector: 'app-add-track',
   templateUrl: './addtracktime.component.html',
   styleUrls: ['./addtracktime.component.scss'],
-  providers: [ MyDataService ]
+  providers: [ MyDataService, NgbDatepickerConfig ]
 })
 export class AddTrackTimeComponent implements OnInit {
   @Input('date') currDate: any;
   @Input('selected') selected: any;
   @Input('edit') editTask: any;
   @Output() finished: EventEmitter<any> = new EventEmitter();
-  private count;
 
+  model: NgbDateStruct;
   taskName;
   displayDate;
   saveDate;
@@ -35,10 +31,20 @@ export class AddTrackTimeComponent implements OnInit {
   projectArray: any;
   categoryArray: any;
   btnStartName;
+  showCalendar: boolean;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
+    config: NgbDatepickerConfig, calendar: NgbCalendar) {
+    const maxDay = +moment(new Date()).format('D');
+    const maxMonth = +moment(new Date()).format('M');
+    const maxYear = +moment(new Date()).format('YYYY');
+    config.minDate = {year: 1900, month: 1, day: 1};
+    config.maxDate = {year: maxYear, month: maxMonth, day: maxDay};
+    config.outsideDays = 'hidden';
+  }
 
   ngOnInit() {
+    this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
     this.saveDate = this.currDate.format('YYYYMMDD');
     this.setInputField();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
@@ -48,6 +54,19 @@ export class AddTrackTimeComponent implements OnInit {
       this.btnStartName = 'Start';
     }
     this.getProjectFromPastel();
+    this.showCalendar = false;
+  }
+
+  editDate() {
+    if (this.editTask[0]) { this.showCalendar = !this.showCalendar; }
+  }
+
+  onDateSelection(date) {
+    const today = moment(new Date());
+    this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
+    this.displayDate = this.currDate.format('DD MMMM YYYY');
+    this.saveDate = this.currDate.format('YYYYMMDD');
+    this.showCalendar = false;
   }
 
   editTaskSelected() {
