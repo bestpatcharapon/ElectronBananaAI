@@ -8,7 +8,6 @@ import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
-
 const os = require('os');
 
 @Component({
@@ -33,6 +32,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isEditTask;
   isToday: boolean;
   projectArray: any;
   showNextButton: boolean;
@@ -47,26 +47,27 @@ export class MainAppComponent implements OnInit {
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
     this.routeActiveService.routeActived.subscribe(resp => {
-        if (resp === 'isStartTrackingPage') {
-          this.isStartTracking = false;
-        } else {
-          this.isStartTracking = true;
-        }
-      });
+      this.isEditTask = [false, null];
+      if (resp === 'isStartTrackingPage') {
+        this.isStartTracking = false;
+      } else {
+        this.isStartTracking = true;
+      }
+    });
 
     this.routeActiveService.userProject.subscribe(resp => {
-        this.projectArray = this.routeActiveService.userProject.value;
-      });
+      this.projectArray = this.routeActiveService.userProject.value;
+    });
 
     const maxYear = +moment(new Date()).format('YYYY');
     config.minDate = {year: 1900, month: 1, day: 1};
     config.maxDate = {year: maxYear, month: 12, day: 31};
     config.outsideDays = 'hidden';
-    config.markDisabled = (date: NgbDate) => calendar.getWeekday(date) >= 6;
   }
 
   ngOnInit() {
     this.currDate = moment(new Date());
+    this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
     this.hiddenYesterday = true;
     this.showNextButton = false;
     this.showCalendar = false;
@@ -85,7 +86,17 @@ export class MainAppComponent implements OnInit {
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
     this.selectProject = selected;
-    if (timeEntryId) {
+    if (this.selectProject[2]) {
+      this.workarray.forEach( (task, index) => {
+        if (taskId === task.id) {
+          this.workarray.splice(index, 1);
+        }
+      });
+
+      storage.get(taskId, (error, data) => {
+        this.pushToWorkArray(data, false);
+      });
+    } else if (timeEntryId) {
       const saveTask = this.workarray.filter(it => it.active);
       if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
 
@@ -108,10 +119,18 @@ export class MainAppComponent implements OnInit {
         });
       }
     }
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.checkDate(this.currDate);
+    this.isEditTask = [false, null];
   }
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
+  }
+
+  toEditTask(taskId) {
+    this.routeActiveService.changeRoute('isStartTrackingPage');
+    this.isEditTask = [true, taskId.id];
   }
 
   onDateSelection(date) {
@@ -123,6 +142,7 @@ export class MainAppComponent implements OnInit {
   }
 
   checkDate(date) {
+    this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
     const today = moment(new Date());
     if (moment(date).isBefore(today, 'day')) {
       this.displayDate_day = date.format('dddd');
@@ -176,6 +196,13 @@ export class MainAppComponent implements OnInit {
     return yesterday_array;
   }
 
+  calculateMinuteToDisplay(time) {
+    if (time == null) { time = 0; }
+    const hour = Math.floor(time / 60).toString();
+    const minute = Math.floor((time % 60) * 1.67).toString();
+    return hour + '.' + minute.padStart(2, '0');
+  }
+
   calculateSecondToDisplay(second) {
     if (second == null) { second = 0; }
     const hour = Math.floor(second / 3600).toString();
@@ -201,7 +228,7 @@ export class MainAppComponent implements OnInit {
     }
   }
 
-  getCategoryOfProject(categoryId) {
+  getProjectFromCategory(categoryId) {
     for (const project of this.projectArray) {
       for (const category of project.catagories) {
         if (+categoryId === +category.id) {
@@ -231,12 +258,12 @@ export class MainAppComponent implements OnInit {
     createWorkArray.id = data.id;
     createWorkArray.userId = data.user_id;
     createWorkArray.categoryId = data.category_id;
-    createWorkArray.project = this.getCategoryOfProject(data.category_id);
+    createWorkArray.project = this.getProjectFromCategory(data.category_id);
     createWorkArray.task = data.name;
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
     createWorkArray.time = data.duration_in_minutes * 60; // second
-    createWorkArray.displayTime = this.calculateSecondToDisplay(data.duration_in_minutes * 60);
+    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
     this.workarray.push(createWorkArray);
   }
 

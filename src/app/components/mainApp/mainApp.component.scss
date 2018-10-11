@@ -1,4 +1,4 @@
-.test_alert {
+.bg_alert {
   position: absolute;
   z-index: 1000;
   height: 100%;
@@ -6,9 +6,9 @@
   background: black;
   opacity: 0.3;
   top: 0px;
-
 }
-.test_box {
+
+.alertbox {
   position: absolute;
   z-index: 9999;
   height: 18%;
@@ -94,12 +94,14 @@
   .edit {
     padding-top: 10px;
     color: #58e2c3;
+    cursor: pointer;
   }
 
   .delete {
     padding-left: 10px;
     padding-top: 10px;
     color: red;
+    cursor: pointer;
   }
 }
 

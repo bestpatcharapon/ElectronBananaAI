@@ -6,6 +6,24 @@ small {
   margin-bottom: 30px;
 }
 
+.bg_alert {
+  position: absolute;
+  left: 0px;
+  z-index: 1000;
+  height: 100%;
+  width: 100%;
+  background: black;
+  opacity: 0.3;
+  top: 0px;
+}
+
+.datepick {
+  position: absolute;
+  z-index: 9999;
+  left: 85px;
+  top: 60px;
+}
+
 .task {
   padding-right: 0px;
 }
@@ -41,8 +59,15 @@ small {
   box-sizing: border-box;
 }
 
-.title_tracking {
+.date {
   font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.edit_date {
+  font-size: 20px;
+  margin-bottom: 15px;
+  cursor: pointer;
 }
 
 .btn_start {
