@@ -22,6 +22,7 @@ const store = new Store({
 export class AddTrackTimeComponent implements OnInit {
   @Input('date') currDate: any;
   @Input('selected') selected: any;
+  @Input('edit') editTask: any;
   @Output() finished: EventEmitter<any> = new EventEmitter();
   private count;
 
@@ -33,20 +34,30 @@ export class AddTrackTimeComponent implements OnInit {
   projectTime;
   projectArray: any;
   categoryArray: any;
-  workarray: Array<Workarray>;
-  saveObject: Workarray;
   btnStartName;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {}
 
   ngOnInit() {
     this.saveDate = this.currDate.format('YYYYMMDD');
-    this.workarray = [];
-    this.saveObject = new Workarray();
     this.setInputField();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
+    if (this.editTask[0]) {
+      this.btnStartName = 'Save';
+    } else {
+      this.btnStartName = 'Start';
+    }
     this.getProjectFromPastel();
-    this.btnStartName = 'Start';
+  }
+
+  editTaskSelected() {
+    storage.get(this.editTask[1], (error, data) => {
+      this.projectName = this.getProjectFromCategory(data.category_id);
+      this.categoryId = data.category_id;
+      this.taskName = data.name;
+      this.projectTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
+      this.getCategoryOfProject();
+    });
   }
 
   setProjectSelected() {
@@ -65,9 +76,13 @@ export class AddTrackTimeComponent implements OnInit {
   getProjectFromPastel() {
     const token = this.routeActiveService.userToken.value;
     this.myDataService.getProjectAndCategory(token).subscribe(resp => {
-      this.routeActiveService.setUserProject(resp);
       this.projectArray = resp;
-      this.setProjectSelected();
+      if (this.editTask[0]) {
+        this.editTaskSelected();
+      } else {
+        this.setProjectSelected();
+      }
+      this.routeActiveService.setUserProject(resp);
     }, e => {
       console.log(e);
     });
@@ -84,16 +99,35 @@ export class AddTrackTimeComponent implements OnInit {
     }
   }
 
+  getProjectFromCategory(categoryId) {
+    for (const project of this.projectArray) {
+      for (const category of project.catagories) {
+        if (+categoryId === +category.id) {
+          return project.name;
+        }
+      }
+    }
+  }
+
+  calculateMinuteToDisplay(time) {
+    if (time == null) { time = 0; }
+    const hour = Math.floor(time / 60).toString();
+    const minute = Math.floor((time % 60) * 1.66).toString();
+    return hour + '.' + minute.padStart(2, '0');
+  }
+
   changeBtnName() {
-    if (this.projectTime) {
-      this.btnStartName = 'Save';
-    } else {
-      this.btnStartName = 'Start';
+    if (!this.editTask[0]) {
+      if (this.projectTime) {
+        this.btnStartName = 'Save';
+      } else {
+        this.btnStartName = 'Start';
+      }
     }
   }
 
   closeTracking() {
-    const sendObject = [null, null, [this.projectName, this.categoryId]];
+    const sendObject = [null, null, [this.projectName, this.categoryId, this.editTask[0]]];
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
@@ -125,22 +159,28 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   saveNewTimeEntry() {
-    const userId = this.routeActiveService.userToken.value.id;
-    const taskId = uuidv4();
-    const timeEntrieId = uuidv4();
-    storage.set(taskId, { id: taskId, name: this.taskName, user_id: userId,
-      category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
-
-    this.routeActiveService.changeRoute('Added');
     let sendObject;
-    if (this.projectTime) {
-      sendObject = [taskId, null, [this.projectName, this.categoryId]];
-    } else {
-      storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
-        task_id: taskId, machine_name: os.hostname()});
-      sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId]];
-    }
+    const userId = this.routeActiveService.userToken.value.id;
+    if (this.editTask[0]) {
+      storage.set(this.editTask[1], { id: this.editTask[1], name: this.taskName, user_id: userId,
+        category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
 
+      sendObject = [this.editTask[1], null, [this.projectName, this.categoryId, this.editTask[0]]];
+    } else {
+      const taskId = uuidv4();
+      const timeEntrieId = uuidv4();
+      storage.set(taskId, { id: taskId, name: this.taskName, user_id: userId,
+        category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
+
+      if (this.projectTime) {
+        sendObject = [taskId, null, [this.projectName, this.categoryId, this.editTask[0]]];
+      } else {
+        storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
+          task_id: taskId, machine_name: os.hostname()});
+        sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
+      }
+    }
+    this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
 }

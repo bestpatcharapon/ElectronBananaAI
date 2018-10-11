@@ -70,7 +70,7 @@
             <p>{{ myData.displayTime }}</p>
           </div>
           <div class="col-1 edit">
-            <i class="fal fa-edit"></i>
+            <i class="fal fa-edit" (click)="toEditTask(myData.id)"></i>
           </div>
           <div class="col-1 delete">
             <i class="fal fa-trash-alt"></i>
@@ -114,7 +114,7 @@
               <p>{{ myData.displayTime }}</p>
             </div>
             <div class="col-1 edit">
-              <i class="fal fa-edit"></i>
+              <i class="fal fa-edit" (click)="toEditTask(myData.id)"></i>
             </div>
             <div class="col-1 delete">
               <i class="fal fa-trash-alt"></i>
@@ -131,5 +131,5 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" [selected]="selectProject" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->

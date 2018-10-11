@@ -31,6 +31,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isEditTask;
   projectArray: any;
   showNextButton: boolean;
   showYesterday: boolean;
@@ -42,16 +43,17 @@ export class MainAppComponent implements OnInit {
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
     this.routeActiveService.routeActived.subscribe(resp => {
-        if (resp === 'isStartTrackingPage') {
-          this.isStartTracking = false;
-        } else {
-          this.isStartTracking = true;
-        }
-      });
+      this.isEditTask = [false, null];
+      if (resp === 'isStartTrackingPage') {
+        this.isStartTracking = false;
+      } else {
+        this.isStartTracking = true;
+      }
+    });
 
     this.routeActiveService.userProject.subscribe(resp => {
-        this.projectArray = this.routeActiveService.userProject.value;
-      });
+      this.projectArray = this.routeActiveService.userProject.value;
+    });
   }
 
   ngOnInit() {
@@ -73,7 +75,17 @@ export class MainAppComponent implements OnInit {
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
     this.selectProject = selected;
-    if (timeEntryId) {
+    if (this.selectProject[2]) {
+      this.workarray.forEach( (task, index) => {
+        if (taskId === task.id) {
+          this.workarray.splice(index, 1);
+        }
+      });
+
+      storage.get(taskId, (error, data) => {
+        this.pushToWorkArray(data, false);
+      });
+    } else if (timeEntryId) {
       const saveTask = this.workarray.filter(it => it.active);
       if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
 
@@ -96,10 +108,16 @@ export class MainAppComponent implements OnInit {
         });
       }
     }
+    this.isEditTask = [false, null];
   }
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
+  }
+
+  toEditTask(taskId) {
+    this.routeActiveService.changeRoute('isStartTrackingPage');
+    this.isEditTask = [true, taskId];
   }
 
   onDateSelection(date) {
@@ -180,7 +198,7 @@ export class MainAppComponent implements OnInit {
     }
   }
 
-  getCategoryOfProject(categoryId) {
+  getProjectFromCategory(categoryId) {
     for (const project of this.projectArray) {
       for (const category of project.catagories) {
         if (+categoryId === +category.id) {
@@ -210,7 +228,7 @@ export class MainAppComponent implements OnInit {
     createWorkArray.id = data.id;
     createWorkArray.userId = data.user_id;
     createWorkArray.categoryId = data.category_id;
-    createWorkArray.project = this.getCategoryOfProject(data.category_id);
+    createWorkArray.project = this.getProjectFromCategory(data.category_id);
     createWorkArray.task = data.name;
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
