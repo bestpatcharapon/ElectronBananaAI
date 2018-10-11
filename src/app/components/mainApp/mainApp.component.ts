@@ -37,7 +37,6 @@ export class MainAppComponent implements OnInit {
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
-  hiddenToday: boolean;
   showCalendar: boolean;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
@@ -66,7 +65,6 @@ export class MainAppComponent implements OnInit {
 
   ngOnInit() {
     this.currDate = moment(new Date());
-    this.hiddenToday = false;
     this.hiddenYesterday = true;
     this.showNextButton = false;
     this.showCalendar = false;
@@ -127,17 +125,14 @@ export class MainAppComponent implements OnInit {
       this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
       this.isToday = false;
-      this.hiddenToday = true;
     } else if (moment(date).isSame(today, 'day')) {
       this.displayDate_day = 'Today';
       this.showNextButton = false;
       this.isToday = true;
-      this.hiddenToday = false;
     } else {
       this.displayDate_day = date.format('dddd');
       this.showNextButton = false;
       this.isToday = false;
-      this.hiddenToday = true;
     }
   }
 
@@ -273,6 +268,11 @@ export class MainAppComponent implements OnInit {
         storage.get(taskId, (error, data) => {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
+          this.currDate = moment(new Date());
+          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.projectInToday();
+          this.projectInYesterday();
+          this.checkDate(this.currDate);
         });
       } else {
         myData.active = true;
