@@ -12,12 +12,25 @@ body {
 }
 
 .datepick {
+  .ngb-dp-header {
+    background-color: white !important;
+  }
+
+  .custom-select {
+    color: #F6852C;
+  }
+
   .ngb-dp-navigation-chevron {
     color: #F6852C;
   }
 
   .ngb-dp-weekday {
-    color: #F6852C !important;
+    color: gray !important;
+  }
+
+  .ngb-dp-weekdays {
+    border-bottom-width: 0px !important;
+    background-color: white !important;
   }
   
   .ngb-dp-months {

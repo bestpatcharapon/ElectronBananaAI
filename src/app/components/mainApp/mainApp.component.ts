@@ -6,6 +6,8 @@ import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
+import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+
 
 const os = require('os');
 
@@ -13,7 +15,7 @@ const os = require('os');
   selector: 'app-home',
   templateUrl: './mainApp.component.html',
   styleUrls: ['./mainApp.component.scss'],
-  providers: [ MyDataService ]
+  providers: [ MyDataService, NgbDatepickerConfig ]
 })
 
 export class MainAppComponent implements OnInit {
@@ -21,7 +23,7 @@ export class MainAppComponent implements OnInit {
   private sumToday;
   private sumYesterday;
 
-  calendar: Date;
+  model: NgbDateStruct;
   currDate;
   yesterdayDate;
   displayDate_day;
@@ -31,10 +33,10 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isToday: boolean;
   projectArray: any;
   showNextButton: boolean;
-  showYesterday: boolean;
-  showToday: boolean;
+  hiddenYesterday: boolean;
   showCalendar: boolean;
   showAlertToDelete: boolean;
   workarray: Workarray[];
@@ -42,7 +44,8 @@ export class MainAppComponent implements OnInit {
   selectProject: any;
   deleteTaskId;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
+    config: NgbDatepickerConfig, calendar: NgbCalendar) {
     this.routeActiveService.routeActived.subscribe(resp => {
         if (resp === 'isStartTrackingPage') {
           this.isStartTracking = false;
@@ -54,14 +57,20 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.userProject.subscribe(resp => {
         this.projectArray = this.routeActiveService.userProject.value;
       });
+
+    const maxYear = +moment(new Date()).format('YYYY');
+    config.minDate = {year: 1900, month: 1, day: 1};
+    config.maxDate = {year: maxYear, month: 12, day: 31};
+    config.outsideDays = 'hidden';
+    config.markDisabled = (date: NgbDate) => calendar.getWeekday(date) >= 6;
   }
 
   ngOnInit() {
     this.currDate = moment(new Date());
-    this.showToday = false;
-    this.showYesterday = true;
+    this.hiddenYesterday = true;
     this.showNextButton = false;
     this.showCalendar = false;
+    this.isToday = true;
     this.showAlertToDelete = false;
     this.workarray = [];
     this.timeEntryArray = [];
@@ -109,15 +118,24 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.displayDate_day = this.currDate.format('dddd');
+    this.checkDate(this.currDate);
+    this.showCalendar = false;
+  }
+
+  checkDate(date) {
+    const today = moment(new Date());
+    if (moment(date).isBefore(today, 'day')) {
+      this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
-    } else if (moment(this.currDate).isSame(today, 'day')) {
+      this.isToday = false;
+    } else if (moment(date).isSame(today, 'day')) {
       this.displayDate_day = 'Today';
       this.showNextButton = false;
+      this.isToday = true;
     } else {
-      this.displayDate_day = this.currDate.format('dddd');
+      this.displayDate_day = date.format('dddd');
       this.showNextButton = false;
+      this.isToday = false;
     }
   }
 
@@ -277,6 +295,11 @@ export class MainAppComponent implements OnInit {
         storage.get(taskId, (error, data) => {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
+          this.currDate = moment(new Date());
+          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.projectInToday();
+          this.projectInYesterday();
+          this.checkDate(this.currDate);
         });
       } else {
         myData.active = true;
@@ -304,11 +327,7 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.projectInToday();
     this.projectInYesterday();
-    const today = moment(new Date());
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.displayDate_day = this.currDate.format('dddd');
-      this.showNextButton = true;
-    }
+    this.checkDate(this.currDate);
   }
 
   nextDay() {
@@ -318,12 +337,7 @@ export class MainAppComponent implements OnInit {
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
       this.projectInToday();
       this.projectInYesterday();
-      if (moment(this.currDate).isSame(today, 'day')) {
-        this.displayDate_day = 'Today';
-        this.showNextButton = false;
-      } else {
-        this.displayDate_day = this.currDate.format('dddd');
-      }
+      this.checkDate(this.currDate);
     }
   }
 }
