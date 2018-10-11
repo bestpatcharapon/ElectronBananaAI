@@ -20,7 +20,7 @@
 
   <!-- Body Main App -->
   <div class="container">
-    <ngb-datepicker [(ngModel)]="calendar" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
+    <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
     <!-- Current Task -->
     <div class="col-12">
       <div class="row">

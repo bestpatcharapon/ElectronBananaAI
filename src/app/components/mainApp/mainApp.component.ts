@@ -6,6 +6,8 @@ import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
+import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+
 
 const os = require('os');
 
@@ -13,7 +15,7 @@ const os = require('os');
   selector: 'app-home',
   templateUrl: './mainApp.component.html',
   styleUrls: ['./mainApp.component.scss'],
-  providers: [ MyDataService ]
+  providers: [ MyDataService, NgbDatepickerConfig ]
 })
 
 export class MainAppComponent implements OnInit {
@@ -21,7 +23,7 @@ export class MainAppComponent implements OnInit {
   private sumToday;
   private sumYesterday;
 
-  calendar: Date;
+  model: NgbDateStruct;
   currDate;
   yesterdayDate;
   displayDate_day;
@@ -41,7 +43,8 @@ export class MainAppComponent implements OnInit {
   timeEntryArray: TimeEntry[];
   selectProject: any;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
+    config: NgbDatepickerConfig, calendar: NgbCalendar) {
     this.routeActiveService.routeActived.subscribe(resp => {
         if (resp === 'isStartTrackingPage') {
           this.isStartTracking = false;
@@ -53,6 +56,12 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.userProject.subscribe(resp => {
         this.projectArray = this.routeActiveService.userProject.value;
       });
+
+    const maxYear = +moment(new Date()).format('YYYY');
+    config.minDate = {year: 1900, month: 1, day: 1};
+    config.maxDate = {year: maxYear, month: 12, day: 31};
+    config.outsideDays = 'hidden';
+    config.markDisabled = (date: NgbDate) => calendar.getWeekday(date) >= 6;
   }
 
   ngOnInit() {
@@ -109,6 +118,7 @@ export class MainAppComponent implements OnInit {
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
+    this.showCalendar = false;
   }
 
   checkDate(date) {
