@@ -7,7 +7,7 @@
         <p class="title_tracking">Start Track Time</p>
       </div>
       <div class="col-1">
-        <i class="fal fa-times fa-2x" (click)="closeTracking()"></i>
+        <i class="fal fa-times fa-2x" style="cursor:pointer" (click)="closeTracking()"></i>
       </div>
     </div>
   </div>
@@ -17,6 +17,7 @@
         <div class="row">
           <div class="col-10 offset-1">
             <p class="title_tracking">{{ displayDate }}</p>
+            <ngb-datepicker [(ngModel)]="calendar" class="datepick" (select)="onDateSelection($event)"></ngb-datepicker>
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>

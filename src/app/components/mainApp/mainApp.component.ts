@@ -117,7 +117,7 @@ export class MainAppComponent implements OnInit {
 
   toEditTask(taskId) {
     this.routeActiveService.changeRoute('isStartTrackingPage');
-    this.isEditTask = [true, taskId];
+    this.isEditTask = [true, taskId.id];
   }
 
   onDateSelection(date) {
@@ -171,6 +171,13 @@ export class MainAppComponent implements OnInit {
     this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
     this.currDate = moment(this.currDate.add(1, 'days'));
     return yesterday_array;
+  }
+
+  calculateMinuteToDisplay(time) {
+    if (time == null) { time = 0; }
+    const hour = Math.floor(time / 60).toString();
+    const minute = Math.floor((time % 60) * 1.67).toString();
+    return hour + '.' + minute.padStart(2, '0');
   }
 
   calculateSecondToDisplay(second) {
@@ -233,7 +240,7 @@ export class MainAppComponent implements OnInit {
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
     createWorkArray.time = data.duration_in_minutes * 60; // second
-    createWorkArray.displayTime = this.calculateSecondToDisplay(data.duration_in_minutes * 60);
+    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
     this.workarray.push(createWorkArray);
   }
 

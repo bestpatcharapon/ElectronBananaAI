@@ -6,6 +6,12 @@ small {
   margin-bottom: 30px;
 }
 
+.datepick {
+  position: absolute;
+  z-index: 9999;
+  left: 55px;
+}
+
 .task {
   padding-right: 0px;
 }

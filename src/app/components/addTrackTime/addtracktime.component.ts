@@ -92,7 +92,6 @@ export class AddTrackTimeComponent implements OnInit {
     if (this.projectName) {
       for (const entry of this.projectArray) {
         if (entry.name === this.projectName) {
-          console.log(entry.catagories);
           this.categoryArray = entry.catagories;
         }
       }
@@ -112,7 +111,7 @@ export class AddTrackTimeComponent implements OnInit {
   calculateMinuteToDisplay(time) {
     if (time == null) { time = 0; }
     const hour = Math.floor(time / 60).toString();
-    const minute = Math.floor((time % 60) * 1.66).toString();
+    const minute = Math.floor((time % 60) * 1.67).toString();
     return hour + '.' + minute.padStart(2, '0');
   }
 
@@ -127,7 +126,7 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   closeTracking() {
-    const sendObject = [null, null, [this.projectName, this.categoryId, this.editTask[0]]];
+    const sendObject = [null, null, [this.projectName, this.categoryId, false]];
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
@@ -147,11 +146,11 @@ export class AddTrackTimeComponent implements OnInit {
       if (this.projectTime.toString().search(':') === 1) {
         this.projectTime = this.projectTime.toString().replace(':', '.');
         front = Math.floor(+this.projectTime) * 60;
-        back = +(+this.projectTime % 1).toFixed(2) * 100;
+        back = +((+this.projectTime % 1) * 100).toFixed(2);
         return front + back;
       } else {
         front = Math.floor(+this.projectTime) * 60;
-        back = +(+this.projectTime % 1).toFixed(2) * 60;
+        back = +((+this.projectTime % 1) * 60).toFixed(2);
         return front + back;
       }
     }
