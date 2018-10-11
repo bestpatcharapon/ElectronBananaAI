@@ -38,9 +38,11 @@ export class MainAppComponent implements OnInit {
   showNextButton: boolean;
   hiddenYesterday: boolean;
   showCalendar: boolean;
+  showAlertToDelete: boolean;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   selectProject: any;
+  deleteTaskId;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
@@ -69,6 +71,7 @@ export class MainAppComponent implements OnInit {
     this.showNextButton = false;
     this.showCalendar = false;
     this.isToday = true;
+    this.showAlertToDelete = false;
     this.workarray = [];
     this.timeEntryArray = [];
     this.getProjectToDisplay();
@@ -245,6 +248,30 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.task_id = data.task_id;
     createTimeEntry.machine_name = data.machine_name;
     this.timeEntryArray.push(createTimeEntry);
+  }
+
+  alertDeleteTask(taskId) {
+    this.showAlertToDelete = true;
+    this.deleteTaskId = taskId;
+  }
+
+  deleteTaskAndTimeEntry() {
+    storage.remove(this.deleteTaskId);
+    this.workarray.forEach( (task, index) => {
+      if (this.deleteTaskId === task.id) {
+        this.workarray.splice(index, 1);
+      }
+    });
+
+    this.timeEntryArray.forEach( (timeEntry, index) => {
+      if (this.deleteTaskId === timeEntry.task_id) {
+        this.timeEntryArray.splice(index, 1);
+        storage.remove(timeEntry.id);
+      }
+    });
+
+    this.deleteTaskId = null;
+    this.showAlertToDelete = false;
   }
 
   startAndStopTimer(myData) {
