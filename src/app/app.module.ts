@@ -24,6 +24,8 @@ import { UiModule } from './ui/ui.module';
 import { RouteActiveService } from './route-active.service';
 import { LoginComponent } from './components/login/login.component';
 import { ChangelogComponent } from './components/changelog/changelog.component';
+import { NgbModule, NgbDatepickerConfig } from '@ng-bootstrap/ng-bootstrap';
+
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -41,6 +43,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     ChangelogComponent
   ],
   imports: [
+    NgbModule,
     BrowserModule,
     HttpClientModule,
     AppRoutingModule,
@@ -56,7 +59,8 @@ export function HttpLoaderFactory(http: HttpClient) {
   ],
   providers: [
     ElectronService,
-    RouteActiveService
+    RouteActiveService,
+    NgbDatepickerConfig
   ],
   bootstrap: [AppComponent]
 })

@@ -1,234 +1,190 @@
 import { Component, OnInit } from '@angular/core';
-import Store from '../../../../store.js';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
-import storage from 'electron-json-storage';
+import { TimeEntry } from '../../model/timeentry';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
+import storage from 'electron-json-storage';
+import uuidv4 from 'uuid/v4';
+import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
-const store = new Store({
-  configName: 'projectTimer',
-  defaults: { projectCount: 0 }
-});
+const os = require('os');
 
 @Component({
   selector: 'app-home',
   templateUrl: './mainApp.component.html',
   styleUrls: ['./mainApp.component.scss'],
-  providers: [ MyDataService ]
+  providers: [ MyDataService, NgbDatepickerConfig ]
 })
+
 export class MainAppComponent implements OnInit {
   private count;
   private sumToday;
   private sumYesterday;
 
+  model: NgbDateStruct;
   currDate;
+  yesterdayDate;
   displayDate_day;
   displayDate_th;
-  displayTime;
   displaySumToday;
   displaySumYesterday;
   displayYesterday_day;
   displayYesterday_th;
-  editarray: Workarray;
   isStartTracking: boolean;
+  isEditTask;
+  isToday: boolean;
   projectArray: any;
   showNextButton: boolean;
-  showYesterday: boolean;
-  showToday: boolean;
-  updateTaskName;
-  updateProjectName;
-  updateProjectTime;
-  workarray: Array<Workarray>;
-  runningTimer: Workarray;
-  runningStatus: boolean;
+  hiddenYesterday: boolean;
+  showCalendar: boolean;
+  showAlertToDelete: boolean;
+  workarray: Workarray[];
+  timeEntryArray: TimeEntry[];
+  selectProject: any;
+  deleteTaskId;
 
-  selectproject: any;
-
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
+    config: NgbDatepickerConfig, calendar: NgbCalendar) {
     this.routeActiveService.routeActived.subscribe(resp => {
-        if (resp === 'isStartTrackingPage') {
-          this.isStartTracking = false;
-        } else {
-          this.isStartTracking = true;
-        }
-      });
+      this.isEditTask = [false, null];
+      if (resp === 'isStartTrackingPage') {
+        this.isStartTracking = false;
+      } else {
+        this.isStartTracking = true;
+      }
+    });
 
     this.routeActiveService.userProject.subscribe(resp => {
-        this.projectArray = this.routeActiveService.userProject.value;
-      });
+      this.projectArray = this.routeActiveService.userProject.value;
+    });
+
+    const maxYear = +moment(new Date()).format('YYYY');
+    config.minDate = {year: 1900, month: 1, day: 1};
+    config.maxDate = {year: maxYear, month: 12, day: 31};
+    config.outsideDays = 'hidden';
   }
 
   ngOnInit() {
     this.currDate = moment(new Date());
-    this.showToday = false;
-    this.showYesterday = true;
+    this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
+    this.hiddenYesterday = true;
     this.showNextButton = false;
+    this.showCalendar = false;
+    this.isToday = true;
+    this.showAlertToDelete = false;
     this.workarray = [];
-    this.editarray = new Workarray();
-    this.runningTimer = new Workarray();
-    this.runningStatus = false;
-    this.cancelEditTask();
-    this.displayProject();
-    this.startTimer();
+    this.timeEntryArray = [];
+    this.getProjectToDisplay();
+    this.activeTimer();
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.displayDate_day = 'Today';
-    this.dataForYesterday();
-    this.dataForToday();
-    this.selectproject = null;
+    this.projectInYesterday();
+    this.projectInToday();
+    this.selectProject = null;
   }
 
-// ======= Finished from AddTrackingTime =======
-  finishStartTimeTracking(startId, selected, start) {
-    this.selectproject = selected;
-    if (start) {
-      storage.get(startId, (error, data) => {
-        this.runningTimer.project = this.selectproject[0];
-        this.runningTimer.task = data.name;
-        this.runningTimer.time = 0;
-        this.runningTimer.active = true;
+  finishStartTimeTracking(taskId, timeEntryId, selected) {
+    this.selectProject = selected;
+    if (this.selectProject[2]) {
+      this.workarray.forEach( (task, index) => {
+        if (taskId === task.id) {
+          this.workarray.splice(index, 1);
+        }
       });
-      this.runningStatus = true;
-    } else {
-      if (startId) {
-        storage.get(startId, (error, data) => {
-          this.runningTimer.project = this.selectproject[0];
-          this.runningTimer.task = data.name;
-          this.runningTimer.time = data.duration_in_minutes * 60;
-          this.runningTimer.active = false;
-          this.runningTimer.displayTime = this.calculateSecondToDisplay(this.runningTimer.time);
-          });
-        this.runningStatus = true;
-      }
-    }
-  }
 
-  startTimer() {
-    setInterval( r => {
-      if (this.runningTimer.active) {
-        this.runningTimer.time += 1;
-        this.runningTimer.displayTime = `${this.calculateSecondToDisplay(this.runningTimer.time)}`;
-      }
-    }, 1000);
-  }
+      storage.get(taskId, (error, data) => {
+        this.pushToWorkArray(data, false);
+      });
+    } else if (timeEntryId) {
+      const saveTask = this.workarray.filter(it => it.active);
+      if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
 
-  filterToSaveNewTimeEntry(myData) {
-    let checkFilter = false;
-    let checkDuplicate;
-    this.count = store.get('projectCount');
-    for (let i = 0; i < this.count; i++) {
-      checkDuplicate = store.get(i);
-      if (checkDuplicate.project === myData.project && checkDuplicate.task === myData.task &&
-        checkDuplicate.note === myData.note && checkDuplicate.date === myData.date) {
-          checkFilter = true;
-          store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
-            note: checkDuplicate.note, time: myData.time, displayTime: '', active: true, date: checkDuplicate.date});
-      } else {
-        store.set(i, { project: checkDuplicate.project, task: checkDuplicate.task,
-            note: checkDuplicate.note, time: checkDuplicate.time, displayTime: '', active: false, date: checkDuplicate.date});
-      }
-    }
-    return checkFilter;
-  }
-// ======= Finished from AddTrackingTime =======
-
-// ======= Timer =======
-  activeTimer() {
-    setInterval( r => {
-      this.workarray.filter(it => it.active)
-        .map(it => {
-          it.time = +it.time + 1;
-          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
-        });
-    }, 1000);
-  }
-
-  startAndStopTimer(myData) {
-    if (myData.active) {
-      myData.active = !myData.active;
-
-      let i = 0;
-      for (const entry of this.workarray) {
-        store.set(i, { project: entry.project, task: entry.task,
-          note: entry.note, time: entry.time, displayTime: '', active: false, date: entry.date});
-          i += 1;
-      }
-
-      // this.sendToPastel();
-      this.cancelEditTask();
-      this.displayProject();
-    } else {
       this.workarray.map((it) => {
         it.active = false;
       });
-      myData.active = true;
+
+      storage.get(taskId, (error, data) => {
+        this.pushToWorkArray(data, true);
+      });
+
+      storage.get(timeEntryId, (error, data) => {
+        this.pushToTimeEntryArray(data);
+      });
+
+    } else {
+      if (taskId) {
+        storage.get(taskId, (error, data) => {
+          this.pushToWorkArray(data, false);
+        });
+      }
+    }
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.checkDate(this.currDate);
+    this.isEditTask = [false, null];
+  }
+
+  toStartTrackingTimePage() {
+    this.routeActiveService.changeRoute('isStartTrackingPage');
+  }
+
+  toEditTask(taskId) {
+    this.routeActiveService.changeRoute('isStartTrackingPage');
+    this.isEditTask = [true, taskId.id];
+  }
+
+  onDateSelection(date) {
+    const today = moment(new Date());
+    this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.checkDate(this.currDate);
+    this.showCalendar = false;
+  }
+
+  checkDate(date) {
+    this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
+    const today = moment(new Date());
+    if (moment(date).isBefore(today, 'day')) {
+      this.displayDate_day = date.format('dddd');
+      this.showNextButton = true;
+      this.isToday = false;
+    } else if (moment(date).isSame(today, 'day')) {
+      this.displayDate_day = 'Today';
+      this.showNextButton = false;
+      this.isToday = true;
+    } else {
+      this.displayDate_day = date.format('dddd');
+      this.showNextButton = false;
+      this.isToday = false;
     }
   }
 
-  runningTask() {
-    return this.workarray.filter(it => it.active === true);
-  }
-// ======= Timer =======
-
-// ======= Display Task =======
-  displayProject() {
-    this.count = store.get('projectCount');
-    for (let i = 0; i < this.count; i++) {
-      this.workarray[i] = store.get(i);
-    }
-    console.log(this.workarray);
-    this.workarray.map(it => {
-      it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+  getProjectToDisplay() {
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if (data[key].category_id) {
+          this.pushToWorkArray(data[key], false);
+        } else if (data[key].started_at && data[key].stopped_at === null) {
+          this.pushToTimeEntryArray(data[key]);
+        }
+      });
     });
   }
 
-  calculateSecondToDisplay(second) {
-    if (second == null) { second = 0; }
-    const hour = Math.floor(second / 3600);
-    const minute = Math.floor((second % 3600) / 36);
-    return hour + '.' + minute.toString();
-  }
-
-  prevDay() {
-    this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    this.dataForToday();
-    this.dataForYesterday();
-    const today = moment(new Date());
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.displayDate_day = this.currDate.format('dddd');
-      this.showNextButton = true;
-    }
-  }
-
-  nextDay() {
-    const today = moment(new Date());
-    if (moment(this.currDate).isBefore(today, 'day')) {
-      this.currDate = moment(this.currDate.add(1, 'days'));
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-      this.dataForToday();
-      this.dataForYesterday();
-      if (moment(this.currDate).isSame(today, 'day')) {
-        this.displayDate_day = 'Today';
-        this.showNextButton = false;
-      } else {
-        this.displayDate_day = this.currDate.format('dddd');
-      }
-    }
-  }
-
-  dataForToday() {
+  projectInToday() {
     this.sumToday = 0;
     this.sumToday = this.workarray.filter(it =>
       it.date === this.currDate.format('YYYYMMDD'))
       .reduce((x, y) => { return x += y.time; }, 0);
     this.displaySumToday = this.calculateSecondToDisplay(this.sumToday);
-    return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
+    return this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
   }
 
-  dataForYesterday() {
+  projectInYesterday() {
     this.sumYesterday = 0;
     this.currDate = moment(this.currDate.add(-1, 'days'));
+    this.yesterdayDate = this.currDate.format('YYYYMMDD');
     this.displayYesterday_day = this.currDate.format('dddd');
     this.displayYesterday_th = this.currDate.format('DD MMMM YYYY');
     const yesterday_array = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD'));
@@ -239,57 +195,176 @@ export class MainAppComponent implements OnInit {
     this.currDate = moment(this.currDate.add(1, 'days'));
     return yesterday_array;
   }
-// ======= Display Task =======
 
-// ======= Edit Update Delete Task =======
-  calculateTimeToSecond(Time) {
-    let front;
-    let back;
-    if (Time) {
-      if (Time.toString().search(':') === 1) {
-        Time = Time.toString().replace(':', '.');
-        front = Math.floor(+Time) * 3600;
-        back = +(+Time % 1).toFixed(2) * 6000;
-        return front + back;
-      } else {
-        front = Math.floor(+Time) * 3600;
-        back = +(+Time % 1).toFixed(2) * 3600;
-        return front + back;
+  calculateMinuteToDisplay(time) {
+    if (time == null) { time = 0; }
+    const hour = Math.floor(time / 60).toString();
+    const minute = Math.floor((time % 60) * 1.67).toString();
+    return hour + '.' + minute.padStart(2, '0');
+  }
+
+  calculateSecondToDisplay(second) {
+    if (second == null) { second = 0; }
+    const hour = Math.floor(second / 3600).toString();
+    const minute = Math.floor((second % 3600) / 36).toString();
+    return hour + '.' + minute.padStart(2, '0');
+  }
+
+  calculateTimeToMinute(time) {
+    if (time == null) { time = 0; }
+    return time / 60;
+  }
+
+  saveDataToStorage(taskData) {
+    storage.set(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
+      category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)});
+
+    const saveTimeEntry = this.timeEntryArray.filter(it => it.task_id === taskData.id && it.stopped_at === null);
+    if (saveTimeEntry[0]) {
+      const stoppedAt = moment.utc().format();
+      storage.set(saveTimeEntry[0].id, { id: saveTimeEntry[0].id, started_at: saveTimeEntry[0].started_at, stopped_at: stoppedAt,
+        task_id: saveTimeEntry[0].task_id, machine_name: saveTimeEntry[0].machine_name});
+      saveTimeEntry[0].stopped_at = stoppedAt;
+    }
+  }
+
+  getProjectFromCategory(categoryId) {
+    for (const project of this.projectArray) {
+      for (const category of project.catagories) {
+        if (+categoryId === +category.id) {
+          return project.name;
+        }
       }
     }
-    return 0;
   }
 
-  setFieldEditTask(myData) {
-    this.editarray = myData;
-    this.updateTaskName = myData.task;
-    this.updateProjectName = myData.project;
-    this.updateProjectTime = this.calculateSecondToDisplay(myData.time);
+  createNewTimeEntry(myData) {
+    const timeEntrieId = uuidv4();
+    const startedAt = moment.utc().format();
+    const createTimeEntry = new TimeEntry();
+    createTimeEntry.id = timeEntrieId;
+    createTimeEntry.started_at = startedAt;
+    createTimeEntry.stopped_at = null;
+    createTimeEntry.task_id = myData.id;
+    createTimeEntry.machine_name = os.hostname();
+    this.timeEntryArray.push(createTimeEntry);
 
+    storage.set(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
+      task_id: myData.id, machine_name: os.hostname()});
   }
 
-  updateEditTask() {
-    this.editarray.task = this.updateTaskName;
-    this.editarray.project = this.updateProjectName;
-    this.editarray.time = this.calculateTimeToSecond(this.updateProjectTime);
+  pushToWorkArray(data, active: boolean) {
+    const createWorkArray = new Workarray();
+    createWorkArray.id = data.id;
+    createWorkArray.userId = data.user_id;
+    createWorkArray.categoryId = data.category_id;
+    createWorkArray.project = this.getProjectFromCategory(data.category_id);
+    createWorkArray.task = data.name;
+    createWorkArray.active = active;
+    createWorkArray.date = data.count_date;
+    createWorkArray.time = data.duration_in_minutes * 60; // second
+    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
+    this.workarray.push(createWorkArray);
+  }
 
-    let i = 0;
-    for (const entry of this.workarray) {
-      store.set(i, { project: entry.project, task: entry.task,
-        note: entry.note, time: entry.time, displayTime: '', active: entry.active, date: entry.date});
-        i += 1;
+  pushToTimeEntryArray(data) {
+    const createTimeEntry = new TimeEntry();
+    createTimeEntry.id = data.id;
+    createTimeEntry.started_at = data.started_at;
+    createTimeEntry.stopped_at = data.stopped_at;
+    createTimeEntry.task_id = data.task_id;
+    createTimeEntry.machine_name = data.machine_name;
+    this.timeEntryArray.push(createTimeEntry);
+  }
+
+  alertDeleteTask(taskId) {
+    this.showAlertToDelete = true;
+    this.deleteTaskId = taskId;
+  }
+
+  deleteTaskAndTimeEntry() {
+    storage.remove(this.deleteTaskId);
+    this.workarray.forEach( (task, index) => {
+      if (this.deleteTaskId === task.id) {
+        this.workarray.splice(index, 1);
+      }
+    });
+
+    this.timeEntryArray.forEach( (timeEntry, index) => {
+      if (this.deleteTaskId === timeEntry.task_id) {
+        this.timeEntryArray.splice(index, 1);
+        storage.remove(timeEntry.id);
+      }
+    });
+
+    this.deleteTaskId = null;
+    this.showAlertToDelete = false;
+  }
+
+  startAndStopTimer(myData) {
+    if (myData.active) {
+      myData.active = !myData.active;
+      this.saveDataToStorage(myData);
+    } else {
+      const saveTask = this.workarray.filter(it => it.active);
+      if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
+
+      this.workarray.map((it) => {
+        it.active = false;
+      });
+
+      const nowDate = moment().format('DD MMMM YYYY');
+      if (!moment(this.displayDate_th).isSame(nowDate, 'day') || moment(myData.date).isSame(this.yesterdayDate, 'day')) {
+        const taskId = uuidv4();
+        const timeEntrieId = uuidv4();
+        storage.set(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
+          category_id: myData.categoryId, count_date: moment().format('YYYYMMDD'), duration_in_minutes: 0});
+        storage.get(taskId, (error, data) => {
+          this.pushToWorkArray(data, true);
+          this.createNewTimeEntry(data);
+          this.currDate = moment(new Date());
+          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.projectInToday();
+          this.projectInYesterday();
+          this.checkDate(this.currDate);
+        });
+      } else {
+        myData.active = true;
+        this.createNewTimeEntry(myData);
+      }
     }
-
-    // this.sendToPastel();
-    this.cancelEditTask();
-    this.displayProject();
   }
 
-  cancelEditTask() {
-    this.editarray = null;
-    this.updateTaskName = '';
-    this.updateProjectName = '';
-    this.updateProjectTime = '';
+  activeTimer() {
+    setInterval( r => {
+      this.workarray.filter(it => it.active)
+        .map(it => {
+          it.time = +it.time + 1;
+          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+        });
+    }, 1000);
   }
-// ======= Edit And Update Task =======
+
+  runningTask() {
+    return this.workarray.filter(it => it.active === true);
+  }
+
+  prevDay() {
+    this.currDate = moment(this.currDate.add(-1, 'days'));
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.projectInToday();
+    this.projectInYesterday();
+    this.checkDate(this.currDate);
+  }
+
+  nextDay() {
+    const today = moment(new Date());
+    if (moment(this.currDate).isBefore(today, 'day')) {
+      this.currDate = moment(this.currDate.add(1, 'days'));
+      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.projectInToday();
+      this.projectInYesterday();
+      this.checkDate(this.currDate);
+    }
+  }
 }
