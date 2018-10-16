@@ -122,6 +122,14 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
+    this.testSendData();
+  }
+
+  testSendData() {
+    const token = this.routeActiveService.userToken.value;
+    this.myDataService.syncTaskToPastel(token, this.workarray, this.timeEntryArray).subscribe(resp2 => {
+      console.log(resp2);
+    });
   }
 
   toStartTrackingTimePage() {
