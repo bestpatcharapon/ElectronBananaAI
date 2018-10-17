@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
+import { Task } from '../../model/task';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
@@ -82,6 +83,7 @@ export class MainAppComponent implements OnInit {
     this.projectInYesterday();
     this.projectInToday();
     this.selectProject = null;
+    this.fillterTaskToSync();
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -122,13 +124,50 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
-    this.testSendData();
+    this.fillterTaskToSync();
   }
 
-  testSendData() {
+  fillterTaskToSync() {
+    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
+    const task: Task[] = [];
+
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
+          const createTask = new Task();
+          createTask.id = data[key].id;
+          createTask.name = data[key].name;
+          createTask.user_id = data[key].user_id;
+          createTask.category_id = data[key].category_id;
+          createTask.count_date = data[key].count_date;
+          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
+          task.push(createTask);
+        }
+      });
+      this.filterTimeEntryToSync(task);
+    });
+  }
+
+  filterTimeEntryToSync(task) {
     const token = this.routeActiveService.userToken.value;
-    this.myDataService.syncTaskToPastel(token, this.workarray, this.timeEntryArray).subscribe(resp2 => {
-      console.log(resp2);
+    const timeEntry: TimeEntry[] = [];
+
+    this.timeEntryArray.forEach( (index) => {
+      const checkTimeEntry = task.find(t => t.id === index.task_id);
+      if (checkTimeEntry) {
+        const createTimeEntry = new TimeEntry();
+        createTimeEntry.id = index.id;
+        createTimeEntry.started_at = index.started_at;
+        createTimeEntry.stopped_at = index.stopped_at;
+        createTimeEntry.task_id = index.task_id;
+        createTimeEntry.machine_name = index.machine_name;
+        timeEntry.push(createTimeEntry);
+      }
+    });
+
+    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+      console.log(resp);
     });
   }
 
@@ -173,7 +212,7 @@ export class MainAppComponent implements OnInit {
       keys.forEach(key => {
         if (data[key].category_id) {
           this.pushToWorkArray(data[key], false);
-        } else if (data[key].started_at && data[key].stopped_at === null) {
+        } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
         }
       });

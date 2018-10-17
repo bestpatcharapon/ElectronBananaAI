@@ -26,10 +26,6 @@ export class MyDataService {
     });
   }
 
-  sendData(workarray) {
-    return this.http.post(`${AppConfig.baseUrl}/api/receive`, { workarray });
-  }
-
   syncTaskToPastel(token, task, timeEntry) {
     return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry }, {
       headers: {
