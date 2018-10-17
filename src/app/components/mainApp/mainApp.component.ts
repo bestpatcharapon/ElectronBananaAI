@@ -59,6 +59,14 @@ export class MainAppComponent implements OnInit {
       this.projectArray = this.routeActiveService.userProject.value;
     });
 
+    this.routeActiveService.currentDate.subscribe(resp => {
+      if (this.routeActiveService.currentDate.value) {
+        this.currDate = this.routeActiveService.currentDate.value;
+        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.checkDate(this.currDate);
+      }
+    });
+
     const maxYear = +moment(new Date()).format('YYYY');
     config.minDate = {year: 1900, month: 1, day: 1};
     config.maxDate = {year: maxYear, month: 12, day: 31};
