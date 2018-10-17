@@ -83,7 +83,94 @@ export class MainAppComponent implements OnInit {
     this.projectInYesterday();
     this.projectInToday();
     this.selectProject = null;
-    this.fillterTaskToSync();
+    this.syncToPastel();
+  }
+
+  syncToPastel() {
+    setInterval( r => {
+      this.fillterTaskToSync();
+    }, 30000);
+  }
+
+  fillterTaskToSync() {
+    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
+    const task: Task[] = [];
+    const timeEntry: TimeEntry[] = [];
+
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
+          const createTask = new Task();
+          createTask.id = data[key].id;
+          createTask.name = data[key].name;
+          createTask.user_id = data[key].user_id;
+          createTask.category_id = data[key].category_id;
+          createTask.count_date = data[key].count_date;
+          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
+          task.push(createTask);
+        } else if (data[key].started_at && data[key].stopped_at) {
+          const createTimeEntry = new TimeEntry();
+          createTimeEntry.id = data[key].id;
+          createTimeEntry.started_at = data[key].started_at;
+          createTimeEntry.stopped_at = data[key].stopped_at;
+          createTimeEntry.task_id = data[key].task_id;
+          createTimeEntry.machine_name = data[key].machine_name;
+          timeEntry.push(createTimeEntry);
+        }
+      });
+      this.filterTimeEntryToSync(task, timeEntry);
+    });
+  }
+
+  filterTimeEntryToSync(task, timeEntryArr) {
+    const token = this.routeActiveService.userToken.value;
+    const timeEntry: TimeEntry[] = [];
+
+    timeEntryArr.forEach( (index) => {
+      const checkTimeEntry = task.find(t => t.id === index.task_id);
+      if (checkTimeEntry) {
+        const createTimeEntry = new TimeEntry();
+        createTimeEntry.id = index.id;
+        createTimeEntry.started_at = index.started_at;
+        createTimeEntry.stopped_at = index.stopped_at;
+        createTimeEntry.task_id = index.task_id;
+        createTimeEntry.machine_name = index.machine_name;
+        timeEntry.push(createTimeEntry);
+      }
+    });
+
+    (async () => {
+      this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+        resp.forEach( (index) => {
+          // set Task
+          const day = moment(index.count_date).format('YYYYMMDD');
+          storage.set(index.id, { id: index.id, name: index.name, user_id: index.user_id,
+            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
+          // set Time Entry
+          index.time_entries.forEach( (time_entry) => {
+            storage.set(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+              task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+          });
+        });
+
+      });
+
+      const saveTask = this.workarray.find(it => it.active);
+      this.workarray = [];
+      this.timeEntryArray = [];
+      this.getProjectToDisplay();
+      await delay(1000);
+      if (saveTask) {
+        console.log(saveTask);
+        this.workarray.filter(it => it.id === saveTask.id)
+          .map(it => {
+            it.active = true;
+            it.time = saveTask.time + 1;
+            it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+        });
+      }
+    })();
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -99,8 +186,8 @@ export class MainAppComponent implements OnInit {
         this.pushToWorkArray(data, false);
       });
     } else if (timeEntryId) {
-      const saveTask = this.workarray.filter(it => it.active);
-      if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
+      const saveTask = this.workarray.find(it => it.active);
+      if (saveTask) { this.saveDataToStorage(saveTask); }
 
       this.workarray.map((it) => {
         it.active = false;
@@ -124,52 +211,8 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
-    this.fillterTaskToSync();
   }
 
-  fillterTaskToSync() {
-    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
-    const task: Task[] = [];
-
-    storage.getAll((error, data) => {
-      const keys = Object.keys(data);
-      keys.forEach(key => {
-        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
-          const createTask = new Task();
-          createTask.id = data[key].id;
-          createTask.name = data[key].name;
-          createTask.user_id = data[key].user_id;
-          createTask.category_id = data[key].category_id;
-          createTask.count_date = data[key].count_date;
-          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
-          task.push(createTask);
-        }
-      });
-      this.filterTimeEntryToSync(task);
-    });
-  }
-
-  filterTimeEntryToSync(task) {
-    const token = this.routeActiveService.userToken.value;
-    const timeEntry: TimeEntry[] = [];
-
-    this.timeEntryArray.forEach( (index) => {
-      const checkTimeEntry = task.find(t => t.id === index.task_id);
-      if (checkTimeEntry) {
-        const createTimeEntry = new TimeEntry();
-        createTimeEntry.id = index.id;
-        createTimeEntry.started_at = index.started_at;
-        createTimeEntry.stopped_at = index.stopped_at;
-        createTimeEntry.task_id = index.task_id;
-        createTimeEntry.machine_name = index.machine_name;
-        timeEntry.push(createTimeEntry);
-      }
-    });
-
-    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-      console.log(resp);
-    });
-  }
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
@@ -266,12 +309,12 @@ export class MainAppComponent implements OnInit {
     storage.set(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)});
 
-    const saveTimeEntry = this.timeEntryArray.filter(it => it.task_id === taskData.id && it.stopped_at === null);
-    if (saveTimeEntry[0]) {
+    const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
+    if (saveTimeEntry) {
       const stoppedAt = moment.utc().format();
-      storage.set(saveTimeEntry[0].id, { id: saveTimeEntry[0].id, started_at: saveTimeEntry[0].started_at, stopped_at: stoppedAt,
-        task_id: saveTimeEntry[0].task_id, machine_name: saveTimeEntry[0].machine_name});
-      saveTimeEntry[0].stopped_at = stoppedAt;
+      storage.set(saveTimeEntry.id, { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
+        task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name});
+      saveTimeEntry.stopped_at = stoppedAt;
     }
   }
 
@@ -353,8 +396,8 @@ export class MainAppComponent implements OnInit {
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
     } else {
-      const saveTask = this.workarray.filter(it => it.active);
-      if (saveTask[0]) { this.saveDataToStorage(saveTask[0]); }
+      const saveTask = this.workarray.find(it => it.active);
+      if (saveTask) { this.saveDataToStorage(saveTask); }
 
       this.workarray.map((it) => {
         it.active = false;
@@ -413,5 +456,9 @@ export class MainAppComponent implements OnInit {
       this.projectInYesterday();
       this.checkDate(this.currDate);
     }
+  }
+
+  async function delay(ms: number) {
+    return new Promise( resolve => setTimeout(resolve, ms) );
   }
 }
