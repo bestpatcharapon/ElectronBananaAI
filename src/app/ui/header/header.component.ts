@@ -96,17 +96,10 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    (async () => {
       this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
         console.log(resp);
       });
-      await delay(1000);
       storage.clear();
       this.logout();
-    })();
-  }
-
-  async function delay(ms: number) {
-    return new Promise( resolve => setTimeout(resolve, ms) );
   }
 }

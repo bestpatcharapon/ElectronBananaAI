@@ -107,31 +107,22 @@ export class LoginComponent implements OnInit {
       }
     });
 
-    (async () => {
-      console.log('before delay');
-      this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-        resp.forEach( (index) => {
-          // set Task
-          const day = moment(index.count_date).format('YYYYMMDD');
-          storage.set(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
-          // set Time Entry
-          index.time_entries.forEach( (time_entry) => {
-            storage.set(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
-              task_id: time_entry.task_id, machine_name: time_entry.machine_name});
-          });
-        });
-
+    this.myDataService.syncTaskToPastel(token, task, timeEntry)
+      .subscribe(resp => {
+        this.saveSyncToStorage(resp);
       });
-
-      await delay(1000);
-
-      this.toMainApp();
-      console.log('after delay');
-    })();
   }
 
-  async function delay(ms: number) {
-    return new Promise( resolve => setTimeout(resolve, ms) );
+  saveSyncToStorage(resp) {
+    resp.forEach( (index) => {
+      const day = moment(index.count_date).format('YYYYMMDD');
+      storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
+        category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
+      index.time_entries.forEach( (time_entry) => {
+        storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+          task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+      });
+    });
+    this.toMainApp();
   }
 }

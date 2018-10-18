@@ -10,6 +10,7 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 const os = require('os');
+const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 @Component({
   selector: 'app-home',
@@ -140,37 +141,52 @@ export class MainAppComponent implements OnInit {
       }
     });
 
-    (async () => {
-      this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-        resp.forEach( (index) => {
-          // set Task
-          const day = moment(index.count_date).format('YYYYMMDD');
-          storage.set(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
-          // set Time Entry
-          index.time_entries.forEach( (time_entry) => {
-            storage.set(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
-              task_id: time_entry.task_id, machine_name: time_entry.machine_name});
-          });
-        });
+    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+      this.saveSyncToStorage(resp);
+    });
+  }
 
+  saveSyncToStorage(resp) {
+    resp.forEach( (index) => {
+      // set Task
+      const day = moment(index.count_date).format('YYYYMMDD');
+      storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
+        category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
+      // set Time Entry
+      index.time_entries.forEach( (time_entry) => {
+        storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+          task_id: time_entry.task_id, machine_name: time_entry.machine_name});
       });
+    });
+    this.getSyncToDisplay();
+  }
 
-      const saveTask = this.workarray.find(it => it.active);
-      this.workarray = [];
-      this.timeEntryArray = [];
-      this.getProjectToDisplay();
-      await delay(1000);
-      if (saveTask) {
-        console.log(saveTask);
-        this.workarray.filter(it => it.id === saveTask.id)
-          .map(it => {
-            it.active = true;
-            it.time = saveTask.time + 1;
-            it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
-        });
-      }
-    })();
+  getSyncToDisplay() {
+    const saveTask = this.workarray.find(it => it.active);
+    this.workarray = [];
+    this.timeEntryArray = [];
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if (data[key].category_id) {
+          this.pushToWorkArray(data[key], false);
+        } else if (data[key].started_at) {
+          this.pushToTimeEntryArray(data[key]);
+        }
+      });
+      this.setActiveToSyncDisplay(saveTask);
+    });
+  }
+
+  setActiveToSyncDisplay(saveTask) {
+    if (saveTask) {
+      this.workarray.filter(it => it.id === saveTask.id)
+        .map(it => {
+          it.active = true;
+          it.time = saveTask.time;
+          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+      });
+    }
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -181,8 +197,9 @@ export class MainAppComponent implements OnInit {
           this.workarray.splice(index, 1);
         }
       });
-
+      console.log(taskId);
       storage.get(taskId, (error, data) => {
+        console.log(data);
         this.pushToWorkArray(data, false);
       });
     } else if (timeEntryId) {
@@ -306,13 +323,13 @@ export class MainAppComponent implements OnInit {
   }
 
   saveDataToStorage(taskData) {
-    storage.set(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
+    storage.setSync(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)});
 
     const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
     if (saveTimeEntry) {
       const stoppedAt = moment.utc().format();
-      storage.set(saveTimeEntry.id, { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
+      storage.setSync(saveTimeEntry.id, { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
         task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name});
       saveTimeEntry.stopped_at = stoppedAt;
     }
@@ -339,7 +356,7 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.machine_name = os.hostname();
     this.timeEntryArray.push(createTimeEntry);
 
-    storage.set(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
+    storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
       task_id: myData.id, machine_name: os.hostname()});
   }
 
@@ -407,7 +424,7 @@ export class MainAppComponent implements OnInit {
       if (!moment(this.displayDate_th).isSame(nowDate, 'day') || moment(myData.date).isSame(this.yesterdayDate, 'day')) {
         const taskId = uuidv4();
         const timeEntrieId = uuidv4();
-        storage.set(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
+        storage.setSync(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
           category_id: myData.categoryId, count_date: moment().format('YYYYMMDD'), duration_in_minutes: 0});
         storage.get(taskId, (error, data) => {
           this.pushToWorkArray(data, true);
@@ -456,9 +473,5 @@ export class MainAppComponent implements OnInit {
       this.projectInYesterday();
       this.checkDate(this.currDate);
     }
-  }
-
-  async function delay(ms: number) {
-    return new Promise( resolve => setTimeout(resolve, ms) );
   }
 }
