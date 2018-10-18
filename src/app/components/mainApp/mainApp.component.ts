@@ -10,6 +10,7 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 const os = require('os');
+const syncTime = 300000; // ms
 
 @Component({
   selector: 'app-home',
@@ -89,7 +90,7 @@ export class MainAppComponent implements OnInit {
   syncToPastel() {
     setInterval( r => {
       this.fillterTaskToSync();
-    }, 30000);
+    }, syncTime);
   }
 
   fillterTaskToSync() {
