@@ -10,7 +10,6 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 const os = require('os');
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 @Component({
   selector: 'app-home',
@@ -197,9 +196,7 @@ export class MainAppComponent implements OnInit {
           this.workarray.splice(index, 1);
         }
       });
-      console.log(taskId);
       storage.get(taskId, (error, data) => {
-        console.log(data);
         this.pushToWorkArray(data, false);
       });
     } else if (timeEntryId) {
