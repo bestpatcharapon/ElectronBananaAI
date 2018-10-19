@@ -1,20 +1,22 @@
 import { Component, OnInit } from '@angular/core';
-import Store from '../../../../store.js';
 import { RouteActiveService } from '../../route-active.service';
+import { MyDataService } from '../../providers/my_data.service';
 import * as $ from 'jquery';
-
-const store = new Store({
-  configName: 'projectTimer'
-});
+import { TimeEntry } from '../../model/timeentry';
+import { Task } from '../../model/task';
+import * as moment from 'moment';
+import storage from 'electron-json-storage';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  styleUrls: ['./header.component.scss'],
+  providers: [ MyDataService ]
 })
 export class HeaderComponent implements OnInit {
+  timeEntryArray: TimeEntry[];
 
-  constructor(private routeActiveService: RouteActiveService) { }
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) { }
 
   public ngOnInit() {
     $(document).ready(function() {
@@ -26,6 +28,7 @@ export class HeaderComponent implements OnInit {
         document.getElementById('side_nav').style.width = '0';
       });
     });
+    this.timeEntryArray = [];
   }
 
   setIsStartTracking() {
@@ -36,12 +39,67 @@ export class HeaderComponent implements OnInit {
     this.routeActiveService.changeRoute('Login');
     this.routeActiveService.setUserProject('');
     this.routeActiveService.setUserToken('');
-
-    store.set('projectCount', 0);
-    window.location.reload();
   }
 
   changeLog() {
     this.routeActiveService.changeRoute('About');
+  }
+
+  pushToTimeEntryArray(data) {
+    const createTimeEntry = new TimeEntry();
+    createTimeEntry.id = data.id;
+    createTimeEntry.started_at = data.started_at;
+    createTimeEntry.stopped_at = data.stopped_at;
+    createTimeEntry.task_id = data.task_id;
+    createTimeEntry.machine_name = data.machine_name;
+    this.timeEntryArray.push(createTimeEntry);
+  }
+
+  fillterTaskToSync() {
+    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
+    const task: Task[] = [];
+
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
+          const createTask = new Task();
+          createTask.id = data[key].id;
+          createTask.name = data[key].name;
+          createTask.user_id = data[key].user_id;
+          createTask.category_id = data[key].category_id;
+          createTask.count_date = data[key].count_date;
+          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
+          task.push(createTask);
+        } else if (data[key].started_at && data[key].stopped_at) {
+          this.pushToTimeEntryArray(data[key]);
+        }
+      });
+      this.filterTimeEntryToSync(task);
+    });
+  }
+
+  filterTimeEntryToSync(task) {
+    const token = this.routeActiveService.userToken.value;
+    const timeEntry: TimeEntry[] = [];
+
+    this.timeEntryArray.forEach( (index) => {
+      const checkTimeEntry = task.find(t => t.id === index.task_id);
+      if (checkTimeEntry) {
+        const createTimeEntry = new TimeEntry();
+        createTimeEntry.id = index.id;
+        createTimeEntry.started_at = index.started_at;
+        createTimeEntry.stopped_at = index.stopped_at;
+        createTimeEntry.task_id = index.task_id;
+        createTimeEntry.machine_name = index.machine_name;
+        timeEntry.push(createTimeEntry);
+      }
+    });
+
+      this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+        console.log(resp);
+      });
+      storage.clear();
+      this.logout();
   }
 }
