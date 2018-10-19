@@ -320,7 +320,6 @@ export class MainAppComponent implements OnInit {
     });
     this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
     this.currDate = moment(this.currDate.add(1, 'days'));
-    console.log(this.yesterdayArray);
   }
 
   calculateMinuteToDisplay(time) {
