@@ -96,10 +96,12 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-      this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-        console.log(resp);
-      });
-      storage.clear();
-      this.logout();
+    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+      console.log(resp);
+    });
+    storage.clear( (error) => {
+      if (error) throw error;
+    });
+    this.logout();
   }
 }
