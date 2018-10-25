@@ -84,7 +84,7 @@ export class AddTrackTimeComponent implements OnInit {
 
   setProjectSelected() {
     const general_project = this.projectArray.filter(it => it.name === 'General Project');
-    if (general_project) {
+    if (general_project.length !== 0) {
       this.projectName = general_project[0].name;
       this.categoryId = general_project[0].catagories[0].id;
     }
