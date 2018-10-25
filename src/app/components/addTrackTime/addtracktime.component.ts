@@ -181,20 +181,20 @@ export class AddTrackTimeComponent implements OnInit {
     let sendObject;
     const userId = this.routeActiveService.userToken.value.id;
     if (this.editTask[0]) {
-      storage.set(this.editTask[1], { id: this.editTask[1], name: this.taskName, user_id: userId,
+      storage.setSync(this.editTask[1], { id: this.editTask[1], name: this.taskName, user_id: userId,
         category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
 
       sendObject = [this.editTask[1], null, [this.projectName, this.categoryId, this.editTask[0]]];
     } else {
       const taskId = uuidv4();
       const timeEntrieId = uuidv4();
-      storage.set(taskId, { id: taskId, name: this.taskName, user_id: userId,
+      storage.setSync(taskId, { id: taskId, name: this.taskName, user_id: userId,
         category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
 
       if (this.projectTime) {
         sendObject = [taskId, null, [this.projectName, this.categoryId, this.editTask[0]]];
       } else {
-        storage.set(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
+        storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
           task_id: taskId, machine_name: os.hostname()});
         sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
       }

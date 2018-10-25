@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
+import { RouteActiveService } from '../../route-active.service';
 import * as $ from 'jquery';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-footer',
@@ -8,6 +10,9 @@ import * as $ from 'jquery';
 })
 export class FooterComponent {
   
-  constructor() { }
-
+  constructor(private routeActiveService: RouteActiveService) { }
+    
+  setToday() {
+    this.routeActiveService.setCurrentDate(moment(new Date()));
+  }
 }
