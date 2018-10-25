@@ -324,20 +324,16 @@ export class MainAppComponent implements OnInit {
 
   calculateMinuteToDisplay(time) {
     if (!time) { time = 0; }
-    const hour = Math.floor(time / 60).toString();
-    const minute = Math.floor((time % 60) * 1.67).toString();
-    return hour + '.' + minute.padStart(2, '0');
+    return ((time * 60) / 3600).toFixed(2);
   }
 
   calculateSecondToDisplay(second) {
     if (!second) { second = 0; }
-    const hour = Math.floor(second / 3600).toString();
-    const minute = Math.floor((second % 3600) / 36).toString();
-    return hour + '.' + minute.padStart(2, '0');
+    return (second / 3600).toFixed(2);
   }
 
   calculateTimeToMinute(time) {
-    if (time == null) { time = 0; }
+    if (!time) { time = 0; }
     return time / 60;
   }
 

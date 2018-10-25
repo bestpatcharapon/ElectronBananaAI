@@ -131,10 +131,8 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   calculateMinuteToDisplay(time) {
-    if (time == null) { time = 0; }
-    const hour = Math.floor(time / 60).toString();
-    const minute = Math.floor((time % 60) * 1.67).toString();
-    return hour + '.' + minute.padStart(2, '0');
+    if (!time) { time = 0; }
+    return ((time * 60) / 3600).toFixed(2);
   }
 
   changeBtnName() {
