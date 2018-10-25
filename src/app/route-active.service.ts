@@ -6,6 +6,7 @@ export class RouteActiveService {
   routeActived = new BehaviorSubject<string>('Login');
   userProject = new BehaviorSubject<any>('');
   userToken = new BehaviorSubject<any>('');
+  currentDate = new BehaviorSubject<any>('');
 
   constructor() { }
 
@@ -21,4 +22,7 @@ export class RouteActiveService {
     this.userToken.next(token);
   }
 
+  setCurrentDate(date) {
+    this.currentDate.next(date);
+  }
 }

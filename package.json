@@ -1,6 +1,6 @@
 {
   "name": "sandclock",
-  "version": "4.1.0",
+  "version": "0.4.0",
   "description": "Time Tracking software made simple",
   "homepage": "https://github.com/maximegris/angular-electron",
   "author": {
@@ -17,7 +17,7 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "package": "electron-packager ./ Sandclock --mac --electron-version 0.37.5 --out=../. --overwrite",
+    "package": "electron-packager ./ Sandclock --mac --electron-version 0.37.5 --out=../. --overwrite --icon=src/assets/img/sandclock.icns",
     "postinstall": "npm run postinstall:electron && npx electron-builder install-app-deps",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
@@ -40,7 +40,7 @@
   "dependencies": {
     "@ng-bootstrap/ng-bootstrap": "^3.3.0",
     "bootstrap": "^4.1.3",
-    "electron-json-storage": "^4.1.3",
+    "electron-json-storage": "git+https://github.com/zhenshuaiwws/electron-json-storage.git",
     "jquery": "^3.3.1",
     "moment": "^2.22.2",
     "popper.js": "^1.14.4",
