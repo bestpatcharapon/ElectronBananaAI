@@ -17,6 +17,15 @@ export class MyDataService {
     });
   }
 
+  getTitleName(username, password) {
+    return this.http.post(`${AppConfig.baseUrl}/api/users/profile`, {
+      user_login: {
+        email: username,
+        password: password
+      }
+    });
+  }
+
   getProjectAndCategory(token) {
     return this.http.get(`${AppConfig.baseUrl}/api/v1/projects`, {
       headers: {

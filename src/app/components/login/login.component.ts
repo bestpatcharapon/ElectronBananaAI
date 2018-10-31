@@ -37,13 +37,22 @@ export class LoginComponent implements OnInit {
 
   loginPastel() {
     this.myDataService.getPastelToken(this.username, this.password).subscribe(resp => {
-      this.getProjectFromPastel(resp);
+      this.getProfile(resp);
     }, e => {
       // Incorrect username or password
       if (e.statusText === 'Unauthorized') {
         this.unauthorized = true;
         console.log('Incorrect username or password');
       }
+    });
+  }
+
+  getProfile(token) {
+    this.myDataService.getTitleName(this.username, this.password).subscribe(resp => {
+      this.routeActiveService.setUserProfile(resp);
+      this.getProjectFromPastel(token);
+    }, e => {
+      console.log(e);
     });
   }
 
