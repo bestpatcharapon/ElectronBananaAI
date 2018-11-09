@@ -426,8 +426,16 @@ export class MainAppComponent implements OnInit {
     this.projectInYesterday();
   }
 
+  timeDifference(taskId) {
+    const currentTime = moment.utc();
+    const timeEntry = this.timeEntryArray.find(it => it.task_id === taskId && !it.stopped_at);
+    return currentTime.diff(timeEntry.started_at, 'seconds');
+  }
+
   startAndStopTimer(myData) {
     if (myData.active) {
+      const diff = this.timeDifference(myData.id);
+      myData.time = diff + myData.time;
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
     } else {
@@ -464,8 +472,8 @@ export class MainAppComponent implements OnInit {
     setInterval( r => {
       this.workarray.filter(it => it.active)
         .map(it => {
-          it.time = +it.time + 1;
-          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+          const diff = this.timeDifference(it.id);
+          it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
         });
     }, 1000);
   }

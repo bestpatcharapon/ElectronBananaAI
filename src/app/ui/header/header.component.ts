@@ -15,8 +15,17 @@ import storage from 'electron-json-storage';
 })
 export class HeaderComponent implements OnInit {
   timeEntryArray: TimeEntry[];
+  firstName: string;
+  lastName: string;
+  email: string;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) { }
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) { 
+    this.routeActiveService.userProfile.subscribe(resp => {
+      this.firstName = this.routeActiveService.userProfile.value.first_name;
+      this.lastName = this.routeActiveService.userProfile.value.last_name;
+      this.email = this.routeActiveService.userProfile.value.email;
+    });
+  }
 
   public ngOnInit() {
     $(document).ready(function() {

@@ -179,7 +179,7 @@ export class AddTrackTimeComponent implements OnInit {
 
   saveNewTimeEntry() {
     let sendObject;
-    const userId = this.routeActiveService.userToken.value.id;
+    const userId = this.routeActiveService.userProfile.value.id;
     if (this.editTask[0]) {
       storage.setSync(this.editTask[1], { id: this.editTask[1], name: this.taskName, user_id: userId,
         category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
