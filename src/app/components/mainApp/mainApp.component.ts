@@ -469,7 +469,17 @@ export class MainAppComponent implements OnInit {
   }
 
   activeTimer() {
+    let today = moment(new Date()).format('YYYY-MM-DD');
+    let now;
     setInterval( r => {
+      now = moment(new Date()).format('YYYY-MM-DD');
+      if (moment(now).isAfter(today)) {
+        today = moment(new Date()).format('YYYY-MM-DD');
+        this.currDate = moment(new Date());
+        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.checkDate(this.currDate);
+        this.projectInToday();
+      }
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);
