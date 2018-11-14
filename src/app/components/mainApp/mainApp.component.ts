@@ -68,7 +68,7 @@ export class MainAppComponent implements OnInit {
         this.currDate = this.routeActiveService.currentDate.value;
         this.displayDate_th = this.currDate.format('DD MMMM YYYY');
         this.checkDate(this.currDate);
-        this.projectInToday();
+        this.taskInToday();
       }
     });
 
@@ -210,8 +210,7 @@ export class MainAppComponent implements OnInit {
       });
       storage.get(taskId, (error, data) => {
         this.pushToWorkArray(data, false);
-        this.projectInToday();
-        this.projectInYesterday();
+        this.displayTask();
       });
     } else if (timeEntryId) {
       const saveTask = this.workarray.find(it => it.active);
@@ -229,12 +228,12 @@ export class MainAppComponent implements OnInit {
         this.pushToTimeEntryArray(data);
       });
 
-      this.projectInToday();
+      this.displayTask();
     } else {
       if (taskId) {
         storage.get(taskId, (error, data) => {
           this.pushToWorkArray(data, false);
-          this.projectInToday();
+          this.displayTask();
         });
       }
     }
@@ -258,7 +257,7 @@ export class MainAppComponent implements OnInit {
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
-    this.projectInToday();
+    this.displayTask();
     this.showCalendar = false;
   }
 
@@ -270,7 +269,7 @@ export class MainAppComponent implements OnInit {
       this.showNextButton = true;
       this.isToday = false;
     } else if (moment(date).isSame(today, 'day')) {
-      this.projectInYesterday();
+      this.taskInYesterday();
       this.displayDate_day = 'Today';
       this.showNextButton = false;
       this.isToday = true;
@@ -291,12 +290,16 @@ export class MainAppComponent implements OnInit {
           this.pushToTimeEntryArray(data[key]);
         }
       });
-      this.projectInToday();
-      this.projectInYesterday();
+      this.displayTask();
     });
   }
 
-  projectInToday() {
+  displayTask() {
+    this.taskInToday();
+    this.taskInYesterday();
+  }
+
+  taskInToday() {
     this.todayArray = [];
     this.sumToday = 0;
     if (!this.workarray) { this.workarray = []; }
@@ -307,7 +310,7 @@ export class MainAppComponent implements OnInit {
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
   }
 
-  projectInYesterday() {
+  taskInYesterday() {
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
     this.sumYesterday = 0;
@@ -422,8 +425,7 @@ export class MainAppComponent implements OnInit {
 
     this.deleteTaskId = null;
     this.showAlertToDelete = false;
-    this.projectInToday();
-    this.projectInYesterday();
+    this.displayTask();
   }
 
   timeDifference(taskId) {
@@ -438,6 +440,9 @@ export class MainAppComponent implements OnInit {
       myData.time = diff + myData.time;
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
+      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.checkDate(this.currDate);
+      this.displayTask();
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }
@@ -457,15 +462,15 @@ export class MainAppComponent implements OnInit {
           this.createNewTimeEntry(data);
           this.currDate = moment(new Date());
           this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-          this.projectInToday();
+          this.taskInToday();
           this.checkDate(this.currDate);
         });
       } else {
         myData.active = true;
         this.createNewTimeEntry(myData);
+        this.displayTask();
       }
     }
-    this.projectInToday();
   }
 
   activeTimer() {
@@ -477,8 +482,8 @@ export class MainAppComponent implements OnInit {
         today = moment(new Date()).format('YYYY-MM-DD');
         this.currDate = moment(new Date());
         this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.taskInToday();
         this.checkDate(this.currDate);
-        this.projectInToday();
       }
       this.workarray.filter(it => it.active)
         .map(it => {
@@ -495,7 +500,7 @@ export class MainAppComponent implements OnInit {
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    this.projectInToday();
+    this.taskInToday();
     this.checkDate(this.currDate);
   }
 
@@ -504,7 +509,7 @@ export class MainAppComponent implements OnInit {
     if (moment(this.currDate).isBefore(today, 'day')) {
       this.currDate = moment(this.currDate.add(1, 'days'));
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-      this.projectInToday();
+      this.taskInToday();
       this.checkDate(this.currDate);
     }
   }
