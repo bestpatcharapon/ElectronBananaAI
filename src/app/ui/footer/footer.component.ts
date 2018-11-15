@@ -15,4 +15,8 @@ export class FooterComponent {
   setToday() {
     this.routeActiveService.setCurrentDate(moment(new Date()));
   }
+
+  share() {
+    this.routeActiveService.changeRoute('Share');
+  }
 }

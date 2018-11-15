@@ -34,6 +34,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isShare: boolean;
   isEditTask;
   isToday: boolean;
   projectArray: any;
@@ -53,9 +54,12 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.routeActived.subscribe(resp => {
       this.isEditTask = [false, null];
       if (resp === 'isStartTrackingPage') {
-        this.isStartTracking = false;
-      } else {
         this.isStartTracking = true;
+      } else if (resp === 'Share') {
+        this.isShare = true;
+      } else {
+        this.isStartTracking = false;
+        this.isShare = false;
       }
     });
 
@@ -80,7 +84,6 @@ export class MainAppComponent implements OnInit {
 
   ngOnInit() {
     this.currDate = moment(new Date());
-    this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
     this.workarray = [];
     this.timeEntryArray = [];
     this.todayArray = [];
@@ -96,6 +99,7 @@ export class MainAppComponent implements OnInit {
     this.displayDate_day = 'Today';
     this.selectProject = null;
     this.syncToPastel();
+    this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
   }
 
   syncToPastel() {
@@ -262,7 +266,7 @@ export class MainAppComponent implements OnInit {
     this.showCalendar = false;
   }
 
-  checkDate(date) {
+  checkDate(date) {    
     this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
     const today = moment(new Date());
     if (moment(date).isBefore(today, 'day')) {
@@ -485,8 +489,8 @@ export class MainAppComponent implements OnInit {
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    this.projectInToday();
     this.checkDate(this.currDate);
+    this.projectInToday();
   }
 
   nextDay() {
@@ -494,8 +498,8 @@ export class MainAppComponent implements OnInit {
     if (moment(this.currDate).isBefore(today, 'day')) {
       this.currDate = moment(this.currDate.add(1, 'days'));
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-      this.projectInToday();
       this.checkDate(this.currDate);
+      this.projectInToday();
     }
   }
 }

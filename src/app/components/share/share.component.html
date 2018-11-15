@@ -1,0 +1,33 @@
+<div class="addtimer">
+  <div class="col-12" style="text-align: center;">
+    <div class="row">
+      <div class="col-1">
+      </div>
+      <div class="col-10">
+        <p>Share</p>
+      </div>
+      <div class="col-1">
+        <i class="fal fa-times fa-2x" style="cursor:pointer" (click)="toMainScreen()"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="add_tracking">
+    <div class="col-12">
+        <div class="row">
+          <div class="col-10 offset-1">
+            <p class="date">{{ displayDate }}</p>
+
+            <span>Task</span>
+            <div class="textarea">
+              <div *ngFor="let myData of taskArray">
+                <p>- [{{ myData.project }}] {{ myData.task }} : {{ myData.displayTime }}</p>
+              </div>
+            </div>
+
+            <button class="btn_copy">Copy Sharing</button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>

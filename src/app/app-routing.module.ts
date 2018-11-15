@@ -5,6 +5,7 @@ import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.co
 import { AboutComponent } from './components/about/about.component';
 import { LoginComponent } from './components/login/login.component';
 import { ChangelogComponent } from './components/changelog/changelog.component';
+import { ShareComponent } from './components/share/share.component';
 import { UiModule } from './ui/ui.module';
 
 const routes: Routes = [
@@ -12,7 +13,8 @@ const routes: Routes = [
     { path: 'addtracktime', component: AddTrackTimeComponent },
     { path: 'mainapp' , component: MainAppComponent },
     { path: 'about' , component: AboutComponent },
-    { path: 'changelog' , component: ChangelogComponent }
+    { path: 'changelog' , component: ChangelogComponent },
+    { path: 'share' , component: ShareComponent }
 ];
 
 @NgModule({
