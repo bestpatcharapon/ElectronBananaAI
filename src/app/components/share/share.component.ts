@@ -67,4 +67,26 @@ export class ShareComponent implements OnInit {
     if (!time) { time = 0; }
     return ((time * 60) / 3600).toFixed(2);
   }
+
+  copyMessage(taskArray) {
+    const selBox = document.createElement('textarea');
+    selBox.style.position = 'fixed';
+    selBox.style.left = '0';
+    selBox.style.top = '0';
+    selBox.style.opacity = '0';
+    selBox.value = this.fillTextArea(taskArray);
+    document.body.appendChild(selBox);
+    selBox.focus();
+    selBox.select();
+    document.execCommand('copy');
+    document.body.removeChild(selBox);
+  }
+
+  fillTextArea(taskArray) {
+    let text = '';
+    for (const task of taskArray) {
+      text += '- [' + task.project + '] ' + task.task + ' : ' + task.displayTime + ' \n';
+    }
+    return text;
+  }
 }
