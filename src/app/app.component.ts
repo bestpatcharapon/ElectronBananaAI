@@ -39,6 +39,8 @@ export class AppComponent {
         } else if (resp === 'About') {
           this.isStartTracking = false;
           this.router.navigate(['about']);
+        } else if (resp === 'Share') {
+          this.isStartTracking = false;
         } else {
           this.isStartTracking = true;
           this.router.navigate(['mainapp']);

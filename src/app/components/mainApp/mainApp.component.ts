@@ -34,6 +34,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_day;
   displayYesterday_th;
   isStartTracking: boolean;
+  isShare: boolean;
   isEditTask;
   isToday: boolean;
   projectArray: any;
@@ -53,9 +54,12 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.routeActived.subscribe(resp => {
       this.isEditTask = [false, null];
       if (resp === 'isStartTrackingPage') {
-        this.isStartTracking = false;
-      } else {
         this.isStartTracking = true;
+      } else if (resp === 'Share') {
+        this.isShare = true;
+      } else {
+        this.isStartTracking = false;
+        this.isShare = false;
       }
     });
 

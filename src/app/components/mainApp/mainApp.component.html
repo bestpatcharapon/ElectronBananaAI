@@ -1,5 +1,5 @@
 <!-- Main App -->
-<div *ngIf="isStartTracking">
+<div *ngIf="!isStartTracking && !isShare">
   <div *ngIf="showAlertToDelete">
     <div class="bg_alert"></div>
     <div class="alertbox">
@@ -160,5 +160,9 @@
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="!isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="isStartTracking"></app-add-track>
 <!-- AddStartTrackingTime -->
+
+<!-- Share -->
+<app-share [date]="currDate" *ngIf="isShare"></app-share>
+<!-- Share -->
