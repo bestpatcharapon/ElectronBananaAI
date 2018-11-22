@@ -19,11 +19,7 @@
             <p class="date">{{ displayDate }}</p>
 
             <span>Task</span>
-            <div class="textarea">
-              <div *ngFor="let myData of taskArray">
-                <p>- [{{ myData.project }}] {{ myData.task }} : {{ myData.displayTime }}</p>
-              </div>
-            </div>
+            <textarea class="textarea" readonly>{{ taskArray }}</textarea>
 
             <button class="btn_copy" (click)="copyMessage(taskArray)">Copy Sharing</button>
           </div>
