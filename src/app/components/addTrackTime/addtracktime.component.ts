@@ -99,6 +99,7 @@ export class AddTrackTimeComponent implements OnInit {
     const token = this.routeActiveService.userToken.value;
     this.myDataService.getProjectAndCategory(token).subscribe(resp => {
       this.projectArray = resp;
+      this.projectArray.sort((n, m) => (n.name > m.name ? 1 : -1));
       if (this.editTask[0]) {
         this.editTaskSelected();
       } else {
@@ -115,6 +116,7 @@ export class AddTrackTimeComponent implements OnInit {
       for (const entry of this.projectArray) {
         if (entry.name === this.projectName) {
           this.categoryArray = entry.catagories;
+          this.categoryArray.sort((n, m) => (n.name > m.name ? 1 : -1));
         }
       }
     }

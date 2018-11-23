@@ -75,11 +75,13 @@
 
   .task_title {
     font-size: 16px;
+    word-wrap: break-word;
   }
 
   .project_title {
     font-size: 12px;
     padding: 0px;
+    word-wrap: break-word;
   }
 
   .icon {
@@ -173,6 +175,7 @@
 
 .title {
   font-size: 40px;
+  word-wrap: break-word;
 }
 
 .color-basic {
