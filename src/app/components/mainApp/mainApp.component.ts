@@ -10,7 +10,7 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 const os = require('os');
-const syncTime = 30000; // ms
+const syncTime = 300000; // ms
 
 @Component({
   selector: 'app-home',
@@ -458,7 +458,6 @@ export class MainAppComponent implements OnInit {
 
       const nowDate = moment().format('DD MMMM YYYY');
       if (!moment(this.displayDate_th).isSame(nowDate, 'day') || moment(myData.date).isSame(this.yesterdayDate, 'day')) {
-        console.log("Check Stop 1")
         const taskId = uuidv4();
         const timeEntrieId = uuidv4();
         storage.setSync(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
@@ -472,7 +471,6 @@ export class MainAppComponent implements OnInit {
           this.checkDate(this.currDate);
         });
       } else {
-        console.log("Check Stop 2")
         myData.active = true;
         this.createNewTimeEntry(myData);
         this.displayTask();
