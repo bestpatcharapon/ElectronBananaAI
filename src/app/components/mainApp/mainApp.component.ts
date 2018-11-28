@@ -202,6 +202,7 @@ export class MainAppComponent implements OnInit {
           it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
       });
     }
+    this.displayTask();
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
