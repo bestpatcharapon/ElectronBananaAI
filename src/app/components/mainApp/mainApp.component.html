@@ -41,15 +41,17 @@
     <div class="col-12">
       <div class="row">
         <div class="col-12">
-          <div *ngFor="let myData of runningTask()">
-            <p class="color-gray">{{ myData.project }}</p>
-            <p class="title">{{ myData.task }}<p>
-            <span class="btn-timer">
-              <i class="{{ myData.active ? 'far fa-stop-circle fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(myData)"></i>
-              <i class="far fa-circle-notch fa-spin fa-3x color-basic" [hidden]="!myData.active"></i>
-            </span>
-            <label class="title"> {{ myData.displayTime }}</label>
-            <hr>
+          <div *ngFor="let data of workarray">
+            <div *ngIf="data.active">
+              <p class="color-gray">{{ data.project }}</p>
+              <p class="title">{{ data.task }}<p>
+              <span class="btn-timer">
+                <i class="{{ data.active ? 'far fa-stop-circle fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(data)"></i>
+                <i class="far fa-circle-notch fa-spin fa-3x color-basic" [hidden]="!data.active"></i>
+              </span>
+              <label class="title"> {{ data.displayTime }}</label>
+              <hr>
+            </div>
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 const os = require('os');
-const syncTime = 300000; // ms
+const syncTime = 300; // second
 
 @Component({
   selector: 'app-home',
@@ -99,13 +99,6 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.displayDate_day = 'Today';
     this.selectProject = null;
-    this.syncToPastel();
-  }
-
-  syncToPastel() {
-    setInterval( r => {
-      this.fillterTaskToSync();
-    }, syncTime);
   }
 
   fillterTaskToSync() {
@@ -481,6 +474,7 @@ export class MainAppComponent implements OnInit {
   activeTimer() {
     let today = moment(new Date()).format('YYYY-MM-DD');
     let now;
+    let syncCount = 0;
     setInterval( r => {
       now = moment(new Date()).format('YYYY-MM-DD');
       if (moment(now).isAfter(today)) {
@@ -490,16 +484,19 @@ export class MainAppComponent implements OnInit {
         this.taskInToday();
         this.checkDate(this.currDate);
       }
+
+      if (syncTime === syncCount) {
+        this.fillterTaskToSync();
+        syncCount = 0;
+      }
+      syncCount += 1;
+
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);
           it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
         });
     }, 1000);
-  }
-
-  runningTask() {
-    return this.workarray.filter(it => it.active === true);
   }
 
   prevDay() {
