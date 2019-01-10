@@ -2,6 +2,17 @@ p {
   cursor: default;
 }
 
+.scrolling {
+  flex-direction: column;
+  justify-content: space-between;
+  display: flex;
+  
+  height: calc(100% - 130px);
+  position: absolute;
+  width: 100%;
+  overflow: scroll;
+}
+
 .bg_alert {
   position: absolute;
   z-index: 1000;

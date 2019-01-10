@@ -35,7 +35,7 @@
   <!-- Display Date In Navbar -->
 
   <!-- Body Main App -->
-  <div class="container">
+  <div class="container scrolling">
     <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
     <!-- Current Task -->
     <div class="col-12">
@@ -112,8 +112,8 @@
       <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
     </div>
 
+    <!-- Yesterday -->
     <div class="bottom_project" [hidden]="!isToday || yesterdayArray.length == 0">
-      <!-- Yesterday -->
       <div class="col-12 project_yesterday" (click)="hiddenYesterday=!hiddenYesterday">
         <div class="row">
           <div class="col-10">
@@ -126,7 +126,6 @@
           </div>
         </div>
       </div>
-      <!-- Yesterday -->
 
       <!-- Loop Project of yesterday -->
       <div [hidden]="hiddenYesterday" *ngFor="let myData of yesterdayArray">
@@ -155,6 +154,7 @@
       </div>
       <!-- Loop Project of yesterday -->
     </div>
+    <!-- Yesterday -->
   </div>
   <!-- Body Main App -->
 
