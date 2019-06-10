@@ -25,10 +25,13 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.routeActiveService.setUserProject('');
+    this.routeActiveService.setUserToken('');
+    this.routeActiveService.setUserProfile('');
     this.unauthorized = false;
     this.loading = false;
-    this.username = 'thanabodee.thkt@gmail.com';
-    this.password = '12345678';
+    this.username = '';
+    this.password = '';
     this.timeEntryArray = [];
   }
 

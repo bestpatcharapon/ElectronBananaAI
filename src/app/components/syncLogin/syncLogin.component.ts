@@ -29,7 +29,7 @@ export class SyncLoginComponent implements OnInit {
     this.unauthorized = false;
     this.loading = false;
     this.timeEntryArray = [];
-    this.getProjectFromPastel();
+    this.clearLocalStorage();
   }
 
   toMainApp() {
@@ -41,8 +41,16 @@ export class SyncLoginComponent implements OnInit {
     storage.clear( (error) => {
       if (error) throw error;
     });
-    
+
     this.toMainApp();
+  }
+
+  clearLocalStorage() {
+    storage.clear( (error) => {
+      if (error) throw error;
+    });
+
+    this.getProjectFromPastel();
   }
 
   getProjectFromPastel() {
