@@ -6,6 +6,7 @@ import { AboutComponent } from './components/about/about.component';
 import { LoginComponent } from './components/login/login.component';
 import { ChangelogComponent } from './components/changelog/changelog.component';
 import { ShareComponent } from './components/share/share.component';
+import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { UiModule } from './ui/ui.module';
 
 const routes: Routes = [
@@ -14,7 +15,8 @@ const routes: Routes = [
     { path: 'mainapp' , component: MainAppComponent },
     { path: 'about' , component: AboutComponent },
     { path: 'changelog' , component: ChangelogComponent },
-    { path: 'share' , component: ShareComponent }
+    { path: 'share' , component: ShareComponent },
+    { path: 'synclogin' , component: SyncLoginComponent }
 ];
 
 @NgModule({
