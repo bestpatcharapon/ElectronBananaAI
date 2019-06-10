@@ -2,5 +2,5 @@
 <div class="loading_bg">
   <i class="fa fa-spinner fa-spin fa-4x"></i>
   <p class="loading">Loading</p>
-  <button class="btn btn-cancel" (click)="cancelSync()">Cancel</button>
+  <button class="btn btn-cancel" *ngIf="showCancel" (click)="cancelSync()">Cancel</button>
 </div>

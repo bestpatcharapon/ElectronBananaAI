@@ -30,8 +30,8 @@ export class LoginComponent implements OnInit {
     this.routeActiveService.setUserProfile('');
     this.unauthorized = false;
     this.loading = false;
-    this.username = '';
-    this.password = '';
+    this.username = 'thanabodee.thkt@gmail.com';
+    this.password = '12345678';
     this.timeEntryArray = [];
   }
 

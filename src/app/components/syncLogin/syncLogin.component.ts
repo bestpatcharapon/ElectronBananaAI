@@ -19,8 +19,10 @@ export class SyncLoginComponent implements OnInit {
   username: string;
   password: string;
   unauthorized: boolean;
+  showCancel: boolean;
   loading: boolean;
   timeEntryArray: TimeEntry[];
+  checkCancel: any;
 
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
@@ -28,11 +30,26 @@ export class SyncLoginComponent implements OnInit {
   ngOnInit() {
     this.unauthorized = false;
     this.loading = false;
+    this.showCancel = false;
     this.timeEntryArray = [];
     this.clearLocalStorage();
+
+    let count = 0;
+    this.checkCancel = setInterval( r => {
+      count += 1;
+      if (count >= 5) {
+        this.showCancel = true;
+        this.stopInterval();
+      }
+    }, 1000);
+  }
+
+  stopInterval() {
+    clearInterval(this.checkCancel);
   }
 
   toMainApp() {
+    this.stopInterval();
     this.routeActiveService.changeRoute('');
     this.router.navigate(['mainapp']);
   }
