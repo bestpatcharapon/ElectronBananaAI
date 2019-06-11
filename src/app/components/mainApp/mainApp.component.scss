@@ -1,3 +1,7 @@
+p {
+  cursor: default;
+}
+
 .bg_alert {
   position: absolute;
   z-index: 1000;
@@ -118,8 +122,22 @@
 .project_today {
   font-size: 18px;
 
+  label {
+    margin-bottom: 0px;
+  }
+
   .today {
     color: #F6852C;
+  }
+
+  .day {
+    padding-right: 5px;
+  }
+
+  .date {
+    padding-right: 5px;
+    color: gray;
+    font-size: 12px;
   }
 }
 
@@ -174,7 +192,7 @@
 }
 
 .title {
-  font-size: 40px;
+  font-size: 34px;
   word-wrap: break-word;
 }
 

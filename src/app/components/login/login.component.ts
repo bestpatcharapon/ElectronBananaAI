@@ -41,6 +41,7 @@ export class LoginComponent implements OnInit {
   }
 
   loginPastel() {
+    this.unauthorized = false;
     this.loading = true;
     this.myDataService.getPastelToken(this.username, this.password).subscribe(token => {
       this.routeActiveService.setUserToken(token);

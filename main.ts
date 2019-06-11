@@ -17,7 +17,10 @@ function createWindow() {
     x: 0,
     y: 0,
     width: 450,
-    height: 650
+    height: 650,
+    center: true,
+    maximizable: false,
+    fullscreen: false
   });
 
   if (serve) {
@@ -31,6 +34,10 @@ function createWindow() {
       slashes: true
     }));
   }
+
+  win.webContents.session.clearCache(() => {
+    console.log("Cache cleared!");
+  });
 
   win.webContents.openDevTools();
   
