@@ -17,6 +17,7 @@
   "main": "main.js",
   "private": true,
   "scripts": {
+    "package": "electron-packager ./ Sandclock --mac --electron-version 5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.icns",
     "postinstall": "npm run postinstall:electron && electron-builder install-app-deps",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
@@ -73,6 +74,7 @@
     "core-js": "2.6.1",
     "electron": "5.0.2",
     "electron-builder": "20.41.0",
+    "electron-packager": "^13.1.1",
     "electron-reload": "1.4.0",
     "jasmine-core": "3.3.0",
     "jasmine-spec-reporter": "4.2.1",
