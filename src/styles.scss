@@ -11,6 +11,16 @@ body {
   font-family: 'Roboto', sans-serif;
 }
 
+*, *::after, *::before {
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-app-region: no-drag;
+}
+
+span {
+  cursor: default;
+}
+
 .datepick {
   .ngb-dp-header {
     background-color: white !important;

@@ -76,9 +76,11 @@ export class MainAppComponent implements OnInit {
       }
     });
 
+    const maxDay = +moment(new Date()).format('D');
+    const maxMonth = +moment(new Date()).format('M');
     const maxYear = +moment(new Date()).format('YYYY');
     config.minDate = {year: 1900, month: 1, day: 1};
-    config.maxDate = {year: maxYear, month: 12, day: 31};
+    config.maxDate = {year: maxYear, month: maxMonth, day: maxDay};
     config.outsideDays = 'hidden';
   }
 
@@ -238,6 +240,7 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
+    this.showCalendar = false;
   }
 
 

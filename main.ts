@@ -13,11 +13,13 @@ function createWindow() {
 
   // Create the browser window.
   win = new BrowserWindow({
+    title: '',
     resizable: false,
-    x: 0,
-    y: 0,
     width: 450,
-    height: 650
+    height: 650,
+    center: true,
+    maximizable: false,
+    fullscreen: false
   });
 
   if (serve) {
@@ -32,6 +34,12 @@ function createWindow() {
     }));
   }
 
+  win.webContents.session.clearCache(() => {
+    console.log("Cache cleared!");
+  });
+
+  // win.webContents.openDevTools();
+  
   // Emitted when the window is closed.
   win.on('closed', () => {
     // Dereference the window object, usually you would store window
