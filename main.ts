@@ -1,4 +1,4 @@
-import { app, BrowserWindow, screen, powerMonitor } from 'electron';
+import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
 const { ipcMain } = require('electron')
@@ -7,6 +7,9 @@ const moment = require('moment');
 let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
+
+const DOMAIN = 'http://0.0.0.0:9999';
+const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
 
 function createWindow() {
 
@@ -45,7 +48,7 @@ function createWindow() {
       console.log("Cache cleared!");
     });
 
-    win.webContents.openDevTools();
+    // win.webContents.openDevTools();
   }
 
   // Emitted when the window is closed.
@@ -57,6 +60,15 @@ function createWindow() {
   });
 
   require('./menu/mainmenu');
+
+  autoUpdater.setFeedURL({
+    url: `${DOMAIN}/Sandclock/576d93de791f13126b2898aea0a8ee93/${process.platform}/${process.arch}${suffix}`,
+    serverType: 'json',
+  });
+
+  setInterval(() => {
+    autoUpdater.checkForUpdates()
+  }, 60000)
 
   getSettingIdleTime();
 }
@@ -147,6 +159,25 @@ try {
       createWindow();
     }
   });
+
+  autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
+    const dialogOpts = {
+      type: 'info',
+      buttons: ['Restart', 'Later'],
+      title: 'Application Update',
+      message: process.platform === 'win32' ? releaseNotes : releaseName,
+      detail: 'A new version has been downloaded. Restart the application to apply the updates.'
+    }
+
+    dialog.showMessageBox(dialogOpts, (response) => {
+      if (response === 0) autoUpdater.quitAndInstall()
+    })
+  })
+
+  autoUpdater.on('error', message => {
+    console.error('There was a problem updating the application')
+    console.error(message)
+  })
 
 } catch (e) {
   // Catch Error
