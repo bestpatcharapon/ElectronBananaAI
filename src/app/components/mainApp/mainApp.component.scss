@@ -2,6 +2,17 @@ p {
   cursor: default;
 }
 
+.scrolling {
+  flex-direction: column;
+  justify-content: space-between;
+  display: flex;
+  
+  height: calc(100% - 130px);
+  position: absolute;
+  width: 100%;
+  overflow: scroll;
+}
+
 .bg_alert {
   position: absolute;
   z-index: 1000;
@@ -112,10 +123,6 @@ p {
 }
 
 .bottom_project {
-  position: fixed;
-  bottom: 50px;
-  right: 0px;
-  left: 0px;
   padding: 5px 15px 5px 15px;
 }
 
@@ -228,3 +235,4 @@ p {
 .btn-timer:hover .fa-stop-circle {
   display: inline;
 }
+
