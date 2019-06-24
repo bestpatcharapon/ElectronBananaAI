@@ -1,6 +1,6 @@
 {
   "name": "sandclock",
-  "version": "0.4.2",
+  "version": "0.8.0",
   "description": "Time Tracking software made simple",
   "homepage": "https://github.com/maximegris/angular-electron",
   "author": {
@@ -17,7 +17,9 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "package": "electron-packager . Sandclock --platform=darwin --arch=x64 --electron-version=5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.icns --prune=true --version-string.ProductVersion=0.4.2  --osx-sign",
+    "package": "npm run build && npm run package:mac && npm run package:win",
+    "package:mac": "electron-packager . Sandclock --platform=darwin --arch=x64 --electron-version=5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.icns --prune=true --osx-sign",
+    "package:win": "electron-packager . Sandclock --platform=win32 --arch=ia32 --electron-version=5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.ico --prune=true --version-string.ProductVersion=0.8.0 --version-string.CompanyName='Banana Coding' --version-string.FileDescription='Sandclock: Time Tracking software made simple' --version-string.ProductName='Sandclock'",
     "postinstall": "npm run postinstall:electron && electron-builder install-app-deps",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",

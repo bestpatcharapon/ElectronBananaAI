@@ -66,6 +66,10 @@ function createWindow() {
     serverType: 'json',
   });
 
+  // Check AutoUpdate When Open Application
+  autoUpdater.checkForUpdates();
+
+  // Check AutoUpdate each 1 Minute
   setInterval(() => {
     autoUpdater.checkForUpdates()
   }, 60000)
