@@ -19,12 +19,16 @@ function createWindow() {
     height: 650,
     center: true,
     maximizable: false,
-    fullscreen: false
+    fullscreen: false,
+    webPreferences: {
+      nodeIntegration: true,
+    },
   });
 
   if (serve) {
     require('electron-reload')(__dirname, {
-     electron: require(`${__dirname}/node_modules/electron`)});
+      electron: require(`${__dirname}/node_modules/electron`)
+    });
     win.loadURL('http://localhost:4200');
   } else {
     win.loadURL(url.format({
@@ -34,12 +38,14 @@ function createWindow() {
     }));
   }
 
-  win.webContents.session.clearCache(() => {
-    console.log("Cache cleared!");
-  });
+  if (serve) {
+    win.webContents.session.clearCache(() => {
+      console.log("Cache cleared!");
+    });
 
-  // win.webContents.openDevTools();
-  
+    // win.webContents.openDevTools();
+  }
+
   // Emitted when the window is closed.
   win.on('closed', () => {
     // Dereference the window object, usually you would store window
