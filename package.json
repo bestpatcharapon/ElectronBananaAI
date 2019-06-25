@@ -18,8 +18,8 @@
   "private": true,
   "scripts": {
     "package": "npm run build && npm run package:mac && npm run package:win",
-    "package:mac": "electron-packager . Sandclock --platform=darwin --arch=x64 --electron-version=5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.icns --prune=true --osx-sign",
-    "package:win": "electron-packager . Sandclock --platform=win32 --arch=ia32 --electron-version=5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.ico --prune=true --version-string.ProductVersion=0.8.0 --version-string.CompanyName='Banana Coding' --version-string.FileDescription='Sandclock: Time Tracking software made simple' --version-string.ProductName='Sandclock'",
+    "package:mac": "electron-packager . Sandclock --platform=darwin --arch=x64 --electron-version=5.0.2 --out=./out/ --overwrite --icon=src/assets/img/Sandclock.icns --prune=true --osx-sign",
+    "package:win": "electron-packager . Sandclock --platform=win32 --arch=ia32 --electron-version=5.0.2 --out=./out/ --overwrite --icon=src/assets/img/Sandclock.ico --prune=true --version-string.ProductVersion=0.8.0 --version-string.CompanyName='Banana Coding' --version-string.FileDescription='Sandclock: Time Tracking software made simple' --version-string.ProductName='Sandclock'",
     "postinstall": "npm run postinstall:electron && electron-builder install-app-deps",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
@@ -35,7 +35,7 @@
     "electron:local": "npm run build:prod && electron .",
     "electron:linux": "npm run build:prod && electron-builder build --linux",
     "electron:windows": "npm run build:prod && electron-builder build --windows",
-    "electron:mac": "npm run build:prod && electron-builder build --mac",
+    "electron:mac": "electron-installer-dmg ./out/Sandclock-darwin-x64/Sandclock.app Sandclock --out=./out/ --icon=src/assets/img/Sandclock.icns --title='Sandclock-Installer' --overwrite",
     "test": "npm run postinstall:web && ng test",
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
@@ -77,6 +77,7 @@
     "core-js": "2.6.1",
     "electron": "^5.0.6",
     "electron-builder": "20.41.0",
+    "electron-installer-dmg": "^3.0.0",
     "electron-packager": "^13.1.1",
     "electron-reload": "1.4.0",
     "jasmine-core": "3.3.0",
@@ -123,7 +124,7 @@
     },
     "win": {
       "target": "squirrel",
-      "icon": "src/assets/img/sandclock_logo.png"
+      "icon": "src/assets/img/Sandclock.ico"
     }
   }
 }

@@ -6,6 +6,7 @@
 /out-tsc
 /app-builds
 main.js
+/out
 
 # dependencies
 /node_modules
