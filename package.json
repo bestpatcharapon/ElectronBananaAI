@@ -17,14 +17,14 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "package": "npm run build && npm run package:mac && npm run package:win",
+    "package": "electron-forge package",
     "package:mac": "electron-packager . Sandclock --platform=darwin --arch=x64 --electron-version=5.0.2 --out=./out/ --overwrite --icon=src/assets/img/Sandclock.icns --osx-sign",
     "package:win": "electron-packager . Sandclock --platform=win32 --arch=ia32 --electron-version=5.0.2 --out=./out/ --overwrite --icon=src/assets/img/Sandclock.ico --version-string.ProductVersion=0.7.1 --version-string.CompanyName='Banana Coding' --version-string.FileDescription='Sandclock: Time Tracking software made simple' --version-string.ProductName='Sandclock'",
-    "postinstall": "npm run postinstall:electron && electron-builder install-app-deps",
+    "postinstall": "npm run postinstall:electron",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
     "ng": "ng",
-    "start": "npm run postinstall:electron && npm-run-all -p ng:serve electron:serve",
+    "start": "electron-forge start",
     "build": "npm run postinstall:electron && npm run electron:serve-tsc && ng build",
     "build:dev": "npm run build -- -c dev",
     "build:prod": "npm run build -- -c production",
@@ -33,20 +33,24 @@
     "electron:serve-tsc": "tsc -p tsconfig-serve.json",
     "electron:serve": "wait-on http-get://localhost:4200/ && npm run electron:serve-tsc && electron . --serve",
     "electron:local": "npm run build:prod && electron .",
-    "electron:linux": "npm run build:prod && electron-builder build --linux",
-    "electron:windows": "npm run build:prod && electron-builder build --windows",
     "electron:mac": "electron-installer-dmg ./out/Sandclock-darwin-x64/Sandclock.app Sandclock --out=./out/ --icon=src/assets/img/Sandclock.icns --title='Sandclock-Installer' --overwrite",
     "test": "npm run postinstall:web && ng test",
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
-    "dist": "build"
+    "make": "electron-forge make --skip-package"
   },
   "dependencies": {
+    "@electron-forge/maker-dmg": "^6.0.0-beta.39",
+    "@electron-forge/publisher-nucleus": "^6.0.0-beta.39",
     "@ng-bootstrap/ng-bootstrap": "^4.2.1",
+    "appdmg": "^0.6.0",
     "bootstrap": "^4.3.1",
+    "electron-installer-dmg": "^3.0.0",
     "electron-json-storage": "^4.1.6",
+    "electron-squirrel-startup": "^1.0.0",
     "jquery": "^3.4.1",
     "moment": "^2.24.0",
+    "nested-error-stacks": "^2.1.0",
     "ngx-gravatar": "^8.0.0",
     "popper.js": "^1.15.0",
     "rxjs-compat": "^6.5.2",
@@ -64,6 +68,11 @@
     "@angular/platform-browser": "8.0.0",
     "@angular/platform-browser-dynamic": "8.0.0",
     "@angular/router": "8.0.0",
+    "@electron-forge/cli": "6.0.0-beta.33",
+    "@electron-forge/maker-deb": "6.0.0-beta.33",
+    "@electron-forge/maker-rpm": "6.0.0-beta.33",
+    "@electron-forge/maker-squirrel": "6.0.0-beta.33",
+    "@electron-forge/maker-zip": "6.0.0-beta.33",
     "@fortawesome/fontawesome-pro": "^5.9.0",
     "@ngx-translate/core": "11.0.1",
     "@ngx-translate/http-loader": "4.0.0",
@@ -76,9 +85,6 @@
     "conventional-changelog-cli": "2.0.11",
     "core-js": "2.6.1",
     "electron": "^5.0.6",
-    "electron-builder": "20.41.0",
-    "electron-installer-dmg": "^3.0.0",
-    "electron-packager": "^13.1.1",
     "electron-reload": "1.4.0",
     "jasmine-core": "3.3.0",
     "jasmine-spec-reporter": "4.2.1",
@@ -101,30 +107,7 @@
   "engines": {
     "node": ">=10.9.0"
   },
-  "build": {
-    "dmg": {
-      "contents": [
-        {
-          "x": 110,
-          "y": 150
-        },
-        {
-          "x": 240,
-          "y": 150,
-          "type": "link",
-          "path": "/Applications"
-        }
-      ]
-    },
-    "linux": {
-      "target": [
-        "AppImage",
-        "deb"
-      ]
-    },
-    "win": {
-      "target": "squirrel",
-      "icon": "src/assets/img/Sandclock.ico"
-    }
+  "config": {
+    "forge": "./forge.config.js"
   }
 }

@@ -152,7 +152,7 @@ try {
   });
 
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock/10c53b024d5eec1516d10660f5970ca3/${process.platform}/${process.arch}${suffix}`,
+    url: `${DOMAIN}/Sandclock/e88c74f24c9f6938b6f71d5211f7894f/${process.platform}/${process.arch}${suffix}`,
     serverType: 'json',
   });
 
