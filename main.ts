@@ -8,7 +8,7 @@ let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
-const DOMAIN = 'http://0.0.0.0:9999';
+const DOMAIN = 'http://localhost:9999';
 const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
 
 function createWindow() {
@@ -60,19 +60,6 @@ function createWindow() {
   });
 
   require('./menu/mainmenu');
-
-  autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock/576d93de791f13126b2898aea0a8ee93/${process.platform}/${process.arch}${suffix}`,
-    serverType: 'json',
-  });
-
-  // Check AutoUpdate When Open Application
-  autoUpdater.checkForUpdates();
-
-  // Check AutoUpdate each 1 Minute
-  setInterval(() => {
-    autoUpdater.checkForUpdates()
-  }, 60000)
 
   getSettingIdleTime();
 }
@@ -163,6 +150,15 @@ try {
       createWindow();
     }
   });
+
+  autoUpdater.setFeedURL({
+    url: `${DOMAIN}/Sandclock/10c53b024d5eec1516d10660f5970ca3/${process.platform}/${process.arch}${suffix}`,
+    serverType: 'json',
+  });
+
+  setInterval(() => {
+    autoUpdater.checkForUpdates();
+  }, 60000)
 
   autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
     const dialogOpts = {
