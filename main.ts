@@ -8,7 +8,7 @@ let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
-const DOMAIN = 'http://localhost:9999';
+const DOMAIN = 'http://0.0.0.0:9999';
 const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
 
 function createWindow() {
@@ -152,12 +152,12 @@ try {
   });
 
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock/e88c74f24c9f6938b6f71d5211f7894f/${process.platform}/${process.arch}${suffix}`,
+    url: `${DOMAIN}/Sandclock/50a282892989f3591f2fd8ac16f4baf7/${process.platform}/${process.arch}${suffix}`,
     serverType: 'json',
   });
 
   setInterval(() => {
-    autoUpdater.checkForUpdates();
+    autoUpdater.checkForUpdates()
   }, 60000)
 
   autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {

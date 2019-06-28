@@ -43,7 +43,7 @@ module.exports = {
       config: {
         host: 'http://127.0.0.1:8888',
         appId: '1',
-        channelId: 'e88c74f24c9f6938b6f71d5211f7894f',
+        channelId: '50a282892989f3591f2fd8ac16f4baf7',
         token: '78b70f1d8e944c414989f1b72b4ea78d'
       }
     }

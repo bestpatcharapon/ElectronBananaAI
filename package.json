@@ -37,7 +37,7 @@
     "test": "npm run postinstall:web && ng test",
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
-    "make": "electron-forge make --skip-package"
+    "make": "electron-forge make"
   },
   "dependencies": {
     "@electron-forge/maker-dmg": "^6.0.0-beta.39",
@@ -109,5 +109,10 @@
   },
   "config": {
     "forge": "./forge.config.js"
+  },
+  "extendInfo": {
+    "NSAppTransportSecurity": {
+      "NSAllowsArbitraryLoads": true
+    }
   }
 }
