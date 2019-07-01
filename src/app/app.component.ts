@@ -11,7 +11,8 @@ import { Router } from '@angular/router';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  isStartTracking: boolean;
+  showHeaderMenu: boolean;
+  showFooterMenu: boolean;
 
   constructor(private router: Router, public electronService: ElectronService,
     private translate: TranslateService, private routeActiveService: RouteActiveService) {
@@ -29,20 +30,30 @@ export class AppComponent {
 
     this.routeActiveService.routeActived.subscribe(resp => {
         if (resp === 'isStartTrackingPage') {
-          this.isStartTracking = false;
+          this.showFooterMenu = false;
+          this.showHeaderMenu = false;
         } else if (resp === 'Login') {
-          this.isStartTracking = false;
+          this.showHeaderMenu = false;
+          this.showFooterMenu = false;
           this.router.navigate(['']);
         } else if (resp === 'Changelog') {
-          this.isStartTracking = false;
+          this.showFooterMenu = false;
+          this.showHeaderMenu = false;
           this.router.navigate(['changelog']);
         } else if (resp === 'About') {
-          this.isStartTracking = false;
+          this.showHeaderMenu = false;
+          this.showFooterMenu = false;
           this.router.navigate(['about']);
         } else if (resp === 'Share') {
-          this.isStartTracking = false;
+          this.showHeaderMenu = false;
+          this.showFooterMenu = false;
+        } else if (resp === 'Setting') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['setting']);
         } else {
-          this.isStartTracking = true;
+          this.showHeaderMenu = true;
+          this.showFooterMenu = true;
           this.router.navigate(['mainapp']);
         }
       });
