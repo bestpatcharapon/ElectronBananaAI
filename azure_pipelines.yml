@@ -1,0 +1,18 @@
+trigger:
+  branches:
+    include:
+    - develop
+    - feature/azure-pipelines
+
+jobs:
+- job: build
+  pool: nodejs
+  demands:
+  - agent.name -equals nodejs-12
+  variables:
+    COMMIT_ID: '$(Build.SourceVersion)'
+  steps:
+  - script: |
+      npm install
+      npm run build:prod
+    displayName: 'NPM RUN BUILD'
