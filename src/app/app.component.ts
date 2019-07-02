@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AppConfig } from '../environments/environment';
 import { RouteActiveService } from './route-active.service';
 import { Router } from '@angular/router';
+const { remote } = require('electron');
 
 @Component({
   selector: 'app-root',
@@ -57,6 +58,12 @@ export class AppComponent {
           this.router.navigate(['mainapp']);
         }
       });
+  }
+
+  ngOnInit() {
+    setInterval(() => {
+      console.log(remote.getGlobal('countIdleTime')); // use global variable in renderer process
+    }, 1000)
   }
 
 }
