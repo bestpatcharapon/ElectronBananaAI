@@ -6,9 +6,10 @@ trigger:
 
 jobs:
 - job: build
-  pool: nodejs
-  demands:
-  - agent.name -equals nodejs-12
+  pool: 
+    name: nodejs
+    demands:
+    - agent.name -equals nodejs-12
   variables:
     COMMIT_ID: '$(Build.SourceVersion)'
   steps:
