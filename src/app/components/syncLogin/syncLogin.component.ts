@@ -10,8 +10,8 @@ import storage from 'electron-json-storage';
 
 @Component({
   selector: 'app-sync-login',
-  templateUrl: './synclogin.component.html',
-  styleUrls: ['./synclogin.component.scss'],
+  templateUrl: './syncLogin.component.html',
+  styleUrls: ['./syncLogin.component.scss'],
   providers: [ MyDataService ]
 })
 
