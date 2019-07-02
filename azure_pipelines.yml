@@ -2,7 +2,6 @@ trigger:
   branches:
     include:
     - develop
-    - feature/azure-pipelines
 
 jobs:
 - job: build
