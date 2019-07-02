@@ -8,6 +8,8 @@ export class RouteActiveService {
   userToken = new BehaviorSubject<any>('');
   userProfile = new BehaviorSubject<any>('');
   currentDate = new BehaviorSubject<any>('');
+  detectIdleStatus = new BehaviorSubject<boolean>(true);
+  idleTimeSetting = new BehaviorSubject<any>(15); // time in minute
 
   constructor() { }
 
@@ -30,4 +32,10 @@ export class RouteActiveService {
   setCurrentDate(date) {
     this.currentDate.next(date);
   }
+
+  settingIdleTime(status, value) {
+    this.detectIdleStatus.next(status);
+    this.idleTimeSetting.next(value);
+  }
+
 }

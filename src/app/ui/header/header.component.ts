@@ -14,6 +14,7 @@ import storage from 'electron-json-storage';
   providers: [ MyDataService ]
 })
 export class HeaderComponent implements OnInit {
+  hideAddBtn: boolean;
   timeEntryArray: TimeEntry[];
   firstName: string;
   lastName: string;
@@ -27,7 +28,7 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  public ngOnInit() {
+  ngOnInit() {
     $(document).ready(function() {
       $('#menu').click(function() {
         document.getElementById('side_nav').style.width = '300px';
@@ -38,6 +39,7 @@ export class HeaderComponent implements OnInit {
       });
     });
     this.timeEntryArray = [];
+    this.hideAddBtn = false;
   }
 
   setIsStartTracking() {
@@ -50,8 +52,20 @@ export class HeaderComponent implements OnInit {
     this.routeActiveService.setUserToken('');
   }
 
+  sandclock() {
+    document.getElementById('side_nav').style.width = '0';
+    this.routeActiveService.changeRoute('Main');
+    this.hideAddBtn = false;
+  }
+
   changeLog() {
     this.routeActiveService.changeRoute('About');
+  }
+
+  setting() {
+    document.getElementById('side_nav').style.width = '0';
+    this.routeActiveService.changeRoute('Setting'); 
+    this.hideAddBtn = true;
   }
 
   pushToTimeEntryArray(data) {

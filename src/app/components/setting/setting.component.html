@@ -1,0 +1,25 @@
+<div class="setting">
+  <form (ngSubmit)="saveSetting()">
+    <div style="text-align: center;">
+      <i class="fal fa-user-circle fa-7x"></i>
+    </div>
+
+    <p>Name</p>
+    <input type="text" class="show_profile" value="{{ firstName }} {{ lastName }}" disabled>
+    <p>Email</p>
+    <input type="text" class="show_profile" value="{{ email }}" disabled>
+
+    <hr>
+    <p class="title">Time Tracking</p>
+    <div name="check_detect_idletime">
+      <input name="check_detect" class="check_detect" type="checkbox" [(ngModel)]="check_detect">
+      <label class="text">Detect idle time after </label>
+      <input name="detect_value" class="input_minute" type="text" placeholder="10" [(ngModel)]="detect_value">
+      <label>minutes</label>
+    </div>
+    <hr>
+    <div class="submit">
+      <button class="btn_update" type="submit">Update</button>
+    </div>
+  </form>
+</div>
