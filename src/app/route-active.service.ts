@@ -9,8 +9,8 @@ export class RouteActiveService {
   userToken = new BehaviorSubject<any>('');
   userProfile = new BehaviorSubject<any>('');
   currentDate = new BehaviorSubject<any>('');
-  detectIdleStatus = new BehaviorSubject<boolean>(true);
-  idleTimeSetting = new BehaviorSubject<any>(15); // time in minute
+  idleTimeStatus = new BehaviorSubject<boolean>(true);
+  idleTimeLimited = new BehaviorSubject<any>(1); // time in minute
 
   constructor() { }
 
@@ -35,8 +35,8 @@ export class RouteActiveService {
   }
 
   settingIdleTime(status, value) {
-    this.detectIdleStatus.next(status);
-    this.idleTimeSetting.next(value);
+    this.idleTimeStatus.next(status);
+    this.idleTimeLimited.next(value);
     ipcRenderer.send("setStatus", status);
     ipcRenderer.send("setDetectTime", value);
   }

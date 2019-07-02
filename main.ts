@@ -44,7 +44,7 @@ function createWindow() {
       console.log("Cache cleared!");
     });
 
-    // win.webContents.openDevTools();
+    win.webContents.openDevTools();
   }
 
   // Emitted when the window is closed.
@@ -68,7 +68,7 @@ function getSettingIdleTime() {
   global['countIdleTime'] = idletime;
 
   ipcMain.on("setDetectTime", (event, time) => {
-    settingDetectTime = time * 60; // convert to second
+    settingDetectTime = time; // convert to second
   });
 
   ipcMain.on("setStatus", (event, status) => {
@@ -80,6 +80,7 @@ function getSettingIdleTime() {
         powerMonitor.querySystemIdleTime((idleTime) => {
           if (idleTime > settingDetectTime) {
             idletime = idleTime;
+            console.log(idletime);
           } else if (idleTime === 0 && idletime != 0) {
             global['countIdleTime'] = idletime; // use global variable in main process
             idletime = idleTime;

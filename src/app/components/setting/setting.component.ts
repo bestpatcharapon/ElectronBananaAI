@@ -24,8 +24,8 @@ export class SettingComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.check_detect = this.routeActiveService.detectIdleStatus.value;
-    this.detect_value = this.routeActiveService.idleTimeSetting.value;
+    this.check_detect = this.routeActiveService.idleTimeStatus.value;
+    this.detect_value = this.routeActiveService.idleTimeLimited.value;
   }
 
   saveSetting() {
