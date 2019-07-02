@@ -57,17 +57,37 @@ function createWindow() {
 
   require('./menu/mainmenu');
 
+  getSettingIdleTime();
+}
+
+function getSettingIdleTime() {
+  let settingStatus: boolean;
+  let settingDetectTime: number;
   let idletime = 0;
-  setInterval(() => {
-    powerMonitor.querySystemIdleTime((idleTime) => {
-      if (idleTime > 10) {
-        idletime = idleTime;
-      } else if (idleTime === 0 && idletime != 0) {
-        global['countIdleTime'] = idletime; // use global variable in main process
-        idletime = idleTime;
-      } 
-    });
-  }, 1000);
+  let idleLoop: any;
+  global['countIdleTime'] = idletime;
+
+  ipcMain.on("setDetectTime", (event, time) => {
+    settingDetectTime = time * 60; // convert to second
+  });
+
+  ipcMain.on("setStatus", (event, status) => {
+    settingStatus = status;
+    clearInterval(idleLoop);
+
+    if (status) {
+      idleLoop = setInterval(() => {
+        powerMonitor.querySystemIdleTime((idleTime) => {
+          if (idleTime > settingDetectTime) {
+            idletime = idleTime;
+          } else if (idleTime === 0 && idletime != 0) {
+            global['countIdleTime'] = idletime; // use global variable in main process
+            idletime = idleTime;
+          } 
+        });
+      }, 1000);
+    }
+  });
 }
 
 try {

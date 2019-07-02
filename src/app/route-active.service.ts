@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+const { ipcRenderer } = require( "electron" );
 
 @Injectable()
 export class RouteActiveService {
@@ -36,6 +37,8 @@ export class RouteActiveService {
   settingIdleTime(status, value) {
     this.detectIdleStatus.next(status);
     this.idleTimeSetting.next(value);
+    ipcRenderer.send("setStatus", status);
+    ipcRenderer.send("setDetectTime", value);
   }
 
 }

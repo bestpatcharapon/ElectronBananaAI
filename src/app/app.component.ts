@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AppConfig } from '../environments/environment';
 import { RouteActiveService } from './route-active.service';
 import { Router } from '@angular/router';
-const { remote } = require('electron');
+const { ipcRenderer, remote } = require( "electron" );
 
 @Component({
   selector: 'app-root',
@@ -61,9 +61,17 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    setInterval(() => {
-      console.log(remote.getGlobal('countIdleTime')); // use global variable in renderer process
-    }, 1000)
+    ipcRenderer.send("setDetectTime", this.routeActiveService.idleTimeSetting.value);
+    ipcRenderer.send("setStatus", this.routeActiveService.detectIdleStatus.value);
+    let idleLoop: any;
+    
+    this.routeActiveService.detectIdleStatus.subscribe(resp => {
+      clearInterval(idleLoop);
+      if (resp) {
+        idleLoop = setInterval(() => {
+          console.log(remote.getGlobal('countIdleTime')); // show global variable in renderer process
+        }, 1000)
+      }
+    });
   }
-
 }
