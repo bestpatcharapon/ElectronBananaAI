@@ -8,6 +8,7 @@ import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+const { remote } = require( "electron" );
 
 const os = require('os');
 const syncTime = 300; // second
@@ -51,11 +52,11 @@ export class MainAppComponent implements OnInit {
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
-    this.routeActiveService.routeActived.subscribe(resp => {
+    this.routeActiveService.routeActived.subscribe(route => {
       this.isEditTask = [false, null];
-      if (resp === 'isStartTrackingPage') {
+      if (route === 'isStartTrackingPage') {
         this.isStartTracking = true;
-      } else if (resp === 'Share') {
+      } else if (route === 'Share') {
         this.isShare = true;
       } else {
         this.isStartTracking = false;
@@ -82,6 +83,12 @@ export class MainAppComponent implements OnInit {
     config.minDate = {year: 1900, month: 1, day: 1};
     config.maxDate = {year: maxYear, month: maxMonth, day: maxDay};
     config.outsideDays = 'hidden';
+
+    this.routeActiveService.idleTimeChoice.subscribe(choice => { 
+      if (choice === 'delete') {
+        this.manageIdleTime(remote.getGlobal('countIdleTime'));
+      }
+    });
   }
 
   ngOnInit() {
@@ -444,6 +451,7 @@ export class MainAppComponent implements OnInit {
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
       this.checkDate(this.currDate);
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(false);
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }
@@ -471,6 +479,8 @@ export class MainAppComponent implements OnInit {
         this.createNewTimeEntry(myData);
         this.displayTask();
       }
+
+      this.routeActiveService.changeTrackingStatus(true);
     }
   }
 
@@ -500,6 +510,17 @@ export class MainAppComponent implements OnInit {
           it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
         });
     }, 1000);
+  }
+
+  manageIdleTime(idleTime) {
+    this.workarray.filter(it => it.active)
+      .map(it => {
+        it.time = this.calculateIdleTime(it.time, idleTime);
+      });
+  }
+
+  calculateIdleTime(time, idleTime) {
+    return (time - idleTime) > 0 ? (time - idleTime) : 0;
   }
 
   prevDay() {

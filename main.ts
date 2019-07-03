@@ -68,7 +68,7 @@ function getSettingIdleTime() {
   global['countIdleTime'] = idletime;
 
   ipcMain.on("setDetectTime", (event, time) => {
-    settingDetectTime = time; // convert to second
+    settingDetectTime = time * 60; // convert to second
   });
 
   ipcMain.on("setStatus", (event, status) => {

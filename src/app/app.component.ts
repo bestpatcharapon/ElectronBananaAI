@@ -14,7 +14,8 @@ const { ipcRenderer, remote } = require( "electron" );
 export class AppComponent {
   showHeaderMenu: boolean;
   showFooterMenu: boolean;
-  showAlertToDelete: boolean;
+  showAlertIdleTime: boolean;
+  getIdleTime: number;
   showIdleTime: number;
   idleTimeLimited: number;
   idleTimeStatus: boolean;
@@ -65,28 +66,37 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    this.showIdleTime = remote.getGlobal('countIdleTime');
+    this.getIdleTime = remote.getGlobal('countIdleTime');
     this.idleTimeStatus = this.routeActiveService.idleTimeStatus.value;
     this.idleTimeLimited = this.routeActiveService.idleTimeLimited.value;
-
-    if (this.routeActiveService.idleTimeStatus.value) {
-      this.showAlertToDelete = true;
-    } else {
-      this.showAlertToDelete = false;
-    }
 
     ipcRenderer.send("setDetectTime", this.idleTimeLimited);
     ipcRenderer.send("setStatus", this.idleTimeStatus);
     let idleLoop: any;
-    
-    this.routeActiveService.idleTimeStatus.subscribe(resp => {
+
+    this.routeActiveService.idleTimeStatus.subscribe(status => {
       clearInterval(idleLoop);
-      if (resp) {
+      if (status) {
         idleLoop = setInterval(() => {
-          console.log(remote.getGlobal('countIdleTime')); // show global variable in renderer process
-          this.showIdleTime = remote.getGlobal('countIdleTime');
+          if (this.getIdleTime != remote.getGlobal('countIdleTime')) {
+            
+            this.getIdleTime = remote.getGlobal('countIdleTime');
+
+            if (this.getIdleTime > (this.idleTimeLimited * 60) && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
+              this.showAlertIdleTime = true;
+              this.showIdleTime = this.getIdleTime / 60;
+            } else {
+              this.showAlertIdleTime = false;
+            }
+            // เหลือกรณี Idletime ของรอบก่อน และรอบปัจจุบันเท่ากันพอดี 
+          }
         }, 1000)
       }
     });
+  }
+
+  optionalIdleTime(choice) {
+    this.routeActiveService.choiceIdleTime(choice);
+    this.showAlertIdleTime = false;
   }
 }

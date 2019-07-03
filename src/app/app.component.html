@@ -1,20 +1,12 @@
 <app-header *ngIf="showHeaderMenu"></app-header>
-  <div *ngIf="showAlertToDelete">
+  <div *ngIf="showAlertIdleTime">
     <div class="bg_alert"></div>
     <div class="alertbox">
-      <p class="text">Do you want to remove this task?</p>
-      <p class="text">Idle Time: {{ showIdleTime }}</p>
-      <p class="text">Limited: {{ idleTimeLimited }}</p>
-      <div class="col-12 offset-1">
-        <div class="row">
-          <div class="col-5">
-            <button class="confirm">Confirm</button>
-          </div>
-          <div class="col-5">
-            <button class="calcel" (click)="showAlertToDelete = !showAlertToDelete">Cancel</button>
-          </div>
-        </div>
-      </div>
+      <p class="title">Do have been idle for {{ showIdleTime }} minutes</p>
+      <p class="text">How would you like to handle your idle time?</p>
+      
+      <button class="btn_choice" (click)="optionalIdleTime('delete')">Remove {{ showIdleTime }} minutes and Continue Timing.</button>
+      <button class="btn_choice" (click)="optionalIdleTime('ignore')">Continue Timing</button>
     </div>
   </div>
   <router-outlet></router-outlet>  

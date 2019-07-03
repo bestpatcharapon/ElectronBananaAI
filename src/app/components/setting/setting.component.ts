@@ -12,8 +12,8 @@ export class SettingComponent implements OnInit {
   firstName: string;
   lastName: string;
   email: string;
-  check_detect: boolean;
-  detect_value: number;
+  idle_status: boolean;
+  idle_limited: number;
 
   constructor(private router: Router, private routeActiveService: RouteActiveService) {
     this.routeActiveService.userProfile.subscribe(resp => {
@@ -24,12 +24,12 @@ export class SettingComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.check_detect = this.routeActiveService.idleTimeStatus.value;
-    this.detect_value = this.routeActiveService.idleTimeLimited.value;
+    this.idle_status = this.routeActiveService.idleTimeStatus.value;
+    this.idle_limited = this.routeActiveService.idleTimeLimited.value;
   }
 
   saveSetting() {
-    this.routeActiveService.settingIdleTime(this.check_detect, this.detect_value);
+    this.routeActiveService.settingIdleTime(this.idle_status, this.idle_limited);
     this.routeActiveService.changeRoute('Main');
   }
 }
