@@ -44,7 +44,7 @@ function createWindow() {
       console.log("Cache cleared!");
     });
 
-    win.webContents.openDevTools();
+    // win.webContents.openDevTools();
   }
 
   // Emitted when the window is closed.

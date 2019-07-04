@@ -16,7 +16,7 @@ export class AppComponent {
   showFooterMenu: boolean;
   showAlertIdleTime: boolean;
   getIdleTime: number;
-  showIdleTime: number;
+  showIdleTime: string;
   idleTimeLimited: number;
   idleTimeStatus: boolean;
 
@@ -75,6 +75,7 @@ export class AppComponent {
     let idleLoop: any;
 
     this.routeActiveService.idleTimeStatus.subscribe(status => {
+      this.idleTimeLimited = this.routeActiveService.idleTimeLimited.value;
       clearInterval(idleLoop);
       if (status) {
         idleLoop = setInterval(() => {
@@ -84,7 +85,7 @@ export class AppComponent {
 
             if (this.getIdleTime > (this.idleTimeLimited * 60) && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
               this.showAlertIdleTime = true;
-              this.showIdleTime = this.getIdleTime / 60;
+              this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
             } else {
               this.showAlertIdleTime = false;
             }

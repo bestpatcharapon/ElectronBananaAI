@@ -201,7 +201,7 @@ export class MainAppComponent implements OnInit {
         .map(it => {
           it.active = true;
           it.time = saveTask.time;
-          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+          it.displayTime = `${this.calculateSecondToHours(it.time)}`;
       });
     }
     this.displayTask();
@@ -236,6 +236,7 @@ export class MainAppComponent implements OnInit {
       });
 
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(true);
     } else {
       if (taskId) {
         storage.get(taskId, (error, data) => {
@@ -249,7 +250,6 @@ export class MainAppComponent implements OnInit {
     this.isEditTask = [false, null];
     this.showCalendar = false;
   }
-
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
@@ -314,7 +314,7 @@ export class MainAppComponent implements OnInit {
     this.sumToday = this.workarray.filter(it =>
       it.date === this.currDate.format('YYYYMMDD'))
       .reduce((x, y) => { return x += y.time; }, 0);
-    this.displaySumToday = this.calculateSecondToDisplay(this.sumToday);
+    this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
   }
 
@@ -331,15 +331,15 @@ export class MainAppComponent implements OnInit {
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
     });
-    this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
+    this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
   }
 
-  calculateMinuteToDisplay(time) {
+  calculateMinuteToHours(time) {
     if (!time) { time = 0; }
     return ((time * 60) / 3600).toFixed(2);
   }
 
-  calculateSecondToDisplay(second) {
+  calculateSecondToHours(second) {
     if (!second) { second = 0; }
     return (second / 3600).toFixed(2);
   }
@@ -397,7 +397,7 @@ export class MainAppComponent implements OnInit {
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
     createWorkArray.time = data.duration_in_minutes * 60; // second
-    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
+    createWorkArray.displayTime = this.calculateMinuteToHours(data.duration_in_minutes);
     this.workarray.push(createWorkArray);
   }
 
@@ -507,20 +507,17 @@ export class MainAppComponent implements OnInit {
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);
-          it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
+          it.displayTime = `${this.calculateSecondToHours(it.time + diff)}`;
         });
     }, 1000);
   }
 
   manageIdleTime(idleTime) {
+    let keep = 0;
     this.workarray.filter(it => it.active)
       .map(it => {
-        it.time = this.calculateIdleTime(it.time, idleTime);
+        it.time = it.time - idleTime;
       });
-  }
-
-  calculateIdleTime(time, idleTime) {
-    return (time - idleTime) > 0 ? (time - idleTime) : 0;
   }
 
   prevDay() {
