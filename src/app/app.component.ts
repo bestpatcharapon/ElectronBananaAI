@@ -81,9 +81,7 @@ export class AppComponent {
             this.getIdleTime = remote.getGlobal('countIdleTime');
             this.showAlertIdleTime = true;
             this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
-            console.log(this.getIdleTime);
           } 
-          console.log(remote.getGlobal('idleStatus'));
         }, 1000)
       }
     });

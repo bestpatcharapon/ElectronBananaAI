@@ -69,8 +69,26 @@ function getSettingIdleTime() {
   let startSuspendAt: any;
   let resumeAt: any;
   let keepIdleTime: any;
+  let resumeStatus = false;
+  let lockScreenIdleTime: any;
+  global['countIdleTimeLockScreen'] = idletime;
   global['countIdleTime'] = idletime;
   global['idleStatus'] = false;
+
+  powerMonitor.on('suspend', () => {
+    keepIdleTime = idletime > idleTimeLimited ? idletime : 0;
+    startSuspendAt = moment.utc();
+  });
+  
+  powerMonitor.on('resume', () => {
+    resumeAt = moment.utc();
+    let diffTime = resumeAt.diff(startSuspendAt, 'seconds');
+    lockScreenIdleTime = diffTime + keepIdleTime;
+
+    if (lockScreenIdleTime > idleTimeLimited) {
+      resumeStatus = true;
+    }
+  })
 
   ipcMain.on("setDetectTime", (event, time) => {
     idleTimeLimited = time * 60; // convert to second
@@ -83,35 +101,27 @@ function getSettingIdleTime() {
     if (status) {
       idleLoop = setInterval(() => {
         powerMonitor.querySystemIdleTime((idleTime) => {
-          if (idleTime > idleTimeLimited) {
-            idletime = idleTime;
-          } else if (idleTime === 0 && idletime != 0) {
-            global['countIdleTime'] = idletime; // use global variable in main process
+          if (resumeStatus) {
+            global['countIdleTime'] = lockScreenIdleTime; // use global variable in main process
             global['idleStatus'] = true;
-            idletime = idleTime;
-          } else {
-            global['idleStatus'] = false;
             idletime = 0;
+            resumeStatus = false;
+          } else {
+            if (idleTime > idleTimeLimited) {
+              idletime = idleTime;
+            } else if (idleTime === 0 && idletime != 0) {
+              global['countIdleTime'] = idletime; // use global variable in main process
+              global['idleStatus'] = true;
+              idletime = idleTime;
+            } else {
+              global['idleStatus'] = false;
+              idletime = 0;
+            }
           }
         });
       }, 1000);
     }
   });
-
-  powerMonitor.on('suspend', () => {
-    keepIdleTime = idletime > idleTimeLimited ? idletime : 0;
-    startSuspendAt = moment.utc();
-  });
-  
-  powerMonitor.on('resume', () => {
-    resumeAt = moment.utc();
-    let diffTime = resumeAt.diff(startSuspendAt, 'seconds');
-    let lockScreenIdleTime = diffTime + keepIdleTime;
-    if (lockScreenIdleTime > idleTimeLimited) {
-      global['countIdleTime'] = lockScreenIdleTime; // use global variable in main process
-      global['idleStatus'] = true;
-    }
-  })
 }
 
 try {
