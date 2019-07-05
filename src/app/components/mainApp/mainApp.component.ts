@@ -444,8 +444,10 @@ export class MainAppComponent implements OnInit {
 
   startAndStopTimer(myData) {
     if (myData.active) {
+      console.log("Prev Time: " + myData.time);
       const diff = this.timeDifference(myData.id);
       myData.time = diff + myData.time;
+      console.log("New Time: " + myData.time);
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
@@ -516,7 +518,10 @@ export class MainAppComponent implements OnInit {
     let keep = 0;
     this.workarray.filter(it => it.active)
       .map(it => {
+        console.log("===+ Idle Time +===");
+        console.log("Prev Time: " + it.time);
         it.time = it.time - idleTime;
+        console.log("New Time: " + it.time);
       });
   }
 

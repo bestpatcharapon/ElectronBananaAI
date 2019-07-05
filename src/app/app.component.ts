@@ -66,31 +66,24 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    this.getIdleTime = remote.getGlobal('countIdleTime');
-    this.idleTimeStatus = this.routeActiveService.idleTimeStatus.value;
-    this.idleTimeLimited = this.routeActiveService.idleTimeLimited.value;
-
-    ipcRenderer.send("setDetectTime", this.idleTimeLimited);
-    ipcRenderer.send("setStatus", this.idleTimeStatus);
     let idleLoop: any;
+    
+    this.getIdleTime = remote.getGlobal('countIdleTime');
+
+    ipcRenderer.send("setDetectTime", this.routeActiveService.idleTimeLimited.value);
+    ipcRenderer.send("setStatus", this.routeActiveService.idleTimeStatus.value);
 
     this.routeActiveService.idleTimeStatus.subscribe(status => {
-      this.idleTimeLimited = this.routeActiveService.idleTimeLimited.value;
       clearInterval(idleLoop);
       if (status) {
         idleLoop = setInterval(() => {
-          if (this.getIdleTime != remote.getGlobal('countIdleTime')) {
-            
+          if (remote.getGlobal('idleStatus') && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
             this.getIdleTime = remote.getGlobal('countIdleTime');
-
-            if (this.getIdleTime > (this.idleTimeLimited * 60) && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
-              this.showAlertIdleTime = true;
-              this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
-            } else {
-              this.showAlertIdleTime = false;
-            }
-            // เหลือกรณี Idletime ของรอบก่อน และรอบปัจจุบันเท่ากันพอดี 
-          }
+            this.showAlertIdleTime = true;
+            this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
+            console.log(this.getIdleTime);
+          } 
+          console.log(remote.getGlobal('idleStatus'));
         }, 1000)
       }
     });
