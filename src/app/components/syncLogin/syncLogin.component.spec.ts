@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SyncLoginComponent } from './login.component';
+import { SyncLoginComponent } from './syncLogin.component';
 
 describe('SyncLoginComponent', () => {
   let component: SyncLoginComponent;
