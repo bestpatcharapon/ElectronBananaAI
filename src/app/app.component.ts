@@ -14,6 +14,11 @@ const { ipcRenderer, remote } = require( "electron" );
 export class AppComponent {
   showHeaderMenu: boolean;
   showFooterMenu: boolean;
+  showAlertIdleTime: boolean;
+  getIdleTime: number;
+  showIdleTime: string;
+  idleTimeLimited: number;
+  idleTimeStatus: boolean;
 
   constructor(private router: Router, public electronService: ElectronService,
     private translate: TranslateService, private routeActiveService: RouteActiveService) {
@@ -61,17 +66,29 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    ipcRenderer.send("setDetectTime", this.routeActiveService.idleTimeSetting.value);
-    ipcRenderer.send("setStatus", this.routeActiveService.detectIdleStatus.value);
     let idleLoop: any;
     
-    this.routeActiveService.detectIdleStatus.subscribe(resp => {
+    this.getIdleTime = remote.getGlobal('countIdleTime');
+
+    ipcRenderer.send("setDetectTime", this.routeActiveService.idleTimeLimited.value);
+    ipcRenderer.send("setStatus", this.routeActiveService.idleTimeStatus.value);
+
+    this.routeActiveService.idleTimeStatus.subscribe(status => {
       clearInterval(idleLoop);
-      if (resp) {
+      if (status) {
         idleLoop = setInterval(() => {
-          console.log(remote.getGlobal('countIdleTime')); // show global variable in renderer process
+          if (remote.getGlobal('idleStatus') && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
+            this.getIdleTime = remote.getGlobal('countIdleTime');
+            this.showAlertIdleTime = true;
+            this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
+          } 
         }, 1000)
       }
     });
+  }
+
+  optionalIdleTime(choice) {
+    this.routeActiveService.choiceIdleTime(choice);
+    this.showAlertIdleTime = false;
   }
 }

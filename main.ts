@@ -2,6 +2,7 @@ import { app, BrowserWindow, screen, powerMonitor } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
 const { ipcMain } = require('electron')
+const moment = require('moment');
 
 let win, serve;
 const args = process.argv.slice(1);
@@ -44,7 +45,7 @@ function createWindow() {
       console.log("Cache cleared!");
     });
 
-    // win.webContents.openDevTools();
+    win.webContents.openDevTools();
   }
 
   // Emitted when the window is closed.
@@ -61,29 +62,62 @@ function createWindow() {
 }
 
 function getSettingIdleTime() {
-  let settingStatus: boolean;
-  let settingDetectTime: number;
+  let idleTimeStatus: boolean;
+  let idleTimeLimited: number;
   let idletime = 0;
   let idleLoop: any;
+  let startSuspendAt: any;
+  let resumeAt: any;
+  let keepIdleTime: any;
+  let resumeStatus = false;
+  let lockScreenIdleTime: any;
+  global['countIdleTimeLockScreen'] = idletime;
   global['countIdleTime'] = idletime;
+  global['idleStatus'] = false;
+
+  powerMonitor.on('suspend', () => {
+    keepIdleTime = idletime > idleTimeLimited ? idletime : 0;
+    startSuspendAt = moment.utc();
+  });
+  
+  powerMonitor.on('resume', () => {
+    resumeAt = moment.utc();
+    let diffTime = resumeAt.diff(startSuspendAt, 'seconds');
+    lockScreenIdleTime = diffTime + keepIdleTime;
+
+    if (lockScreenIdleTime > idleTimeLimited) {
+      resumeStatus = true;
+    }
+  })
 
   ipcMain.on("setDetectTime", (event, time) => {
-    settingDetectTime = time * 60; // convert to second
+    idleTimeLimited = time * 60; // convert to second
   });
 
   ipcMain.on("setStatus", (event, status) => {
-    settingStatus = status;
+    idleTimeStatus = status;
     clearInterval(idleLoop);
 
     if (status) {
       idleLoop = setInterval(() => {
         powerMonitor.querySystemIdleTime((idleTime) => {
-          if (idleTime > settingDetectTime) {
-            idletime = idleTime;
-          } else if (idleTime === 0 && idletime != 0) {
-            global['countIdleTime'] = idletime; // use global variable in main process
-            idletime = idleTime;
-          } 
+          if (resumeStatus) {
+            global['countIdleTime'] = lockScreenIdleTime; // use global variable in main process
+            global['idleStatus'] = true;
+            idletime = 0;
+            resumeStatus = false;
+          } else {
+            if (idleTime > idleTimeLimited) {
+              idletime = idleTime;
+            } else if (idleTime === 0 && idletime != 0) {
+              global['countIdleTime'] = idletime; // use global variable in main process
+              global['idleStatus'] = true;
+              idletime = idleTime;
+            } else {
+              global['idleStatus'] = false;
+              idletime = 0;
+            }
+          }
         });
       }, 1000);
     }

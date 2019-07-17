@@ -8,6 +8,7 @@ import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+const { remote } = require( "electron" );
 
 const os = require('os');
 const syncTime = 300; // second
@@ -51,11 +52,11 @@ export class MainAppComponent implements OnInit {
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
-    this.routeActiveService.routeActived.subscribe(resp => {
+    this.routeActiveService.routeActived.subscribe(route => {
       this.isEditTask = [false, null];
-      if (resp === 'isStartTrackingPage') {
+      if (route === 'isStartTrackingPage') {
         this.isStartTracking = true;
-      } else if (resp === 'Share') {
+      } else if (route === 'Share') {
         this.isShare = true;
       } else {
         this.isStartTracking = false;
@@ -82,6 +83,12 @@ export class MainAppComponent implements OnInit {
     config.minDate = {year: 1900, month: 1, day: 1};
     config.maxDate = {year: maxYear, month: maxMonth, day: maxDay};
     config.outsideDays = 'hidden';
+
+    this.routeActiveService.idleTimeChoice.subscribe(choice => { 
+      if (choice === 'delete') {
+        this.manageIdleTime(remote.getGlobal('countIdleTime'));
+      }
+    });
   }
 
   ngOnInit() {
@@ -194,7 +201,7 @@ export class MainAppComponent implements OnInit {
         .map(it => {
           it.active = true;
           it.time = saveTask.time;
-          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
+          it.displayTime = `${this.calculateSecondToHours(it.time)}`;
       });
     }
     this.displayTask();
@@ -229,6 +236,7 @@ export class MainAppComponent implements OnInit {
       });
 
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(true);
     } else {
       if (taskId) {
         storage.get(taskId, (error, data) => {
@@ -242,7 +250,6 @@ export class MainAppComponent implements OnInit {
     this.isEditTask = [false, null];
     this.showCalendar = false;
   }
-
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
@@ -307,7 +314,7 @@ export class MainAppComponent implements OnInit {
     this.sumToday = this.workarray.filter(it =>
       it.date === this.currDate.format('YYYYMMDD'))
       .reduce((x, y) => { return x += y.time; }, 0);
-    this.displaySumToday = this.calculateSecondToDisplay(this.sumToday);
+    this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
   }
 
@@ -324,15 +331,15 @@ export class MainAppComponent implements OnInit {
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
     });
-    this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
+    this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
   }
 
-  calculateMinuteToDisplay(time) {
+  calculateMinuteToHours(time) {
     if (!time) { time = 0; }
     return ((time * 60) / 3600).toFixed(2);
   }
 
-  calculateSecondToDisplay(second) {
+  calculateSecondToHours(second) {
     if (!second) { second = 0; }
     return (second / 3600).toFixed(2);
   }
@@ -390,7 +397,7 @@ export class MainAppComponent implements OnInit {
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
     createWorkArray.time = data.duration_in_minutes * 60; // second
-    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
+    createWorkArray.displayTime = this.calculateMinuteToHours(data.duration_in_minutes);
     this.workarray.push(createWorkArray);
   }
 
@@ -444,6 +451,7 @@ export class MainAppComponent implements OnInit {
       this.displayDate_th = this.currDate.format('DD MMMM YYYY');
       this.checkDate(this.currDate);
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(false);
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }
@@ -471,6 +479,8 @@ export class MainAppComponent implements OnInit {
         this.createNewTimeEntry(myData);
         this.displayTask();
       }
+
+      this.routeActiveService.changeTrackingStatus(true);
     }
   }
 
@@ -497,9 +507,17 @@ export class MainAppComponent implements OnInit {
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);
-          it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
+          it.displayTime = `${this.calculateSecondToHours(it.time + diff)}`;
         });
     }, 1000);
+  }
+
+  manageIdleTime(idleTime) {
+    let keep = 0;
+    this.workarray.filter(it => it.active)
+      .map(it => {
+        it.time = it.time - idleTime;
+      });
   }
 
   prevDay() {
