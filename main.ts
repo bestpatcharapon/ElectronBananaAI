@@ -1,6 +1,7 @@
-import { app, BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, screen, powerMonitor } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
+const { ipcMain } = require('electron')
 
 let win, serve;
 const args = process.argv.slice(1);
@@ -55,6 +56,38 @@ function createWindow() {
   });
 
   require('./menu/mainmenu');
+
+  getSettingIdleTime();
+}
+
+function getSettingIdleTime() {
+  let settingStatus: boolean;
+  let settingDetectTime: number;
+  let idletime = 0;
+  let idleLoop: any;
+  global['countIdleTime'] = idletime;
+
+  ipcMain.on("setDetectTime", (event, time) => {
+    settingDetectTime = time * 60; // convert to second
+  });
+
+  ipcMain.on("setStatus", (event, status) => {
+    settingStatus = status;
+    clearInterval(idleLoop);
+
+    if (status) {
+      idleLoop = setInterval(() => {
+        powerMonitor.querySystemIdleTime((idleTime) => {
+          if (idleTime > settingDetectTime) {
+            idletime = idleTime;
+          } else if (idleTime === 0 && idletime != 0) {
+            global['countIdleTime'] = idletime; // use global variable in main process
+            idletime = idleTime;
+          } 
+        });
+      }, 1000);
+    }
+  });
 }
 
 try {
