@@ -41,10 +41,10 @@ module.exports = {
     {
       name: '@electron-forge/publisher-nucleus',
       config: {
-        host: 'http://127.0.0.1:8888',
+        host: 'https://nucleus.bananabreaking.com',
         appId: '1',
-        channelId: '50a282892989f3591f2fd8ac16f4baf7',
-        token: '78b70f1d8e944c414989f1b72b4ea78d'
+        channelId: 'f0804f83884b4db37ec26138ed6462be',
+        token: 'd94275d21e71809585533538b15b43f2'
       }
     }
   ]
