@@ -25,6 +25,8 @@ export class MainAppComponent implements OnInit {
   private sumToday;
   private sumYesterday;
 
+  checkMenu: string;
+
   model: NgbDateStruct;
   currDate;
   yesterdayDate;
@@ -34,8 +36,6 @@ export class MainAppComponent implements OnInit {
   displaySumYesterday;
   displayYesterday_day;
   displayYesterday_th;
-  isStartTracking: boolean;
-  isShare: boolean;
   isEditTask;
   isToday: boolean;
   projectArray: any;
@@ -55,12 +55,17 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.routeActived.subscribe(route => {
       this.isEditTask = [false, null];
       if (route === 'isStartTrackingPage') {
-        this.isStartTracking = true;
+        this.checkMenu = 'startTrackingPage';
       } else if (route === 'Share') {
-        this.isShare = true;
+        this.checkMenu = 'share';
+      } else if (route === 'About') {
+        this.checkMenu = 'about';
+      } else if (route === 'Changelog') {
+        this.checkMenu = 'changelog';
+      } else if (route === 'Setting') {
+        this.checkMenu = 'setting';
       } else {
-        this.isStartTracking = false;
-        this.isShare = false;
+        this.checkMenu = 'mainApp';
       }
     });
 

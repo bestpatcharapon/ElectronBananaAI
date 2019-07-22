@@ -45,18 +45,15 @@ export class AppComponent {
         } else if (resp === 'Changelog') {
           this.showFooterMenu = false;
           this.showHeaderMenu = false;
-          this.router.navigate(['changelog']);
         } else if (resp === 'About') {
           this.showHeaderMenu = false;
           this.showFooterMenu = false;
-          this.router.navigate(['about']);
         } else if (resp === 'Share') {
           this.showHeaderMenu = false;
           this.showFooterMenu = false;
         } else if (resp === 'Setting') {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
-          this.router.navigate(['setting']);
         } else {
           this.showHeaderMenu = true;
           this.showFooterMenu = true;
