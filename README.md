@@ -1,38 +1,23 @@
 [![Angular Logo](https://www.vectorlogo.zone/logos/angular/angular-icon.svg)](https://angular.io/) [![Electron Logo](https://www.vectorlogo.zone/logos/electronjs/electronjs-icon.svg)](https://electronjs.org/)
 
-[![Travis Build Status][build-badge]][build]
-[![Dependencies Status][dependencyci-badge]][dependencyci]
-[![Make a pull request][prs-badge]][prs]
-[![License](http://img.shields.io/badge/Licence-MIT-brightgreen.svg)](LICENSE.md)
+# Sandclock Desktop applications
 
-[![Watch on GitHub][github-watch-badge]][github-watch]
-[![Star on GitHub][github-star-badge]][github-star]
-[![Tweet][twitter-badge]][twitter]
+Sandclock เป็น Time Tracking Software ที่ถูกพัฒนาขึ้นโดยใช้ Angular 8 ร่วมกับ Electron Framework (Typescript + SASS + Hot Reload) ใช้งานได้บน MacOS / Window 10
 
-# Introduction
-
-Bootstrap and package your project with Angular 8 and Electron (Typescript + SASS + Hot Reload) for creating Desktop applications.
-
-Currently runs with:
+เวอร์ชันที่ใช้ในปัจจุบัน:
 
 - Angular v8.0.0
-- Electron v5.0.2
-- Electron Builder v20.41.0
+- Electron v5.0.6
+- Electron Forge/Cli v6.0.0-beta.33
 
-With this sample, you can :
-
-- Run your app in a local development environment with Electron & Hot reload
-- Run your app in a production environment
-- Package your app into an executable file for Linux, Windows & Mac
-
-/!\ Angular 8.0 CLI needs Node 10.9 or later to work.
+/!\ Angular 8.0 CLI ต้องการ Node 10.9 ขึ้นไปในการทำงาน
 
 ## Getting Started
 
 Clone this repository locally :
 
 ``` bash
-git clone https://github.com/maximegris/angular-electron.git
+git clone https://bananacoding@dev.azure.com/bananacoding/Pastel/_git/sandclock
 ```
 
 Install dependencies with npm :
@@ -41,68 +26,54 @@ Install dependencies with npm :
 npm install
 ```
 
-There is an issue with `yarn` and `node_modules` that are only used in electron on the backend when the application is built by the packager. Please use `npm` as dependencies manager.
+/!\ There is an issue with `yarn` and `node_modules` that are only used in electron on the backend when the application is built by the packager. Please use `npm` as dependencies manager.
 
+## Configuration Webpack-plugin 
 
-If you want to generate Angular components with Angular-cli , you **MUST** install `@angular/cli` in npm global context.
-Please follow [Angular-cli documentation](https://github.com/angular/angular-cli) if you had installed a previous version of `angular-cli`.
+ปิดการเก็บ cache ของ terser-webpack-plugin ที่ถูกใช้ใน angular เนื่องจาก cache นี้จะทำให้การใช้งานฟังก์ชัน AutoUpdate ของ Squirrel.Mac มีปัญหาได้
 
 ``` bash
-npm install -g @angular/cli
+sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
 ```
 
 ## To build for development
 
-- **in a terminal window** -> npm start
+เมื่อติดตั้งแพคเกจต่าง ๆ เสร็จแล้ว สามารถใช้คำสั่งใน Terminal Window เพื่อ Start Application ได้
 
-Voila! You can use your Angular + Electron app in a local development environment with hot reload !
+``` bash
+npm start
+```
 
-The application code is managed by `main.ts`. In this sample, the app runs with a simple Angular App (http://localhost:4200) and an Electron window.
-The Angular component contains an example of Electron and NodeJS native lib import.
-You can disable "Developer Tools" by commenting `win.webContents.openDevTools();` in `main.ts`.
+ขณะที่ Start Application ด้วย Development
+สามารถเรียกใช้ Developer Tools ได้โดยการแก้ไข `win.webContents.openDevTools();` ในไฟล์ `main.ts`
 
-## Included Commands
+## Package Application
 
-|Command|Description|
-|--|--|
-|`npm run ng:serve:web`| Execute the app in the browser |
-|`npm run build`| Build the app. Your built files are in the /dist folder. |
-|`npm run build:prod`| Build the app with Angular aot. Your built files are in the /dist folder. |
-|`npm run electron:local`| Builds your application and start electron
-|`npm run electron:linux`| Builds your application and creates an app consumable on linux system |
-|`npm run electron:windows`| On a Windows OS, builds your application and creates an app consumable in windows 32/64 bit systems |
-|`npm run electron:mac`|  On a MAC OS, builds your application and generates a `.app` file of your application that can be run on Mac |
+การ Build Application ให้เป็นไฟล์ .app / .exe เพื่อนำไปใช้งานจริง สามารถทำได้โดย
 
-**Your application is optimised. Only /dist folder and node dependencies are included in the executable.**
+``` bash
+npm run package
+```
 
-## You want to use a specific lib (like rxjs) in electron main thread ?
+เป็นการเรียกใช้ฟังก์ชัน Package ของ Electron-forge ซึ่งสามารถตั้งค่า Option ต่าง ๆ ในการ Package App ได้ที่ไฟล์ forge.config.js
 
-You can do this! Just by importing your library in npm dependencies (not devDependencies) with `npm install --save`. It will be loaded by electron during build phase and added to the final package. Then use your library by importing it in `main.ts` file. Easy no ?
+## Publish Application and AutoUpdate
 
-## Browser mode
+การ Publish Application ขึ้นไปยัง Nucleus server ที่ใช้สำหรับเป็น Server ของการ AutoUpdate นั้น สามารถทำได้โดย
 
-Maybe you want to execute the application in the browser with hot reload ? You can do it with `npm run ng:serve:web`.
-**Note that you can't use Electron or NodeJS native libraries in this case.** Please check `providers/electron.service.ts` to watch how conditional import of electron/Native libraries is done.
+``` bash
+npm run build:prod
+npm run publish
+```
 
-## Branch & Packages version
+โดยในการ Publish นั้นจะเป็นการ Package File ขึ้นมาใหม่ จากนั้นจะนำไฟล์ที่ได้ไปสร้างเป็นไฟล์ .zip/.dmg สำหรับใช้ติดตั้งในเครื่องต่าง ๆ แล้วทำการ Upload File เหล่านี้ขึ้นไปยัง [Nucleus Server](https://github.com/atlassian/nucleus)
 
-- Angular 4 & Electron 1 : Branch [angular4](https://github.com/maximegris/angular-electron/tree/angular4)
-- Angular 5 & Electron 1 : Branch [angular5](https://github.com/maximegris/angular-electron/tree/angular5)
-- Angular 6 & Electron 3 : Branch [angular6](https://github.com/maximegris/angular-electron/tree/angular6)
-- Angular 7 & Electron 3 : Branch [angular7](https://github.com/maximegris/angular-electron/tree/angular7)
-- Angular 8 & Electron 5 : (master)
+## Documentation
 
-[build-badge]: https://travis-ci.org/maximegris/angular-electron.svg?branch=master
-[build]: https://travis-ci.org/maximegris/angular-electron
-[dependencyci-badge]: https://dependencyci.com/github/maximegris/angular-electron/badge
-[dependencyci]: https://dependencyci.com/github/maximegris/angular-electron
-[license-badge]: https://img.shields.io/badge/license-Apache2-blue.svg?style=flat
-[license]: https://github.com/maximegris/angular-electron/blob/master/LICENSE.md
-[prs-badge]: https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square
-[prs]: http://makeapullrequest.com
-[github-watch-badge]: https://img.shields.io/github/watchers/maximegris/angular-electron.svg?style=social
-[github-watch]: https://github.com/maximegris/angular-electron/watchers
-[github-star-badge]: https://img.shields.io/github/stars/maximegris/angular-electron.svg?style=social
-[github-star]: https://github.com/maximegris/angular-electron/stargazers
-[twitter]: https://twitter.com/intent/tweet?text=Check%20out%20angular-electron!%20https://github.com/maximegris/angular-electron%20%F0%9F%91%8D
-[twitter-badge]: https://img.shields.io/twitter/url/https/github.com/maximegris/angular-electron.svg?style=social
+Electron Forge : https://github.com/electron-userland/electron-forge
+
+Electron Auto Update : https://electronjs.org/docs/tutorial/updates#implementing-updates-in-your-app
+
+Nucleus Server : https://github.com/atlassian/nucleus
+
+Electron Idle Time : https://electronjs.org/docs/api/power-monitor

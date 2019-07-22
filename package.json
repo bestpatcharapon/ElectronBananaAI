@@ -1,11 +1,14 @@
 {
   "name": "sandclock",
-  "version": "0.4.0",
+  "version": "0.8.0",
   "description": "Time Tracking software made simple",
   "homepage": "https://github.com/maximegris/angular-electron",
   "author": {
     "name": "Banana Coding",
     "email": "hello@bananacoding.com"
+  },
+  "build": {
+    "appId": "com.sandclock.app"
   },
   "keywords": [
     "angular",
@@ -17,12 +20,12 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "package": "electron-packager ./ Sandclock --mac --electron-version 5.0.2 --out=../. --overwrite --icon=src/assets/img/sandclock.icns",
-    "postinstall": "npm run postinstall:electron && electron-builder install-app-deps",
+    "package": "electron-forge package",
+    "postinstall": "npm run postinstall:electron",
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
     "ng": "ng",
-    "start": "npm run postinstall:electron && npm-run-all -p ng:serve electron:serve",
+    "start": "npm run build:prod && electron-forge start",
     "build": "npm run postinstall:electron && npm run electron:serve-tsc && ng build",
     "build:dev": "npm run build -- -c dev",
     "build:prod": "npm run build -- -c production",
@@ -30,20 +33,23 @@
     "ng:serve:web": "npm run postinstall:web && ng serve -o",
     "electron:serve-tsc": "tsc -p tsconfig-serve.json",
     "electron:serve": "wait-on http-get://localhost:4200/ && npm run electron:serve-tsc && electron . --serve",
-    "electron:local": "npm run build:prod && electron .",
-    "electron:linux": "npm run build:prod && electron-builder build --linux",
-    "electron:windows": "npm run build:prod && electron-builder build --windows",
-    "electron:mac": "npm run build:prod && electron-builder build --mac",
     "test": "npm run postinstall:web && ng test",
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
-    "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md"
+    "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish --target=@electron-forge/publisher-nucleus"
   },
   "dependencies": {
+    "@electron-forge/maker-dmg": "^6.0.0-beta.39",
+    "@electron-forge/publisher-nucleus": "^6.0.0-beta.39",
     "@ng-bootstrap/ng-bootstrap": "^4.2.1",
     "bootstrap": "^4.3.1",
+    "electron-installer-dmg": "^3.0.0",
     "electron-json-storage": "^4.1.6",
+    "electron-squirrel-startup": "^1.0.0",
     "jquery": "^3.4.1",
     "moment": "^2.24.0",
+    "nested-error-stacks": "^2.1.0",
     "ngx-gravatar": "^8.0.0",
     "popper.js": "^1.15.0",
     "rxjs-compat": "^6.5.2",
@@ -61,6 +67,11 @@
     "@angular/platform-browser": "8.0.0",
     "@angular/platform-browser-dynamic": "8.0.0",
     "@angular/router": "8.0.0",
+    "@electron-forge/cli": "6.0.0-beta.33",
+    "@electron-forge/maker-deb": "6.0.0-beta.33",
+    "@electron-forge/maker-rpm": "6.0.0-beta.33",
+    "@electron-forge/maker-squirrel": "6.0.0-beta.33",
+    "@electron-forge/maker-zip": "6.0.0-beta.33",
     "@fortawesome/fontawesome-pro": "^5.9.0",
     "@ngx-translate/core": "11.0.1",
     "@ngx-translate/http-loader": "4.0.0",
@@ -73,8 +84,6 @@
     "conventional-changelog-cli": "2.0.11",
     "core-js": "2.6.1",
     "electron": "^5.0.6",
-    "electron-builder": "20.41.0",
-    "electron-packager": "^13.1.1",
     "electron-reload": "1.4.0",
     "jasmine-core": "3.3.0",
     "jasmine-spec-reporter": "4.2.1",
@@ -96,5 +105,13 @@
   },
   "engines": {
     "node": ">=10.9.0"
+  },
+  "config": {
+    "forge": "./forge.config.js"
+  },
+  "extendInfo": {
+    "NSAppTransportSecurity": {
+      "NSAllowsArbitraryLoads": true
+    }
   }
 }
