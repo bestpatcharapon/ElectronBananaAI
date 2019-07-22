@@ -43,7 +43,6 @@
     "@electron-forge/maker-dmg": "^6.0.0-beta.39",
     "@electron-forge/publisher-nucleus": "^6.0.0-beta.39",
     "@ng-bootstrap/ng-bootstrap": "^4.2.1",
-    "appdmg": "^0.6.0",
     "bootstrap": "^4.3.1",
     "electron-installer-dmg": "^3.0.0",
     "electron-json-storage": "^4.1.6",
