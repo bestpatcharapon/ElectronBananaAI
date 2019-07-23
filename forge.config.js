@@ -10,7 +10,9 @@ module.exports = {
     {
       name: '@electron-forge/maker-squirrel',
       config: {
-        name: 'sandclock'
+        name: 'sandclock',
+        certificateFile: './cert.pfx',
+        certificatePassword: 'this-is-a-secret'
       }
     },
     {
