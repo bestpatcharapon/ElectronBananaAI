@@ -10,15 +10,14 @@ module.exports = {
     {
       name: '@electron-forge/maker-squirrel',
       config: {
-        name: 'sandclock',
-        certificateFile: './cert.pfx',
-        certificatePassword: 'this-is-a-secret'
+        name: 'sandclock'
       }
     },
     {
       name: '@electron-forge/maker-zip',
       platforms: [
-        'darwin'
+        'darwin',
+        'win32'
       ]
     },
     {
