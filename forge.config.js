@@ -21,14 +21,6 @@ module.exports = {
       ]
     },
     {
-      name: '@electron-forge/maker-deb',
-      config: {}
-    },
-    {
-      name: '@electron-forge/maker-rpm',
-      config: {}
-    },
-    {
 		  name: '@electron-forge/maker-dmg',
 		  config: {
 		  	background: './src/assets/background.jpg',
@@ -44,7 +36,7 @@ module.exports = {
       config: {
         host: 'https://nucleus.bananabreaking.com',
         appId: '1',
-        channelId: 'f0804f83884b4db37ec26138ed6462be',
+        channelId: '8ee528e997a5f758dfdee8e44a53055d',
         token: 'd94275d21e71809585533538b15b43f2'
       }
     }
