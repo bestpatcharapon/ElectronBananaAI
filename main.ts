@@ -29,7 +29,7 @@ function createWindow() {
     title: '',
     resizable: false,
     width: 450,
-    height: 650,
+    height: 655,
     center: true,
     maximizable: false,
     fullscreen: false,
@@ -59,6 +59,8 @@ function createWindow() {
     // win.webContents.openDevTools();
   }
 
+  win.webContents.openDevTools();
+
   // Emitted when the window is closed.
   win.on('closed', () => {
     // Dereference the window object, usually you would store window
@@ -67,7 +69,11 @@ function createWindow() {
     win = null;
   });
 
-  require('./menu/mainmenu');
+  if (process.platform === 'darwin') {
+    require('./menu/mainmenu');
+  } else {
+    win.setMenu(null);
+  }
 
   getSettingIdleTime();
 }
@@ -222,7 +228,7 @@ try {
   });
 
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock_dev/8ee528e997a5f758dfdee8e44a53055d/${process.platform}/${process.arch}${suffix}`,
+    url: `${DOMAIN}/Sandclock_dev/c49d9df67a12da98a7b68c55b7f030ce/${process.platform}/${process.arch}${suffix}`,
     serverType: 'json',
   });
 
