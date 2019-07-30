@@ -13,6 +13,14 @@ const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&versi
 
 function createWindow() {
 
+  if (require('electron-squirrel-startup')) return;
+
+  // this should be placed at top of main.js to handle setup events quickly
+  if (handleSquirrelEvent()) {
+    // squirrel event handled and app will exit in 1000ms, so don't do anything else
+    return;
+  }
+
   const electronScreen = screen;
   const size = electronScreen.getPrimaryDisplay().workAreaSize;
 
@@ -21,7 +29,7 @@ function createWindow() {
     title: '',
     resizable: false,
     width: 450,
-    height: 650,
+    height: 655,
     center: true,
     maximizable: false,
     fullscreen: false,
@@ -59,10 +67,76 @@ function createWindow() {
     win = null;
   });
 
-  require('./menu/mainmenu');
+  if (process.platform === 'darwin') {
+    require('./menu/mainmenu');
+  } else {
+    win.setMenu(null);
+  }
 
   getSettingIdleTime();
 }
+
+function handleSquirrelEvent() {
+  if (process.argv.length === 1) {
+    return false;
+  }
+
+  const ChildProcess = require('child_process');
+  const path = require('path');
+
+  const appFolder = path.resolve(process.execPath, '..');
+  const rootAtomFolder = path.resolve(appFolder, '..');
+  const updateDotExe = path.resolve(path.join(rootAtomFolder, 'Update.exe'));
+  const exeName = path.basename(process.execPath);
+
+  const spawn = function(command, args) {
+    let spawnedProcess, error;
+
+    try {
+      spawnedProcess = ChildProcess.spawn(command, args, {detached: true});
+    } catch (error) {}
+
+    return spawnedProcess;
+  };
+
+  const spawnUpdate = function(args) {
+    return spawn(updateDotExe, args);
+  };
+
+  const squirrelEvent = process.argv[1];
+  switch (squirrelEvent) {
+    case '--squirrel-install':
+    case '--squirrel-updated':
+      // Optionally do things such as:
+      // - Add your .exe to the PATH
+      // - Write to the registry for things like file associations and
+      //   explorer context menus
+
+      // Install desktop and start menu shortcuts
+      spawnUpdate(['--createShortcut', exeName]);
+
+      setTimeout(app.quit, 1000);
+      return true;
+
+    case '--squirrel-uninstall':
+      // Undo anything you did in the --squirrel-install and
+      // --squirrel-updated handlers
+
+      // Remove desktop and start menu shortcuts
+      spawnUpdate(['--removeShortcut', exeName]);
+
+      setTimeout(app.quit, 1000);
+      return true;
+
+    case '--squirrel-obsolete':
+      // This is called on the outgoing version of your app before
+      // we update to the new version - it's the opposite of
+      // --squirrel-updated
+
+      app.quit();
+      return true;
+  }
+};
 
 function getSettingIdleTime() {
   let idleTimeStatus: boolean;
@@ -152,7 +226,7 @@ try {
   });
 
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock_dev/f0804f83884b4db37ec26138ed6462be/${process.platform}/${process.arch}${suffix}`,
+    url: `${DOMAIN}/Sandclock_dev/c49d9df67a12da98a7b68c55b7f030ce/${process.platform}/${process.arch}${suffix}`,
     serverType: 'json',
   });
 

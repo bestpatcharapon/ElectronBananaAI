@@ -16,16 +16,9 @@ module.exports = {
     {
       name: '@electron-forge/maker-zip',
       platforms: [
-        'darwin'
+        'darwin',
+        'win32'
       ]
-    },
-    {
-      name: '@electron-forge/maker-deb',
-      config: {}
-    },
-    {
-      name: '@electron-forge/maker-rpm',
-      config: {}
     },
     {
 		  name: '@electron-forge/maker-dmg',
@@ -43,7 +36,7 @@ module.exports = {
       config: {
         host: 'https://nucleus.bananabreaking.com',
         appId: '1',
-        channelId: 'f0804f83884b4db37ec26138ed6462be',
+        channelId: 'c49d9df67a12da98a7b68c55b7f030ce',
         token: 'd94275d21e71809585533538b15b43f2'
       }
     }
