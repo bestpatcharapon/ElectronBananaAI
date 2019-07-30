@@ -40,6 +40,14 @@ export class HeaderComponent implements OnInit {
     });
     this.timeEntryArray = [];
     this.hideAddBtn = false;
+
+    this.routeActiveService.routeActived.subscribe(route => {
+      if (route != 'Setting') {
+        this.hideAddBtn = false;
+      } else {
+        this.hideAddBtn = true;
+      }
+    })
   }
 
   setIsStartTracking() {
@@ -55,7 +63,6 @@ export class HeaderComponent implements OnInit {
   sandclock() {
     document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('Main');
-    this.hideAddBtn = false;
   }
 
   changeLog() {
@@ -65,7 +72,6 @@ export class HeaderComponent implements OnInit {
   setting() {
     document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('Setting'); 
-    this.hideAddBtn = true;
   }
 
   pushToTimeEntryArray(data) {
