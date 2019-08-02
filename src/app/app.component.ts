@@ -71,8 +71,15 @@ export class AppComponent {
   }
 
   ngOnInit() {
+    this.checkIdleTime();
+
+    setInterval(() => {
+      this.syncTaskToPastel();
+    }, syncTime)
+  }
+
+  checkIdleTime() {
     let idleLoop: any;
-    
     this.getIdleTime = remote.getGlobal('countIdleTime');
 
     ipcRenderer.send("setDetectTime", this.routeActiveService.idleTimeLimited.value);
@@ -85,15 +92,17 @@ export class AppComponent {
           if (remote.getGlobal('idleStatus') && this.routeActiveService.currentTrackingStatus.value && this.routeActiveService.routeActived.value != 'Login') {
             this.getIdleTime = remote.getGlobal('countIdleTime');
             this.showAlertIdleTime = true;
-            this.showIdleTime = (this.getIdleTime / 60).toFixed(2);
+
+            if ((this.getIdleTime / 60) >= 60) {
+              this.showIdleTime = (this.getIdleTime / 3600).toFixed(2) + " hours";
+            } else {
+              this.showIdleTime = (this.getIdleTime / 60).toFixed(2) + " minutes";
+            }
+
           } 
         }, 1000)
       }
     });
-
-    setInterval(() => {
-      this.syncTaskToPastel();
-    }, syncTime)
   }
 
   optionalIdleTime(choice) {
