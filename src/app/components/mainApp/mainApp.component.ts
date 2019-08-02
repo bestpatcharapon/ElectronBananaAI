@@ -11,7 +11,6 @@ import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bo
 const { remote } = require( "electron" );
 
 const os = require('os');
-const syncTime = 300; // second
 
 @Component({
   selector: 'app-home',
@@ -113,103 +112,6 @@ export class MainAppComponent implements OnInit {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     this.displayDate_day = 'Today';
     this.selectProject = null;
-  }
-
-  fillterTaskToSync() {
-    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
-    const task: Task[] = [];
-    const timeEntry: TimeEntry[] = [];
-
-    storage.getAll((error, data) => {
-      const keys = Object.keys(data);
-      keys.forEach(key => {
-        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
-          const createTask = new Task();
-          createTask.id = data[key].id;
-          createTask.name = data[key].name;
-          createTask.user_id = data[key].user_id;
-          createTask.category_id = data[key].category_id;
-          createTask.count_date = data[key].count_date;
-          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
-          task.push(createTask);
-        } else if (data[key].started_at && data[key].stopped_at) {
-          const createTimeEntry = new TimeEntry();
-          createTimeEntry.id = data[key].id;
-          createTimeEntry.started_at = data[key].started_at;
-          createTimeEntry.stopped_at = data[key].stopped_at;
-          createTimeEntry.task_id = data[key].task_id;
-          createTimeEntry.machine_name = data[key].machine_name;
-          timeEntry.push(createTimeEntry);
-        }
-      });
-      this.filterTimeEntryToSync(task, timeEntry);
-    });
-  }
-
-  filterTimeEntryToSync(task, timeEntryArr) {
-    const token = this.routeActiveService.userToken.value;
-    const timeEntry: TimeEntry[] = [];
-
-    timeEntryArr.forEach( (index) => {
-      const checkTimeEntry = task.find(t => t.id === index.task_id);
-      if (checkTimeEntry) {
-        const createTimeEntry = new TimeEntry();
-        createTimeEntry.id = index.id;
-        createTimeEntry.started_at = index.started_at;
-        createTimeEntry.stopped_at = index.stopped_at;
-        createTimeEntry.task_id = index.task_id;
-        createTimeEntry.machine_name = index.machine_name;
-        timeEntry.push(createTimeEntry);
-      }
-    });
-
-    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-      this.saveSyncToStorage(resp);
-    });
-  }
-
-  saveSyncToStorage(resp) {
-    resp.forEach( (index) => {
-      // set Task
-      const day = moment(index.count_date).format('YYYYMMDD');
-      storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-        category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
-      // set Time Entry
-      index.time_entries.forEach( (time_entry) => {
-        storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
-          task_id: time_entry.task_id, machine_name: time_entry.machine_name});
-      });
-    });
-    this.getSyncToDisplay();
-  }
-
-  getSyncToDisplay() {
-    const saveTask = this.workarray.find(it => it.active);
-    this.workarray = [];
-    this.timeEntryArray = [];
-    storage.getAll((error, data) => {
-      const keys = Object.keys(data);
-      keys.forEach(key => {
-        if (data[key].category_id) {
-          this.pushToWorkArray(data[key], false);
-        } else if (data[key].started_at) {
-          this.pushToTimeEntryArray(data[key]);
-        }
-      });
-      this.setActiveToSyncDisplay(saveTask);
-    });
-  }
-
-  setActiveToSyncDisplay(saveTask) {
-    if (saveTask) {
-      this.workarray.filter(it => it.id === saveTask.id)
-        .map(it => {
-          it.active = true;
-          it.time = saveTask.time;
-          it.displayTime = `${this.calculateSecondToHours(it.time)}`;
-      });
-    }
-    this.displayTask();
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -502,12 +404,6 @@ export class MainAppComponent implements OnInit {
         this.taskInToday();
         this.checkDate(this.currDate);
       }
-
-      if (syncTime === syncCount) {
-        this.fillterTaskToSync();
-        syncCount = 0;
-      }
-      syncCount += 1;
 
       this.workarray.filter(it => it.active)
         .map(it => {
