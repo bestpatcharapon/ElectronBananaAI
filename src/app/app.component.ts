@@ -76,6 +76,11 @@ export class AppComponent {
     setInterval(() => {
       this.syncTaskToPastel();
     }, syncTime)
+
+    ipcRenderer.on('app-close', () => {
+
+      setTimeout(function() { ipcRenderer.send('closed'); }, 5000);
+    });
   }
 
   checkIdleTime() {

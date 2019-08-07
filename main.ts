@@ -58,13 +58,19 @@ function createWindow() {
 
     // win.webContents.openDevTools();
   }
+  win.webContents.openDevTools();
 
   // Emitted when the window is closed.
-  win.on('closed', () => {
+  win.on('close', (e) => {
     // Dereference the window object, usually you would store window
     // in an array if your app supports multi windows, this is the time
     // when you should delete the corresponding element.
-    win = null;
+    // win = null;
+    if (win) {
+      e.preventDefault();
+      console.log("Send Event Close")
+      win.webContents.send('app-close');
+    }
   });
 
   if (process.platform === 'darwin') {
@@ -223,6 +229,12 @@ try {
     if (win === null) {
       createWindow();
     }
+  });
+
+  ipcMain.on('closed', () => {
+    console.log("Close Successssssssssss!!!!")
+    win = null;
+    app.quit();
   });
 
   autoUpdater.setFeedURL({
