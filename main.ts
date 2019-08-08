@@ -66,6 +66,8 @@ function createWindow() {
     // when you should delete the corresponding element.
     // win = null
     if (win) {
+      e.preventDefault();
+      
       const dialogOpts = {
         type: 'info',
         buttons: ['Quit', 'Cancel'],
@@ -74,7 +76,6 @@ function createWindow() {
       }
 
       dialog.showMessageBox(dialogOpts, (response) => {
-        e.preventDefault();
         if (response === 0) win.webContents.send('app-close');
       })
     }
