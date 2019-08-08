@@ -1,3 +1,32 @@
 .container {
-  padding: 15px;
+	padding: 25px;
+}
+
+.close {
+	width: 100%;
+	text-align: right;
+}
+
+.sub_title {
+	font-size: 16px;
+	font-weight: bold;
+	text-align: center;
+}
+
+.version {
+	font-size: 26px;
+	color: #ff9f00;
+	margin-top: 40px;
+	margin-bottom: 0px;
+	text-align: center;
+}
+
+.version_date {
+	font-size: 16px;
+	margin-bottom: 10px;
+	text-align: center;
+}
+
+ul {
+  color: #616161;
 }

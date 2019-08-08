@@ -35,9 +35,9 @@ module.exports = {
       name: '@electron-forge/publisher-nucleus',
       config: {
         host: 'https://nucleus.bananabreaking.com',
-        appId: '1',
-        channelId: 'c49d9df67a12da98a7b68c55b7f030ce',
-        token: 'd94275d21e71809585533538b15b43f2'
+        appId: '2',
+        channelId: '811e214c8ad9ad7c67346a0d742d2d86',
+        token: 'a437e6ce92dd20db92134acfe15f0346'
       }
     }
   ]
