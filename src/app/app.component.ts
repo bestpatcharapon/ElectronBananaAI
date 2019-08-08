@@ -78,8 +78,15 @@ export class AppComponent {
     }, syncTime)
 
     ipcRenderer.on('app-close', () => {
+      storage.setSync("test test", { name: "Test Close Event" })
 
-      setTimeout(function() { ipcRenderer.send('closed'); }, 5000);
+      console.log("Wait")
+      // ipcRenderer.send('closed');
+      setTimeout(function() { ipcRenderer.send('closed'); }, 3000);
+
+      // Sync Task Before Quit Apps
+      // this.syncTaskToPastel();
+
     });
   }
 

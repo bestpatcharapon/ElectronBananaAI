@@ -65,11 +65,19 @@ function createWindow() {
     // Dereference the window object, usually you would store window
     // in an array if your app supports multi windows, this is the time
     // when you should delete the corresponding element.
-    // win = null;
+    // win = null
     if (win) {
-      e.preventDefault();
-      console.log("Send Event Close")
-      win.webContents.send('app-close');
+      const dialogOpts = {
+        type: 'info',
+        buttons: ['Quit', 'Cancel'],
+        title: 'Quit Application',
+        message: "Are you sure to quit application?"
+      }
+
+      dialog.showMessageBox(dialogOpts, (response) => {
+        e.preventDefault();
+        if (response === 0) win.webContents.send('app-close');
+      })
     }
   });
 
@@ -232,7 +240,6 @@ try {
   });
 
   ipcMain.on('closed', () => {
-    console.log("Close Successssssssssss!!!!")
     win = null;
     app.quit();
   });
