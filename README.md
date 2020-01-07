@@ -6,8 +6,10 @@ Sandclock เป็น Time Tracking Software ที่ถูกพัฒนา�
 
 เวอร์ชันที่ใช้ในปัจจุบัน:
 
+# check package-lock.json then use npm install
+
 - Angular v8.0.0
-- Electron v5.0.6
+- Electron v5.0.13
 - Electron Forge/Cli v6.0.0-beta.33
 
 /!\ Angular 8.0 CLI ต้องการ Node 10.9 ขึ้นไปในการทำงาน
