@@ -179,20 +179,23 @@ export class AddTrackTimeComponent implements OnInit {
     return 0;
   }
 
-  saveNewTimeEntry() {
-    let sendObject;
+  addNewTask (){
+    const token = this.routeActiveService.userToken.value;
     const userId = this.routeActiveService.userProfile.value.id;
+    let sendObject;
+    let task = { id: '', name: this.taskName, user_id: userId,
+      category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()
+    }
     if (this.editTask[0]) {
-      storage.setSync(this.editTask[1], { id: this.editTask[1], name: this.taskName, user_id: userId,
-        category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
-
+      const taskId =  this.editTask[1]
+      task['id'] = taskId;
+      storage.setSync(taskId, task);
       sendObject = [this.editTask[1], null, [this.projectName, this.categoryId, this.editTask[0]]];
     } else {
       const taskId = uuidv4();
       const timeEntrieId = uuidv4();
-      storage.setSync(taskId, { id: taskId, name: this.taskName, user_id: userId,
-        category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()});
-
+      task['id'] = taskId;
+      storage.setSync(taskId, task);
       if (this.projectTime) {
         sendObject = [taskId, null, [this.projectName, this.categoryId, this.editTask[0]]];
       } else {
@@ -201,7 +204,13 @@ export class AddTrackTimeComponent implements OnInit {
         sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
       }
     }
+    if (task['id']){
+        // syntaskData to sever
+        this.myDataService.addTaskToPastel({task:task , project :this.projectName},token).subscribe(data => {});
+    }
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
+   
   }
+  
 }

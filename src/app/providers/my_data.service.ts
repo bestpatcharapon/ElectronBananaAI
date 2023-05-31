@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from 'root/../environments/environment';
+import { TimeEntry } from '../model/timeentry';
 
 @Injectable()
 export class MyDataService {
@@ -13,6 +14,33 @@ export class MyDataService {
       user_login: {
         email: username,
         password: password
+      }
+    });
+  }
+
+  addTaskToPastel(task, token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_task`,task,  {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+
+  addTimeEntryPastel(TimeEntry, token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_time_entry`,TimeEntry,  {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+
+  deleteTaskFromPastel(taskId,token) {
+    return this.http.delete(`${AppConfig.baseUrl}/api/v1/delete_task/${taskId}`,{
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
       }
     });
   }

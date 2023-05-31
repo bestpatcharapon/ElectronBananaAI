@@ -48,6 +48,7 @@ export class MainAppComponent implements OnInit {
   yesterdayArray: Workarray[];
   selectProject: any;
   deleteTaskId;
+  projectName;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
@@ -257,15 +258,23 @@ export class MainAppComponent implements OnInit {
   }
 
   saveDataToStorage(taskData) {
-    storage.setSync(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
-      category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)});
+    const token = this.routeActiveService.userToken.value;
+    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId,
+      category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
+
+    storage.setSync(taskData.id, saveTask);
+    this.myDataService.addTaskToPastel({task:saveTask , project :this.projectName},token).subscribe(data => {});
 
     const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
     if (saveTimeEntry) {
       const stoppedAt = moment.utc().format();
-      storage.setSync(saveTimeEntry.id, { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
-        task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name});
+      let timeEntry = { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
+        task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name}
+      
+      storage.setSync(saveTimeEntry.id, timeEntry);
       saveTimeEntry.stopped_at = stoppedAt;
+      this.myDataService.addTimeEntryPastel({time_entry:timeEntry , project :this.projectName},token).subscribe(data => {});
+
     }
   }
 
@@ -289,9 +298,11 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.task_id = myData.id;
     createTimeEntry.machine_name = os.hostname();
     this.timeEntryArray.push(createTimeEntry);
-
+    
     storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
       task_id: myData.id, machine_name: os.hostname()});
+
+
   }
 
   pushToWorkArray(data, active: boolean) {
@@ -319,15 +330,19 @@ export class MainAppComponent implements OnInit {
   }
 
   alertDeleteTask(taskId) {
+  
     this.showAlertToDelete = true;
     this.deleteTaskId = taskId;
+
   }
 
   deleteTaskAndTimeEntry() {
     storage.remove(this.deleteTaskId);
+    const token = this.routeActiveService.userToken.value;
     this.workarray.forEach( (task, index) => {
       if (this.deleteTaskId === task.id) {
         this.workarray.splice(index, 1);
+        this.myDataService.deleteTaskFromPastel(task.id, token).subscribe(data => {});
       }
     });
 
@@ -350,7 +365,9 @@ export class MainAppComponent implements OnInit {
   }
 
   startAndStopTimer(myData) {
+    
     if (myData.active) {
+      
       const diff = this.timeDifference(myData.id);
       myData.time = diff + myData.time;
       myData.active = !myData.active;
@@ -359,6 +376,7 @@ export class MainAppComponent implements OnInit {
       this.checkDate(this.currDate);
       this.displayTask();
       this.routeActiveService.changeTrackingStatus(false);
+
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }

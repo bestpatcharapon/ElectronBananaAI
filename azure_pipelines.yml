@@ -6,7 +6,7 @@ trigger:
 jobs:
 - job: build
   pool: 
-    name: nodejs
+    name: ruby-rbenv
     demands:
     - agent.name -equals nodejs-12
   variables:

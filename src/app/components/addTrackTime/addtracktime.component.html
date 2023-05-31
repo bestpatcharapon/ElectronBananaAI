@@ -15,7 +15,7 @@
   <div class="add_tracking">
     <div class="col-12">
       <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
-      <form (ngSubmit)="saveNewTimeEntry()" #addTrackingForm="ngForm">
+      <form (ngSubmit)="addNewTask()" #addTrackingForm="ngForm">
         <div class="row">
           <div class="col-10 offset-1">
             <label class="{{ editTask[0] ? 'edit_date' : 'date' }}" (click)="editDate()"><i class="fas fa-calendar-alt" *ngIf="editTask[0]"></i> {{ displayDate }} <i class="far fa-chevron-down fa-xs" *ngIf="editTask[0]"></i></label>
