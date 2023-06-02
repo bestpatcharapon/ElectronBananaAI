@@ -274,7 +274,6 @@ export class MainAppComponent implements OnInit {
       storage.setSync(saveTimeEntry.id, timeEntry);
       saveTimeEntry.stopped_at = stoppedAt;
       this.myDataService.addTimeEntryPastel({time_entry:timeEntry , project :this.projectName},token).subscribe(data => {});
-
     }
   }
 
@@ -301,8 +300,6 @@ export class MainAppComponent implements OnInit {
     
     storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
       task_id: myData.id, machine_name: os.hostname()});
-
-
   }
 
   pushToWorkArray(data, active: boolean) {
@@ -330,10 +327,8 @@ export class MainAppComponent implements OnInit {
   }
 
   alertDeleteTask(taskId) {
-  
     this.showAlertToDelete = true;
     this.deleteTaskId = taskId;
-
   }
 
   deleteTaskAndTimeEntry() {
@@ -365,9 +360,7 @@ export class MainAppComponent implements OnInit {
   }
 
   startAndStopTimer(myData) {
-    
     if (myData.active) {
-      
       const diff = this.timeDifference(myData.id);
       myData.time = diff + myData.time;
       myData.active = !myData.active;
@@ -376,11 +369,9 @@ export class MainAppComponent implements OnInit {
       this.checkDate(this.currDate);
       this.displayTask();
       this.routeActiveService.changeTrackingStatus(false);
-
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }
-
       this.workarray.map((it) => {
         it.active = false;
       });
@@ -404,7 +395,6 @@ export class MainAppComponent implements OnInit {
         this.createNewTimeEntry(myData);
         this.displayTask();
       }
-
       this.routeActiveService.changeTrackingStatus(true);
     }
   }
@@ -422,7 +412,6 @@ export class MainAppComponent implements OnInit {
         this.taskInToday();
         this.checkDate(this.currDate);
       }
-
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);

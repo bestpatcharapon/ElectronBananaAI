@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../route-active.service';
+import { LogoutServiceService } from '../../logout-service.service';
 import { MyDataService } from '../../providers/my_data.service';
 import * as $ from 'jquery';
 import { TimeEntry } from '../../model/timeentry';
 import { Task } from '../../model/task';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
+const os = require('os');
 
 @Component({
   selector: 'app-header',
@@ -20,7 +22,7 @@ export class HeaderComponent implements OnInit {
   lastName: string;
   email: string;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService) { 
+  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
     this.routeActiveService.userProfile.subscribe(resp => {
       this.firstName = this.routeActiveService.userProfile.value.first_name;
       this.lastName = this.routeActiveService.userProfile.value.last_name;
@@ -52,12 +54,6 @@ export class HeaderComponent implements OnInit {
 
   setIsStartTracking() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
-  }
-
-  logout() {
-    this.routeActiveService.changeRoute('Login');
-    this.routeActiveService.setUserProject('');
-    this.routeActiveService.setUserToken('');
   }
 
   sandclock() {
@@ -111,7 +107,7 @@ export class HeaderComponent implements OnInit {
   filterTimeEntryToSync(task) {
     const token = this.routeActiveService.userToken.value;
     const timeEntry: TimeEntry[] = [];
-
+    const machineName = os.hostname();
     this.timeEntryArray.forEach( (index) => {
       const checkTimeEntry = task.find(t => t.id === index.task_id);
       if (checkTimeEntry) {
@@ -125,12 +121,31 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
+    this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName).subscribe(resp => {
       console.log(resp);
+      if(resp['error']){
+        alert('Multiple login found.\nPlease log in again')
+        storage.clear( (error) => {
+          if (error) throw error;
+        });
+        this.logoutService.logout();
+      }
     });
-    storage.clear( (error) => {
-      if (error) throw error;
+    this.clearTaskData();
+    this.logoutService.logout();
+  }
+
+  clearTaskData(){
+    storage.getAll((error, data) => {
+      const keys = Object.keys(data);
+      keys.forEach(key => {
+        if(!data[key].email){
+          storage.remove(key, function(error) {
+            if (error) throw error;
+          });
+        }
+      });
     });
-    this.logout();
+
   }
 }

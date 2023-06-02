@@ -7,6 +7,7 @@ import { TimeEntry } from '../../model/timeentry';
 import { Task } from '../../model/task';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
+const os = require('os');
 
 @Component({
   selector: 'app-sync-login',
@@ -82,8 +83,9 @@ export class SyncLoginComponent implements OnInit {
   syncTaskFromPastel(token) {
     const taskArray: Task[] = [];
     const timeEntryArray: TimeEntry[] = [];
+    const machineName = os.hostname();
 
-    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray)
+    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
       .subscribe(resp => {
         this.saveSyncToStorage(resp);
       });

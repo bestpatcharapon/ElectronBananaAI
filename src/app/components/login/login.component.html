@@ -1,3 +1,22 @@
+<!-- confirm login message -->
+<div *ngIf="showAlertLogin">
+  <div class="bg_alert"></div>
+  <div class="alertbox-login-confrim">
+    <h1 class="warning"><i class="fas fa-exclamation-circle"></i></h1>
+    <p class="text">Multiple login found.<br> Please confirm to sync data</p> 
+    <div class="col-12 offset-1">
+      <div class="row">
+        <div class="col-5">
+          <button class="confirm" (click)="confrimLogin()">Confirm</button>
+        </div>
+        <div class="col-5">
+          <button class="cancel" (click)="cancelLogin()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="addtimer">
   <div class="col-12" style="text-align: center;">
     <div class="row">
@@ -37,5 +56,3 @@
       </div>
   </div>
 </div>
-
-

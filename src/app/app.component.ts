@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AppConfig } from '../environments/environment';
 import { MyDataService } from './providers/my_data.service';
 import { RouteActiveService } from './route-active.service';
+import { LogoutServiceService } from './logout-service.service';
 import { Router } from '@angular/router';
 import { TimeEntry } from './model/timeentry';
 import { Task } from './model/task';
@@ -12,6 +13,7 @@ import * as moment from 'moment';
 
 const { ipcRenderer, remote } = require( "electron" );
 const syncTime = 300000; // millisecond = 5 minute
+const os = require('os');
 
 @Component({
   selector: 'app-root',
@@ -29,7 +31,7 @@ export class AppComponent {
   idleTimeStatus: boolean;
 
   constructor(private router: Router, public electronService: ElectronService,
-    private translate: TranslateService, private routeActiveService: RouteActiveService, private myDataService: MyDataService) {
+    private translate: TranslateService, private routeActiveService: RouteActiveService, private myDataService: MyDataService,private logoutService:LogoutServiceService) {
 
     translate.setDefaultLang('en');
     console.log('AppConfig', AppConfig);
@@ -155,7 +157,7 @@ export class AppComponent {
 
   filterTimeEntryToSync(taskArray, timeEntryArray, token) {
     const timeEntryFilter: TimeEntry[] = [];
-
+    const machineName = os.hostname();
     // Filter TimeEntry that match with Task Array
     timeEntryArray.forEach( (index) => {
       const checkTimeEntry = taskArray.find(t => t.id === index.task_id);
@@ -171,9 +173,14 @@ export class AppComponent {
     });
 
     // Push Task and TimeEntry to Pastel
-    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryFilter)
+    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryFilter, machineName)
       .subscribe(resp => {
         console.log(resp);
+        if(resp['error']){
+          alert('Multiple login found.\nPlease log in again');
+          this.logoutService.logout();
+        }
       });
   }
+
 }

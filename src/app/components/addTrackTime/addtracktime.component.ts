@@ -1,8 +1,8 @@
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { MyDataService } from '../../providers/my_data.service';
-import { Workarray } from '../../model/workarray';
 import { RouteActiveService } from '../../route-active.service';
+import { LogoutServiceService } from '../../logout-service.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
@@ -35,7 +35,7 @@ export class AddTrackTimeComponent implements OnInit {
   titlePage;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
-    config: NgbDatepickerConfig, calendar: NgbCalendar) {
+    config: NgbDatepickerConfig, calendar: NgbCalendar, private logoutService:LogoutServiceService) {
     const maxDay = +moment(new Date()).format('D');
     const maxMonth = +moment(new Date()).format('M');
     const maxYear = +moment(new Date()).format('YYYY');
@@ -204,9 +204,16 @@ export class AddTrackTimeComponent implements OnInit {
         sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
       }
     }
+
     if (task['id']){
+      const machineName = os.hostname();
         // syntaskData to sever
-        this.myDataService.addTaskToPastel({task:task , project :this.projectName},token).subscribe(data => {});
+        this.myDataService.addTaskToPastel({task:task , project :this.projectName, machine_name:machineName},token).subscribe(data => {
+          if(data['error']){
+            alert('Multiple login found.\nPlease log in again');
+            this.logoutService.logout();
+          }
+        });
     }
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);

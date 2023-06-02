@@ -1,25 +1,25 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from 'root/../environments/environment';
-import { TimeEntry } from '../model/timeentry';
-
 @Injectable()
 export class MyDataService {
   resources: string;
 
   constructor (protected http: HttpClient) {}
 
-  getPastelToken(username, password) {
+  getPastelToken(username, password, machineName, isConfrim=false) {
     return this.http.post(`${AppConfig.baseUrl}/api/users/sign_in`, {
       user_login: {
         email: username,
-        password: password
+        password: password,
+        machine_name: machineName,
+        confrim : true ? isConfrim : false
       }
     });
   }
 
   addTaskToPastel(task, token) {
-    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_task`,task,  {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_task`, task,  {
       headers: {
         'X-User-Email': token.email,
         'X-User-Token': token.auth_token
@@ -27,8 +27,8 @@ export class MyDataService {
     });
   }
 
-  addTimeEntryPastel(TimeEntry, token) {
-    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_time_entry`,TimeEntry,  {
+  addTimeEntryPastel(timeEntry, token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_time_entry`, timeEntry,  {
       headers: {
         'X-User-Email': token.email,
         'X-User-Token': token.auth_token
@@ -36,7 +36,7 @@ export class MyDataService {
     });
   }
 
-  deleteTaskFromPastel(taskId,token) {
+  deleteTaskFromPastel(taskId, token) {
     return this.http.delete(`${AppConfig.baseUrl}/api/v1/delete_task/${taskId}`,{
       headers: {
         'X-User-Email': token.email,
@@ -63,8 +63,8 @@ export class MyDataService {
     });
   }
 
-  syncTaskToPastel(token, task, timeEntry) {
-    return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry }, {
+  syncTaskToPastel(token, task, timeEntry, machineName) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName }, {
       headers: {
         'X-User-Email': token.email,
         'X-User-Token': token.auth_token
