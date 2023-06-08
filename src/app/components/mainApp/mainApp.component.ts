@@ -259,11 +259,12 @@ export class MainAppComponent implements OnInit {
 
   saveDataToStorage(taskData) {
     const token = this.routeActiveService.userToken.value;
+    const machineName = os.hostname();
     let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
 
     storage.setSync(taskData.id, saveTask);
-    this.myDataService.addTaskToPastel({task:saveTask , project :this.projectName},token).subscribe(data => {});
+    this.myDataService.addTaskToPastel({task:saveTask , project :this.projectName, machine_name:machineName},token).subscribe(data => {});
 
     const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
     if (saveTimeEntry) {
