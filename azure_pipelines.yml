@@ -5,14 +5,14 @@ trigger:
 
 jobs:
 - job: build
-  pool: 
+  pool:
     name: ruby-rbenv
-    demands:
-    - agent.name -equals nodejs-12
   variables:
     COMMIT_ID: '$(Build.SourceVersion)'
   steps:
   - script: |
+      npm config set legacy-peer-deps true
+      npm cache clean --force
       npm install
       npm run build:prod
     displayName: 'NPM RUN BUILD'
