@@ -116,6 +116,7 @@ export class MainAppComponent implements OnInit {
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
+    this.clearAllActiveTask();
     this.selectProject = selected;
     if (this.selectProject[2]) {
       this.workarray.forEach( (task, index) => {
@@ -157,6 +158,15 @@ export class MainAppComponent implements OnInit {
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
+
+  }
+
+  clearAllActiveTask() {
+    this.workarray.forEach( (task, index) => {
+      if(task.active == true) {
+        this.startAndStopTimer(task);
+      }
+    });
   }
 
   toStartTrackingTimePage() {
