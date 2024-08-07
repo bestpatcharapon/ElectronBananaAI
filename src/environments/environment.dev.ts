@@ -6,5 +6,5 @@
 export const AppConfig = {
   production: false,
   environment: 'DEV',
-  baseUrl: 'http://banana.bananabreaking.com'
+  baseUrl: 'https://banana.bananabreaking.com'
 };
