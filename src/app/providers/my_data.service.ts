@@ -63,6 +63,15 @@ export class MyDataService {
     });
   }
 
+  syncStandupToPastel(token) {
+    return this.http.get(`${AppConfig.baseUrl}/api/v1/sync_standup`, {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+
   syncTaskToPastel(token, task, timeEntry, machineName) {
     return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName }, {
       headers: {

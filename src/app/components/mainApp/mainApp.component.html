@@ -59,7 +59,7 @@
           </div>
         </div>
         <!-- Current Task -->
-
+        
         <!-- Today -->
         <div *ngIf="todayArray.length != 0">
           <div class="col-12 project_today" [hidden]="!isToday">
@@ -83,6 +83,12 @@
               </div>
             </div>
           </div>
+
+          <div *ngFor="let myData of standupArray">
+            55555
+          </div>
+
+          <hr />
 
           <!-- Loop Project of today -->
           <div *ngFor="let myData of todayArray">

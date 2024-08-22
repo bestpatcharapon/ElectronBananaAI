@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
+import { StandupReportarray } from '../../model/standupreportarray';
+import { Standuparray } from '../../model/standuparray';
 import { Task } from '../../model/task';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
@@ -46,6 +48,7 @@ export class MainAppComponent implements OnInit {
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
   yesterdayArray: Workarray[];
+  standupArray: Standuparray[];
   selectProject: any;
   deleteTaskId;
   projectName;
@@ -103,6 +106,7 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray = [];
     this.todayArray = [];
     this.yesterdayArray = [];
+    this.standupArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
     this.showNextButton = false;
@@ -214,7 +218,11 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data[key], false);
         } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
-        }
+        } else if (key.startsWith("standup_")) {
+          this.pushToStandupArray(data[key]);
+        } else if (key.startsWith("standup_report_")) {
+          this.pushToStandupReportArray(data[key]);
+        } 
       });
       this.displayTask();
     });
@@ -227,6 +235,7 @@ export class MainAppComponent implements OnInit {
 
   taskInToday() {
     this.todayArray = [];
+    this.standupArray = [];
     this.sumToday = 0;
     if (!this.workarray) { this.workarray = []; }
     this.sumToday = this.workarray.filter(it =>
@@ -234,6 +243,7 @@ export class MainAppComponent implements OnInit {
       .reduce((x, y) => { return x += y.time; }, 0);
     this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    // this.standupArray = 
   }
 
   taskInYesterday() {
@@ -335,6 +345,27 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.task_id = data.task_id;
     createTimeEntry.machine_name = data.machine_name;
     this.timeEntryArray.push(createTimeEntry);
+  }
+
+  pushToStandupArray(data) {
+    const createStandup = new Standuparray();
+    createStandup.id = data.id;
+    createStandup.name = data.name;
+    createStandup.start_date = data.start_date;
+    createStandup.end_date = data.end_date;
+    createStandup.start_time = data.start_time;
+    createStandup.repeat_monday = data.repeat_monday;
+    createStandup.repeat_tuesday = data.repeat_tuesday;
+    createStandup.repeat_wednesday = data.repeat_wednesday;
+    createStandup.repeat_thursday = data.repeat_thursday;
+    createStandup.repeat_friday = data.repeat_friday;
+    createStandup.repeat_saturday = data.repeat_saturday;
+    createStandup.repeat_sunday = data.repeat_sunday;
+    this.standupArray.push(createStandup);
+  }
+  
+  pushToStandupReportArray(data) {
+
   }
 
   alertDeleteTask(taskId) {
