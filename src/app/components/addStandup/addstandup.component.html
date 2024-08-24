@@ -1,0 +1,72 @@
+<div class="addtimer">
+  <div class="bg_alert" *ngIf="showCalendar" (click)="showCalendar = !showCalendar"></div>
+  <div class="col-12" style="text-align: center;">
+    <div class="row">
+      <div class="col-1">
+      </div>
+      <div class="col-10">
+        <p class="title_tracking">{{ titlePage }}</p>
+      </div>
+      <div class="col-1">
+        <i class="fal fa-times fa-2x" style="cursor:pointer" (click)="closeTracking()"></i>
+      </div>
+    </div>
+  </div>
+  <div class="add_tracking">
+    <div class="col-12">
+      <ngb-datepicker [(ngModel)]="model" class="datepick" *ngIf="showCalendar"></ngb-datepicker>
+      <form (ngSubmit)="addNewTask()" #addTrackingForm="ngForm">
+        <div class="row">
+          <div class="col-10 offset-1">
+
+            <span>Project</span>
+            <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCategoryOfProject()">
+              <option *ngFor="let myData of projectArray" 
+                    [value]="myData.name">{{ myData.name }}</option>
+            </select>
+            
+            <div class="row">
+              <div class="col-12 task">
+                <span>What did you do yesterday?</span>
+                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 task">
+                <span>What will you do today?</span>
+                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-12 task">
+                <span>Are there any impediments in you way?</span>
+                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+
+            
+            <div class="row">
+              <div class="col-4">
+                <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
+              </div>
+              <div class="col-4">
+                <button class="btn_start" [disabled]="!addTrackingForm.form.valid" >Skip</button>
+              </div>
+              <div class="col-4">
+                <button class="btn_start" >Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

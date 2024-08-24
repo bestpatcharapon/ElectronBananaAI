@@ -47,8 +47,11 @@ export class MainAppComponent implements OnInit {
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
+  todayStandupArray: StandupReportarray[];
   yesterdayArray: Workarray[];
+  yesterdayStandupArray: StandupReportarray[];
   standupArray: Standuparray[];
+  standupReportArray: StandupReportarray[];
   selectProject: any;
   deleteTaskId;
   projectName;
@@ -59,6 +62,8 @@ export class MainAppComponent implements OnInit {
       this.isEditTask = [false, null];
       if (route === 'isStartTrackingPage') {
         this.checkMenu = 'startTrackingPage';
+      } else if (route === 'isStandupPage') {
+        this.checkMenu = 'standupPage';
       } else if (route === 'Share') {
         this.checkMenu = 'share';
       } else if (route === 'About') {
@@ -107,6 +112,9 @@ export class MainAppComponent implements OnInit {
     this.todayArray = [];
     this.yesterdayArray = [];
     this.standupArray = [];
+    this.standupReportArray = [];
+    this.todayStandupArray = [];
+    this.yesterdayStandupArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
     this.showNextButton = false;
@@ -182,6 +190,13 @@ export class MainAppComponent implements OnInit {
     this.isEditTask = [true, taskId.id];
   }
 
+  toEditStandup(standupId) {
+    this.routeActiveService.changeRoute('isStandupPage');
+    if (standupId.id != undefined) {
+      this.isEditTask = [true, standupId.id, standupId.project_id];
+    }
+  }
+
   onDateSelection(date) {
     const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
@@ -218,7 +233,7 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data[key], false);
         } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
-        } else if (key.startsWith("standup_")) {
+        } else if (key.startsWith("standup_project_")) {
           this.pushToStandupArray(data[key]);
         } else if (key.startsWith("standup_report_")) {
           this.pushToStandupReportArray(data[key]);
@@ -235,7 +250,7 @@ export class MainAppComponent implements OnInit {
 
   taskInToday() {
     this.todayArray = [];
-    this.standupArray = [];
+    this.todayStandupArray = [];
     this.sumToday = 0;
     if (!this.workarray) { this.workarray = []; }
     this.sumToday = this.workarray.filter(it =>
@@ -243,7 +258,24 @@ export class MainAppComponent implements OnInit {
       .reduce((x, y) => { return x += y.time; }, 0);
     this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
-    // this.standupArray = 
+    this.todayStandupArray = this.standupReportArray.filter(it => it.standup_date === this.currDate.format('YYYY-MM-DD'));
+    
+    this.standupArray.forEach(standup => {
+      var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+      var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+
+      if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+        if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0) {
+          const createStandupReport = new StandupReportarray();
+          // createStandupReport.yesterday_task = data.yesterday_task;
+          // createStandupReport.today_task = data.today_task;
+          createStandupReport.standup_date = this.currDate;
+          createStandupReport.project_id = standup.id;
+          createStandupReport.standupConfig = standup;
+          this.todayStandupArray.push(createStandupReport);
+        }
+      }
+    });
   }
 
   taskInYesterday() {
@@ -255,6 +287,7 @@ export class MainAppComponent implements OnInit {
     this.displayYesterday_day = currDate.format('dddd');
     this.displayYesterday_th = currDate.format('DD MMMM YYYY');
     if (!this.workarray) { this.workarray = []; }
+    if (!this.standupReportArray) { this.standupReportArray = []; }
     this.yesterdayArray = this.workarray.filter(it => it.date === currDate.format('YYYYMMDD') && it.active === false);
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
@@ -365,7 +398,15 @@ export class MainAppComponent implements OnInit {
   }
   
   pushToStandupReportArray(data) {
-
+    const createStandupReport = new StandupReportarray();
+    createStandupReport.id = data.id;
+    createStandupReport.note = data.note;
+    createStandupReport.yesterday_task = data.yesterday_task;
+    createStandupReport.today_task = data.today_task;
+    createStandupReport.standup_date = data.standup_date;
+    createStandupReport.project_id = data.project_id;
+    createStandupReport.standupConfig = this.standupArray.find(it => it.id === data.project_id);
+    this.standupReportArray.push(createStandupReport);
   }
 
   alertDeleteTask(taskId) {

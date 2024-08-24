@@ -48,6 +48,9 @@ export class AppComponent {
         if (resp === 'isStartTrackingPage') {
           this.showFooterMenu = false;
           this.showHeaderMenu = false;
+        } else if (resp === 'isStandupPage') {
+          this.showFooterMenu = false;
+          this.showHeaderMenu = false;
         } else if (resp === 'Login') {
           this.showHeaderMenu = false;
           this.showFooterMenu = false;

@@ -110,15 +110,15 @@ export class SyncLoginComponent implements OnInit {
     }else {
       resp.forEach( (index) => {
         const day = moment(index.count_date).format('YYYYMMDD');
-        storage.setSync("standup_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
+        storage.setSync("standup_project_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
           ,end_date: index.standup_config.end_date, start_time: index.standup_config.start_time, repeat_monday: index.standup_config.repeat_monday
           , repeat_tuesday: index.standup_config.repeat_tuesday, repeat_wednesday: index.standup_config.repeat_wednesday
           , repeat_thursday: index.standup_config.repeat_thursday, repeat_friday: index.standup_config.repeat_friday
           , repeat_saturday: index.standup_config.repeat_saturday, repeat_sunday: index.standup_config.repeat_sunday
           });
           index.sandclock_standup.forEach( (sandclock_standup) => {
-            storage.setSync("standup_report_" + sandclock_standup.id , { note: sandclock_standup.note, yesterday_task: sandclock_standup.yesterday_task
-              ,today_task: sandclock_standup.today_task
+            storage.setSync("standup_report_" + sandclock_standup.id , { id:sandclock_standup.id, note: sandclock_standup.note, yesterday_task: sandclock_standup.yesterday_task
+              ,today_task: sandclock_standup.today_task,project_id: sandclock_standup.project_id, standup_date: sandclock_standup.standup_date
             });
           });
       });

@@ -60,6 +60,25 @@
         </div>
         <!-- Current Task -->
         
+        <div class="row">
+          <div class="col-12">
+            <p class="today">{{ displayDate_day }} Standup</p>
+          </div>
+        </div>
+        <div *ngFor="let myData of todayStandupArray">
+          <div class="col-12 project bg-main standup_row">
+            <div class="row">
+              <div class="col-10 project_colum">
+                <p class="task_title">{{ myData.standupConfig.name }}</p>
+              </div>
+              <div class="col-1 standup_btn">
+                <i class="fal fa-paper-plane" (click)="toEditStandup(myData)"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr />
+
         <!-- Today -->
         <div *ngIf="todayArray.length != 0">
           <div class="col-12 project_today" [hidden]="!isToday">
@@ -83,13 +102,6 @@
               </div>
             </div>
           </div>
-
-          <div *ngFor="let myData of standupArray">
-            55555
-          </div>
-
-          <hr />
-
           <!-- Loop Project of today -->
           <div *ngFor="let myData of todayArray">
             <div class="col-12 project">
@@ -173,6 +185,10 @@
 <!-- AddStartTrackingTime -->
 <app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="checkMenu === 'startTrackingPage'"></app-add-track>
 <!-- AddStartTrackingTime -->
+
+<!-- AddStandup -->
+<app-add-standup [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="checkMenu === 'standupPage'"></app-add-standup>
+<!-- AddStandup -->
 
 <!-- Share -->
 <app-share [date]="currDate" *ngIf="checkMenu === 'share'"></app-share>

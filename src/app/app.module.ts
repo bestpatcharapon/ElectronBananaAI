@@ -19,6 +19,7 @@ import { WebviewDirective } from './directives/webview.directive';
 import { AppComponent } from './app.component';
 import { MainAppComponent } from './components/mainApp/mainApp.component';
 import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
+import { AddStandupComponent } from './components/addStandup/addstandup.component';
 import { AboutComponent } from './components/about/about.component';
 import { UiModule } from './ui/ui.module';
 import { RouteActiveService } from './route-active.service';
@@ -41,6 +42,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     WebviewDirective,
     MainAppComponent,
     AddTrackTimeComponent,
+    AddStandupComponent,
     AboutComponent,
     LoginComponent,
     ChangelogComponent,
