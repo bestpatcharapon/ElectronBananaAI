@@ -18,15 +18,18 @@ const os = require('os');
 export class AddStandupComponent implements OnInit {
   @Input('date') currDate: any;
   @Input('selected') selected: any;
+  @Input('todayArray') todayArray: any;
+  @Input('yesterdayArray') yesterdayArray: any;
   @Input('edit') editTask: any;
   @Output() finished: EventEmitter<any> = new EventEmitter();
 
   model: NgbDateStruct;
-  taskName;
+  yesterday_task;
+  today_task;
+  note;
   displayDate;
   saveDate;
   projectName;
-  projectTime;
   projectArray: any;
   categoryArray: any;
   btnStartName;
@@ -57,6 +60,9 @@ export class AddStandupComponent implements OnInit {
     }
     this.getProjectFromPastel();
     this.showCalendar = false;
+    this.today_task = "";
+    this.yesterday_task = "";
+    this.note = "";
   }
 
   editDate() {
@@ -72,21 +78,39 @@ export class AddStandupComponent implements OnInit {
   }
 
   editTaskSelected() {
-    storage.get(this.editTask[1], (error, data) => {
-      this.projectName = this.getProjectFromCategory(data.category_id);
-      this.taskName = data.name;
-      this.projectTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
-    });
+      storage.get("standup_report_" + this.editTask[1], (error, data) => {
+        const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
+        this.projectName = select_project[0].name;
+        this.yesterday_task = data.yesterday_task;
+        this.today_task = data.today_task;
+        this.note = data.note;
+      });
   }
 
   setProjectSelected() {
-    const general_project = this.projectArray.filter(it => it.name === 'General');
-    if (general_project.length !== 0) {
-      this.projectName = general_project[0].name;
+    if (this.editTask && this.editTask.length > 2) {
+      const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
+      if (select_project.length !== 0) {
+        this.projectName = select_project[0].name;
+      }
+    }else {
+      const general_project = this.projectArray.filter(it => it.name === 'General');
+      if (general_project.length !== 0) {
+        this.projectName = general_project[0].name;
+      }
     }
-    if (this.selected && this.selected[0]) {
-      this.projectName = this.selected[0];
-    }
+
+    this.todayArray.forEach( (task) => {
+      if (task.project == this.projectName) {
+        this.today_task += "-" + task.task + "\n" 
+      }
+    });
+    
+    this.yesterdayArray.forEach( (task) => {
+      if (task.project == this.projectName) {
+        this.yesterday_task += "-" + task.task + "\n" 
+      }
+    });
   }
 
   getProjectFromPastel() {
@@ -120,45 +144,17 @@ export class AddStandupComponent implements OnInit {
     return ((time * 60) / 3600).toFixed(2);
   }
 
-  changeBtnName() {
-    if (!this.editTask[0]) {
-      if (this.projectTime) {
-        this.btnStartName = 'Save';
-      } else {
-        this.btnStartName = 'Start';
-      }
-    }
-  }
-
-  closeTracking() {
+  closeStanding() {
     const sendObject = [null, null, [this.projectName, null, false]];
     this.routeActiveService.changeRoute('Added');
     this.finished.emit(sendObject);
   }
 
   setInputField() {
-    this.taskName = null;
+    this.yesterday_task = null;
+    this.today_task = null;
+    this.note = null;
     this.projectName = null;
-    this.projectTime = null;
-  }
-
-  calculateTimeToMinute() {
-    let front;
-    let back;
-
-    if (this.projectTime) {
-      if (this.projectTime.toString().search(':') === 1) {
-        this.projectTime = this.projectTime.toString().replace(':', '.');
-        front = Math.floor(+this.projectTime) * 60;
-        back = +((+this.projectTime % 1) * 100).toFixed(2);
-        return front + back;
-      } else {
-        front = Math.floor(+this.projectTime) * 60;
-        back = +((+this.projectTime % 1) * 60).toFixed(2);
-        return front + back;
-      }
-    }
-    return 0;
   }
 
   addNewTask (){

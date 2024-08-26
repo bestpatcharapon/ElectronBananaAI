@@ -194,6 +194,8 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.changeRoute('isStandupPage');
     if (standupId.id != undefined) {
       this.isEditTask = [true, standupId.id, standupId.project_id];
+    }else {
+      this.isEditTask = [false, null, standupId.project_id];
     }
   }
 

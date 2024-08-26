@@ -178,7 +178,6 @@ export class AppComponent {
     // Push Task and TimeEntry to Pastel
     this.myDataService.syncTaskToPastel(token, taskArray, timeEntryFilter, machineName)
       .subscribe(resp => {
-        console.log(resp);
         if(resp['error']){
           alert('Multiple login found.\nPlease log in again');
           this.logoutService.logout();

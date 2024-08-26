@@ -187,7 +187,7 @@
 <!-- AddStartTrackingTime -->
 
 <!-- AddStandup -->
-<app-add-standup [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="checkMenu === 'standupPage'"></app-add-standup>
+<app-add-standup [date]="currDate" [selected]="selectProject" [todayArray]="todayArray" [yesterdayArray]="yesterdayArray" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="checkMenu === 'standupPage'"></app-add-standup>
 <!-- AddStandup -->
 
 <!-- Share -->
