@@ -30,6 +30,7 @@ export class AddStandupComponent implements OnInit {
   displayDate;
   saveDate;
   projectName;
+  projectId;
   projectArray: any;
   categoryArray: any;
   btnStartName;
@@ -77,26 +78,18 @@ export class AddStandupComponent implements OnInit {
     this.showCalendar = false;
   }
 
-  editTaskSelected() {
-      storage.get("standup_report_" + this.editTask[1], (error, data) => {
-        const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
-        this.projectName = select_project[0].name;
-        this.yesterday_task = data.yesterday_task;
-        this.today_task = data.today_task;
-        this.note = data.note;
-      });
-  }
-
   setProjectSelected() {
     if (this.editTask && this.editTask.length > 2) {
       const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
       if (select_project.length !== 0) {
         this.projectName = select_project[0].name;
+        this.projectId = select_project[0].id;
       }
     }else {
       const general_project = this.projectArray.filter(it => it.name === 'General');
       if (general_project.length !== 0) {
         this.projectName = general_project[0].name;
+        this.projectId = general_project[0].id;
       }
     }
 
@@ -118,30 +111,13 @@ export class AddStandupComponent implements OnInit {
     this.myDataService.getProjectAndCategory(token).subscribe(resp => {
       this.projectArray = resp;
       this.projectArray.sort((n, m) => (n.name > m.name ? 1 : -1));
-      if (this.editTask[0]) {
-        this.editTaskSelected();
-      } else {
+      if (!this.editTask[0]) {
         this.setProjectSelected();
       }
       this.routeActiveService.setUserProject(resp);
     }, e => {
       console.log(e);
     });
-  }
-
-  getProjectFromCategory(categoryId) {
-    for (const project of this.projectArray) {
-      for (const category of project.catagories) {
-        if (+categoryId === +category.id) {
-          return project.name;
-        }
-      }
-    }
-  }
-
-  calculateMinuteToDisplay(time) {
-    if (!time) { time = 0; }
-    return ((time * 60) / 3600).toFixed(2);
   }
 
   closeStanding() {
@@ -155,46 +131,35 @@ export class AddStandupComponent implements OnInit {
     this.today_task = null;
     this.note = null;
     this.projectName = null;
+    this.projectId = null;
   }
 
   addNewTask (){
-    // const token = this.routeActiveService.userToken.value;
-    // const userId = this.routeActiveService.userProfile.value.id;
-    // let sendObject;
-    // let task = { id: '', name: this.taskName, user_id: userId,
-    //   category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()
-    // }
-    // if (this.editTask[0]) {
-    //   const taskId =  this.editTask[1]
-    //   task['id'] = taskId;
-    //   storage.setSync(taskId, task);
-    //   sendObject = [this.editTask[1], null, [this.projectName, this.categoryId, this.editTask[0]]];
-    // } else {
-    //   const taskId = uuidv4();
-    //   const timeEntrieId = uuidv4();
-    //   task['id'] = taskId;
-    //   storage.setSync(taskId, task);
-    //   if (this.projectTime) {
-    //     sendObject = [taskId, null, [this.projectName, this.categoryId, this.editTask[0]]];
-    //   } else {
-    //     storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
-    //       task_id: taskId, machine_name: os.hostname()});
-    //     sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
-    //   }
-    // }
+    const today = moment(new Date());
+    const token = this.routeActiveService.userToken.value;
+    const userId = this.routeActiveService.userProfile.value.id;
+    const standupId = uuidv4();
+    let sendObject;
+    let standup = { id: standupId, note: this.note, user_id: userId,
+      yesterday_task: this.yesterday_task, today_task: this.today_task, project_id: this.projectId, standup_date:today.format('YYYY-MM-DD')
+    }
 
-    // if (task['id']){
-    //   const machineName = os.hostname();
-    //     // syntaskData to sever
-    //     this.myDataService.addTaskToPastel({task:task , project :this.projectName, machine_name:machineName},token).subscribe(data => {
-    //       if(data['error']){
-    //         alert('Multiple login found.\nPlease log in again');
-    //         this.logoutService.logout();
-    //       }
-    //     });
-    // }
-    // this.routeActiveService.changeRoute('Added');
-    // this.finished.emit(sendObject);
+    storage.setSync("standup_report_" + standup.id , { id:standup.id, note: standup.note, yesterday_task: standup.yesterday_task
+      ,today_task: standup.today_task,project_id: standup.project_id, standup_date: standup.standup_date
+    });
+    sendObject = [standup.id];
+
+    const machineName = os.hostname();
+      // synstandupData to sever
+      this.myDataService.addStandupToPastel({standup:standup , project :this.projectName, machine_name:machineName},token).subscribe(data => {
+        if(data['error']){
+          alert('Multiple login found.\nPlease log in again');
+          this.logoutService.logout();
+        }
+      });
+      
+    this.routeActiveService.changeRoute('Added');
+    this.finished.emit(sendObject);
    
   }
   

@@ -72,6 +72,15 @@ export class MyDataService {
     });
   }
 
+  addStandupToPastel(standup, token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_standup`, standup,  {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+
   syncTaskToPastel(token, task, timeEntry, machineName) {
     return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName }, {
       headers: {
