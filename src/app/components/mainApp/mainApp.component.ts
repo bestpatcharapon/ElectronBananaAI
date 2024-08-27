@@ -188,8 +188,6 @@ export class MainAppComponent implements OnInit {
           if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
            this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
             
-            console.log(standup.id + " // " + this.currDate.format('YYYY-MM-DD'));
-            console.log(this.standupReportArray.filter(it => it.standup_date == this.currDate.format('YYYY-MM-DD')).length);
             const createStandupReport = new StandupReportarray();
             createStandupReport.standup_date = this.currDate;
             createStandupReport.project_id = standup.id;

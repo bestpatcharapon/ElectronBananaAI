@@ -58,7 +58,7 @@
                 <button class="btn_start" type="submit" [disabled]="!addStandingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
               </div>
               <div class="col-4">
-                <button class="btn_start" [disabled]="!addStandingForm.form.valid" >Skip</button>
+                <button class="btn_start" (click)="addNewTask()" >Skip</button>
               </div>
               <div class="col-4">
                 <button class="btn_start" (click)="closeStanding()">Cancel</button>

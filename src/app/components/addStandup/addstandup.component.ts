@@ -66,18 +66,6 @@ export class AddStandupComponent implements OnInit {
     this.note = "";
   }
 
-  editDate() {
-    if (this.editTask[0]) { this.showCalendar = !this.showCalendar; }
-  }
-
-  onDateSelection(date) {
-    const today = moment(new Date());
-    this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
-    this.displayDate = this.currDate.format('DD MMMM YYYY');
-    this.saveDate = this.currDate.format('YYYYMMDD');
-    this.showCalendar = false;
-  }
-
   setProjectSelected() {
     if (this.editTask && this.editTask.length > 2) {
       const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
