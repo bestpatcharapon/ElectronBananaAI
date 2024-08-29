@@ -60,7 +60,7 @@
         </div>
         <!-- Current Task -->
         
-        <div class="row">
+        <div class="row" *ngIf="todayStandupArray.length != 0">
           <div class="col-12">
             <p class="today">{{ displayDate_day }} Standup</p>
           </div>
@@ -77,7 +77,7 @@
             </div>
           </div>
         </div>
-        <hr />
+        <hr *ngIf="todayStandupArray.length != 0" />
 
         <!-- Today -->
         <div *ngIf="todayArray.length != 0">

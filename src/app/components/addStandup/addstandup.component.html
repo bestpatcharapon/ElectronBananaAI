@@ -19,12 +19,16 @@
         <div class="row">
           <div class="col-10 offset-1">
 
-            <span>Project</span>
-            <select class="select" name="projectName" [(ngModel)]="projectName" disabled>
-              <option *ngFor="let myData of projectArray" 
-                    [value]="myData.name">{{ myData.name }}</option>
-            </select>
-            
+            <div class="row">
+              <div class="col-12 task">
+                <span>Project</span>
+                <select class="select" name="projectName" [(ngModel)]="projectName" disabled>
+                  <option *ngFor="let myData of projectArray" 
+                        [value]="myData.name">{{ myData.name }}</option>
+                </select>
+              </div>
+            </div>
+
             <div class="row">
               <div class="col-12 task">
                 <span>What did you do yesterday?</span>
