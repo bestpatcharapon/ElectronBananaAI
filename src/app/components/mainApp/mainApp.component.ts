@@ -52,6 +52,7 @@ export class MainAppComponent implements OnInit {
   yesterdayStandupArray: StandupReportarray[];
   standupArray: Standuparray[];
   standupReportArray: StandupReportarray[];
+  holidayArray: String[];
   selectProject: any;
   deleteTaskId;
   projectName;
@@ -84,7 +85,8 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.currentDate.subscribe(resp => {
       if (this.routeActiveService.currentDate.value) {
         this.currDate = this.routeActiveService.currentDate.value;
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
+                            + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
         this.checkDate(this.currDate);
         this.taskInToday();
       }
@@ -115,6 +117,7 @@ export class MainAppComponent implements OnInit {
     this.standupReportArray = [];
     this.todayStandupArray = [];
     this.yesterdayStandupArray = [];
+    this.holidayArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
     this.showNextButton = false;
@@ -122,7 +125,7 @@ export class MainAppComponent implements OnInit {
     this.isToday = true;
     this.showAlertToDelete = false;
     this.activeTimer();
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
     this.displayDate_day = 'Today';
     this.selectProject = null;
   }
@@ -166,7 +169,7 @@ export class MainAppComponent implements OnInit {
         });
       }
     }
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY')+ (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
@@ -198,7 +201,7 @@ export class MainAppComponent implements OnInit {
       });
     });
 
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
@@ -234,7 +237,7 @@ export class MainAppComponent implements OnInit {
   onDateSelection(date) {
     const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
     this.checkDate(this.currDate);
     this.displayTask();
     this.showCalendar = false;
@@ -271,7 +274,9 @@ export class MainAppComponent implements OnInit {
           this.pushToStandupArray(data[key]);
         } else if (key.startsWith("standup_report_")) {
           this.pushToStandupReportArray(data[key]);
-        } 
+        }  else if (key.startsWith("holiday")) {
+          this.pushToHolidayArray(data[key]);
+        }
       });
       this.displayTask();
     });
@@ -441,6 +446,14 @@ export class MainAppComponent implements OnInit {
     createStandupReport.standupConfig = this.standupArray.find(it => it.id === data.project_id);
     this.standupReportArray.push(createStandupReport);
   }
+  
+  pushToHolidayArray(data) {
+    data.forEach( (date) => {
+      this.holidayArray.push(date.substring(0, 10));
+    });
+    // this.holidayArray.push(this.currDate.format('YYYY-MM-DD'));
+    // console.log(this.holidayArray);
+  }
 
   alertDeleteTask(taskId) {
     this.showAlertToDelete = true;
@@ -481,7 +494,7 @@ export class MainAppComponent implements OnInit {
       myData.time = diff + myData.time;
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
       this.checkDate(this.currDate);
       this.displayTask();
       this.routeActiveService.changeTrackingStatus(false);
@@ -502,7 +515,7 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
           this.currDate = moment(new Date());
-          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
           this.taskInToday();
           this.checkDate(this.currDate);
         });
@@ -524,7 +537,7 @@ export class MainAppComponent implements OnInit {
       if (moment(now).isAfter(today)) {
         today = moment(new Date()).format('YYYY-MM-DD');
         this.currDate = moment(new Date());
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
         this.taskInToday();
         this.checkDate(this.currDate);
       }
@@ -546,7 +559,7 @@ export class MainAppComponent implements OnInit {
 
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
     this.taskInToday();
     this.checkDate(this.currDate);
   }
@@ -555,7 +568,7 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     if (moment(this.currDate).isBefore(today, 'day')) {
       this.currDate = moment(this.currDate.add(1, 'days'));
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.displayDate_th = this.currDate.format('DD MMMM YYYY') + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : "");
       this.taskInToday();
       this.checkDate(this.currDate);
     }

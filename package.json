@@ -52,6 +52,7 @@
     "moment": "^2.24.0",
     "nested-error-stacks": "^2.1.0",
     "ngx-gravatar": "^8.0.0",
+    "node-ical": "^0.11.4",
     "popper.js": "^1.15.0",
     "rxjs-compat": "^6.5.2",
     "uuid": "^3.3.2"
