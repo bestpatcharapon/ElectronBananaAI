@@ -88,7 +88,6 @@ export class SyncLoginComponent implements OnInit {
     const timeEntryArray: TimeEntry[] = [];
     const machineName = os.hostname();
     const webEvents = await ical.async.fromURL('https://calendar.google.com/calendar/ical/ve68i5umkk8b5uu5nhl9vlvco0%40group.calendar.google.com/public/basic.ics');
-    console.log(webEvents);
     let holidayArray = [];
     for (let k in webEvents) {
       if (webEvents.hasOwnProperty(k)) {
