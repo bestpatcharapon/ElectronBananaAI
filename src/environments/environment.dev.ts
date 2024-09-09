@@ -6,5 +6,6 @@
 export const AppConfig = {
   production: false,
   environment: 'DEV',
-  baseUrl: 'https://banana.bananabreaking.com'
+  baseUrl: 'https://banana-uat.bananabreaking.com/',
+  somsriUrl: 'http://localhost:3000'
 };

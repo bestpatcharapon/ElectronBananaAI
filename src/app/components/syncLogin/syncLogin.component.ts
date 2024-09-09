@@ -7,6 +7,7 @@ import { TimeEntry } from '../../model/timeentry';
 import { Task } from '../../model/task';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
+import { AppConfig } from '../../../environments/environment';
 const os = require('os');
 const ical = require('node-ical');
 
@@ -87,13 +88,15 @@ export class SyncLoginComponent implements OnInit {
     const taskArray: Task[] = [];
     const timeEntryArray: TimeEntry[] = [];
     const machineName = os.hostname();
-    const webEvents = await ical.async.fromURL('https://calendar.google.com/calendar/ical/ve68i5umkk8b5uu5nhl9vlvco0%40group.calendar.google.com/public/basic.ics');
+
+    this.username = this.routeActiveService.userProfile.value.email;
+    const webEvents = await ical.async.fromURL(`${AppConfig.somsriUrl}/dayoff.ics?email="${this.username}"`);
     let holidayArray = [];
     for (let k in webEvents) {
       if (webEvents.hasOwnProperty(k)) {
         var ev = webEvents[k];
         if (webEvents[k].type == 'VEVENT') {
-          holidayArray.push(ev.end);
+          holidayArray.push(moment(ev.end).format('YYYY-MM-DD'));
         }
       }
     }
