@@ -90,7 +90,7 @@ export class SyncLoginComponent implements OnInit {
     const machineName = os.hostname();
 
     this.username = this.routeActiveService.userProfile.value.email;
-    const webEvents = await this.myDataService.synccalendar(this.username);
+    const webEvents = await this.myDataService.syncCalendar(this.username);
     let holidayArray = [];
     let leaveArray = [];
     for (let k in webEvents) {
