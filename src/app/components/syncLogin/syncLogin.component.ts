@@ -90,17 +90,25 @@ export class SyncLoginComponent implements OnInit {
     const machineName = os.hostname();
 
     this.username = this.routeActiveService.userProfile.value.email;
-    const webEvents = await ical.async.fromURL(`${AppConfig.somsriUrl}/dayoff.ics?email="${this.username}"`);
+    const webEvents = await this.myDataService.synccalendar(this.username);
     let holidayArray = [];
+    let leaveArray = [];
     for (let k in webEvents) {
       if (webEvents.hasOwnProperty(k)) {
         var ev = webEvents[k];
         if (webEvents[k].type == 'VEVENT') {
-          holidayArray.push(moment(ev.end).format('YYYY-MM-DD'));
+          for (var d = ev.start; d <= ev.end; d.setDate(d.getDate() + 1)) {
+            if (webEvents[k].summary == 'Leave') {
+              leaveArray.push(moment(d).format('YYYY-MM-DD'));
+            }else {
+              holidayArray.push(moment(d).format('YYYY-MM-DD'));
+            }              
+          }
         }
       }
     }
     storage.setSync('holiday', holidayArray);
+    storage.setSync('leave', leaveArray);
 
     await this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
       .subscribe(resp => {
