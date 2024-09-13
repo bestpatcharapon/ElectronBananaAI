@@ -40,6 +40,15 @@ module.exports = {
 		    overwrite: true,
 		    debug: true
 		  }
+		},
+    {
+		  name: '@electron-forge/maker-deb',
+		  config: {
+		  	options: {
+          maitainer: 'Banana Coding',
+          homepage: 'https://bananabreaking.com'
+        }
+		  }
 		}
   ],
   publishers: [
