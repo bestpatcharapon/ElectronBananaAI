@@ -37,7 +37,7 @@
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
     "make": "electron-forge make",
-    "publish": "electron-forge publish --target=@electron-forge/publisher-nucleus"
+    "publish": "electron-forge publish --target=@electron-forge/publisher-s3"
   },
   "dependencies": {
     "@electron-forge/maker-dmg": "^6.0.0-beta.39",

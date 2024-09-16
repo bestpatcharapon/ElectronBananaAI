@@ -34,12 +34,13 @@ module.exports = {
     },
     {
 		  name: '@electron-forge/maker-dmg',
-		  config: {
+		  config: (arch) => ({
 		  	background: './src/assets/background.jpg',
 		    format: 'ULFO',
 		    overwrite: true,
-		    debug: true
-		  }
+		    debug: true,
+        macUpdateManifestBaseUrl: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/darwin/${arch}`
+		  })
 		},
     {
 		  name: '@electron-forge/maker-deb',
@@ -52,15 +53,6 @@ module.exports = {
 		}
   ],
   publishers: [
-    {
-      name: '@electron-forge/publisher-nucleus',
-      config: {
-        host: 'https://nucleus.bananabreaking.com',
-        appId: '2',
-        channelId: '811e214c8ad9ad7c67346a0d742d2d86',
-        token: 'a437e6ce92dd20db92134acfe15f0346'
-      }
-    },
     {
       name: '@electron-forge/publisher-s3',
       config: {
