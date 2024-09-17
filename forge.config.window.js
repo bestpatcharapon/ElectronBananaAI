@@ -1,6 +1,6 @@
 module.exports = {
   packagerConfig: {
-  	icon: '/src/assets/img/Sandclock.ico',
+  	icon: 'src/assets/img/Sandclock.ico',
     overwrite: true,
     osxSign: {
       identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)'
@@ -13,9 +13,9 @@ module.exports = {
       config: (arch) => ({
         name: 'sandclock',
         exe: 'sandclock.exe',
-        iconUrl: '/src/assets/img/Sandclock.ico',
+        iconUrl: 'src/assets/img/Sandclock.ico',
         setupExe: 'sandclock_Setup.exe',
-        SetupIcon: '/src/assets/img/Sandclock.ico'
+        SetupIcon: 'src/assets/img/Sandclock.ico'
       })
     },
     {
