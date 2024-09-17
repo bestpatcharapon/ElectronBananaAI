@@ -15,7 +15,7 @@ module.exports = {
         exe: 'sandclock.exe',
         iconUrl: 'src/assets/img/Sandclock.ico',
         setupExe: 'sandclock_Setup.exe',
-        SetupIcon: 'src/assets/img/Sandclock.ico'
+        setupIcon: 'src/assets/img/Sandclock.ico'
       })
     },
     {
@@ -27,12 +27,12 @@ module.exports = {
     },
     {
 		  name: '@electron-forge/maker-dmg',
-		  config: (arch) => ({
+		  config: {
 		  	background: './src/assets/background.jpg',
 		    format: 'ULFO',
 		    overwrite: true,
 		    debug: true
-		  })
+		  }
 		},
     {
 		  name: '@electron-forge/maker-deb',
@@ -42,7 +42,7 @@ module.exports = {
 		    overwrite: true,
 		    debug: true
 		  })
-		}
+    }
   ],
   publishers: [
     {
