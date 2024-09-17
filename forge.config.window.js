@@ -1,6 +1,6 @@
 module.exports = {
   packagerConfig: {
-  	icon: 'src/assets/img/Sandclock.ico',
+  	icon: '/src/assets/img/Sandclock.ico',
     overwrite: true,
     osxSign: {
       identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)'
@@ -15,8 +15,7 @@ module.exports = {
         exe: 'sandclock.exe',
         iconUrl: '/src/assets/img/Sandclock.ico',
         setupExe: 'sandclock_Setup.exe',
-        SetupIcon: '/src/assets/img/Sandclock.ico',
-        remoteReleases: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/win32/${arch}`
+        SetupIcon: '/src/assets/img/Sandclock.ico'
       })
     },
     {
@@ -24,13 +23,7 @@ module.exports = {
       platforms: [
         'darwin',
         'win32'
-      ],
-      config: (arch) => ({
-        // Note that we must provide this S3 URL here
-        // in order to support smooth version transitions
-        // especially when using a CDN to front your updates
-        macUpdateManifestBaseUrl: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/darwin/${arch}`
-      })
+      ]
     },
     {
 		  name: '@electron-forge/maker-dmg',
@@ -38,8 +31,7 @@ module.exports = {
 		  	background: './src/assets/background.jpg',
 		    format: 'ULFO',
 		    overwrite: true,
-		    debug: true,
-        macUpdateManifestBaseUrl: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/darwin/${arch}`
+		    debug: true
 		  })
 		},
     {
@@ -48,8 +40,7 @@ module.exports = {
 		  	background: './src/assets/background.jpg',
 		    format: 'ULFO',
 		    overwrite: true,
-		    debug: true,
-        macUpdateManifestBaseUrl: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/darwin/${arch}`
+		    debug: true
 		  })
 		}
   ],
