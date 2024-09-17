@@ -5,18 +5,18 @@ module.exports = {
     osxSign: {
       identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)'
     },
-    asar:true
+    asar: true
   },
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: (arch) => ({
+      config: {
         name: 'sandclock',
         exe: 'sandclock.exe',
-        iconUrl: 'src/assets/img/Sandclock.ico',
+        iconUrl: '/src/assets/img/Sandclock.ico',
         setupExe: 'sandclock_Setup.exe',
-        SetupIcon: 'src/assets/img/Sandclock.ico'
-      })
+        SetupIcon: '/src/assets/img/Sandclock.ico'
+      }
     },
     {
       name: '@electron-forge/maker-zip',
@@ -27,21 +27,12 @@ module.exports = {
     },
     {
 		  name: '@electron-forge/maker-dmg',
-		  config: (arch) => ({
+		  config: {
 		  	background: './src/assets/background.jpg',
 		    format: 'ULFO',
 		    overwrite: true,
 		    debug: true
-		  })
-		},
-    {
-		  name: '@electron-forge/maker-deb',
-		  config:(arch) => ({
-		  	background: './src/assets/background.jpg',
-		    format: 'ULFO',
-		    overwrite: true,
-		    debug: true
-		  })
+		  }
 		}
   ],
   publishers: [
