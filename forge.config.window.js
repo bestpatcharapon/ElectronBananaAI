@@ -44,12 +44,13 @@ module.exports = {
 		},
     {
 		  name: '@electron-forge/maker-deb',
-		  config: {
-		  	options: {
-          maitainer: 'Banana Coding',
-          homepage: 'https://bananabreaking.com'
-        }
-		  }
+		  config:(arch) => ({
+		  	background: './src/assets/background.jpg',
+		    format: 'ULFO',
+		    overwrite: true,
+		    debug: true,
+        macUpdateManifestBaseUrl: `https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock/darwin/${arch}`
+		  })
 		}
   ],
   publishers: [
@@ -57,7 +58,9 @@ module.exports = {
       name: '@electron-forge/publisher-s3',
       config: {
         bucket: 'pastel-sandclock-s3',
-        public: true
+        public: true,
+        aws_access_key_id: 'AKIAIOSFODNN7EXAMPLE',
+        aws_secret_access_key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
       }
     }
   ]
