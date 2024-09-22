@@ -93,7 +93,7 @@ export class MyDataService {
   }
   
   syncCalendar(userName) {
-    return ical.async.fromURL(`${AppConfig.somsriUrl}/dayoff.ics?email="${userName}"`);
+    return ical.async.fromURL(`${AppConfig.somsriUrl}/dayoff.ics?email=${userName}`);
   }
 
 }
