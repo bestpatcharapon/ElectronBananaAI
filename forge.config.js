@@ -5,7 +5,7 @@ module.exports = {
     osxSign: {
       identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)'
     },
-    asar:true
+    asar: true
   },
   makers: [
     {

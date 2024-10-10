@@ -11,6 +11,7 @@ serve = args.some(val => val === '--serve');
 const DOMAIN = 'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
 const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
 
+
 function createWindow() {
 
   if (require('electron-squirrel-startup')) return;
@@ -233,6 +234,15 @@ try {
     win = null;
     app.quit();
   });
+
+  ipcMain.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
+    console.log('Ignore error');
+    // Prevent having error
+    event.preventDefault()
+    // and continue
+    callback(true)
+  
+  })
 
   autoUpdater.setFeedURL({
     url: `${DOMAIN}/${process.platform}/${process.arch}${suffix}`,

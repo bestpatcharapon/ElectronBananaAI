@@ -41,8 +41,7 @@ module.exports = {
       config: {
         bucket: 'pastel-sandclock-s3',
         public: true,
-        aws_access_key_id: 'AKIAIOSFODNN7EXAMPLE',
-        aws_secret_access_key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+        region: 'ap-southeast-1'
       }
     }
   ]
