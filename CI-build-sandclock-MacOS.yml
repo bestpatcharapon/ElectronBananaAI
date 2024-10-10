@@ -1,0 +1,43 @@
+trigger:
+- none
+
+pool: SandclockAgent
+
+stages:
+- stage: Build
+  jobs:
+  - job:
+    steps:
+    - task: UseNode@1
+      inputs: 
+        version: '12.x'
+      displayName: 'Install Node'
+
+    - script: |
+        npm install
+        sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
+      displayName: 'Modify webpack configuration to disable cache'
+        
+    - script: |
+        npm run build:prod
+        npm run package
+        npm run make
+      displayName: 'Build Package Install'
+    
+- stage: Publish_Artifacts
+  jobs:
+  - job:
+    steps:
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: '$(System.DefaultWorkingDirectory)'
+        Contents: '**/out/make/**/*.dmg'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)'
+      displayName: 'Copy File Package Install'
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        artifactName: 'Package-Installer-Sandclock'
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        publishLocation: 'pipeline'
+      displayName: 'Publish NPM Artifact'

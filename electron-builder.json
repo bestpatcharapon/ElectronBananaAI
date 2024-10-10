@@ -19,6 +19,11 @@
         "!tsconfig.json",
         "!tslint.json"
     ],
+  "publish" : {
+    "provider": "s3",
+    "url": "https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock",
+    "path": "pastel-sandclock-s3"
+  },
   "win": {
     "icon": "dist",
     "target": [

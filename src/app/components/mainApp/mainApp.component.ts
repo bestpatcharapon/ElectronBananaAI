@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
+import { StandupReportarray } from '../../model/standupreportarray';
+import { Standuparray } from '../../model/standuparray';
 import { Task } from '../../model/task';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
@@ -45,7 +47,13 @@ export class MainAppComponent implements OnInit {
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
+  todayStandupArray: StandupReportarray[];
   yesterdayArray: Workarray[];
+  yesterdayStandupArray: StandupReportarray[];
+  standupArray: Standuparray[];
+  standupReportArray: StandupReportarray[];
+  holidayArray: String[];
+  leaveArray: String[];
   selectProject: any;
   deleteTaskId;
   projectName;
@@ -56,6 +64,8 @@ export class MainAppComponent implements OnInit {
       this.isEditTask = [false, null];
       if (route === 'isStartTrackingPage') {
         this.checkMenu = 'startTrackingPage';
+      } else if (route === 'isStandupPage') {
+        this.checkMenu = 'standupPage';
       } else if (route === 'Share') {
         this.checkMenu = 'share';
       } else if (route === 'About') {
@@ -76,7 +86,7 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.currentDate.subscribe(resp => {
       if (this.routeActiveService.currentDate.value) {
         this.currDate = this.routeActiveService.currentDate.value;
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.updateDisplayDateLabel();
         this.checkDate(this.currDate);
         this.taskInToday();
       }
@@ -103,6 +113,12 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray = [];
     this.todayArray = [];
     this.yesterdayArray = [];
+    this.standupArray = [];
+    this.standupReportArray = [];
+    this.todayStandupArray = [];
+    this.yesterdayStandupArray = [];
+    this.holidayArray = [];
+    this.leaveArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
     this.showNextButton = false;
@@ -110,7 +126,7 @@ export class MainAppComponent implements OnInit {
     this.isToday = true;
     this.showAlertToDelete = false;
     this.activeTimer();
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
   }
@@ -154,7 +170,39 @@ export class MainAppComponent implements OnInit {
         });
       }
     }
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
+    this.checkDate(this.currDate);
+    this.isEditTask = [false, null];
+    this.showCalendar = false;
+
+  }
+
+  finishStandup(standup_id) {
+    const today = moment(new Date());
+    this.todayStandupArray = [];
+
+    storage.get("standup_report_" + standup_id, (error, data) => {
+      this.pushToStandupReportArray(data);
+
+      this.standupArray.forEach(standup => {
+        var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+        var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+  
+        if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+          if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+           this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
+            
+            const createStandupReport = new StandupReportarray();
+            createStandupReport.standup_date = this.currDate;
+            createStandupReport.project_id = standup.id;
+            createStandupReport.standupConfig = standup;
+            this.todayStandupArray.push(createStandupReport);
+          }
+        }
+      });
+    });
+
+    this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
@@ -178,10 +226,19 @@ export class MainAppComponent implements OnInit {
     this.isEditTask = [true, taskId.id];
   }
 
+  toEditStandup(standupId) {
+    this.routeActiveService.changeRoute('isStandupPage');
+    if (standupId.id != undefined) {
+      this.isEditTask = [true, standupId.id, standupId.project_id];
+    }else {
+      this.isEditTask = [false, null, standupId.project_id];
+    }
+  }
+
   onDateSelection(date) {
     const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.displayTask();
     this.showCalendar = false;
@@ -214,6 +271,14 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data[key], false);
         } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
+        } else if (key.startsWith("standup_project_")) {
+          this.pushToStandupArray(data[key]);
+        } else if (key.startsWith("standup_report_")) {
+          this.pushToStandupReportArray(data[key]);
+        }  else if (key.startsWith("holiday")) {
+          this.pushToHolidayArray(data[key]);
+        } else if (key.startsWith("leave")) {
+          this.pushToLeaveArray(data[key]);
         }
       });
       this.displayTask();
@@ -226,7 +291,9 @@ export class MainAppComponent implements OnInit {
   }
 
   taskInToday() {
+    const today = moment(new Date());
     this.todayArray = [];
+    this.todayStandupArray = [];
     this.sumToday = 0;
     if (!this.workarray) { this.workarray = []; }
     this.sumToday = this.workarray.filter(it =>
@@ -234,22 +301,55 @@ export class MainAppComponent implements OnInit {
       .reduce((x, y) => { return x += y.time; }, 0);
     this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    this.updateDisplayDateLabel();
+            
+    this.standupArray.forEach(standup => {
+      var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+      var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+
+      if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+        if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
+          const createStandupReport = new StandupReportarray();
+          createStandupReport.standup_date = this.currDate;
+          createStandupReport.project_id = standup.id;
+          createStandupReport.standupConfig = standup;
+          this.todayStandupArray.push(createStandupReport);
+        }
+      }
+    });
   }
 
   taskInYesterday() {
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
+    let isholiday = true;
     this.sumYesterday = 0;
     this.hiddenYesterday = true;
+
+    // Skip holiday
+    while (isholiday) {
+      if (this.holidayArray.find(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+        currDate = moment(currDate.add(-1, 'days'));
+      }else {
+        isholiday = false;
+      }
+    }
     this.yesterdayDate = currDate.format('YYYYMMDD');
     this.displayYesterday_day = currDate.format('dddd');
     this.displayYesterday_th = currDate.format('DD MMMM YYYY');
     if (!this.workarray) { this.workarray = []; }
+    if (!this.standupReportArray) { this.standupReportArray = []; }
     this.yesterdayArray = this.workarray.filter(it => it.date === currDate.format('YYYYMMDD') && it.active === false);
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
     });
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
+
+    
+    if (this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
+      alert('Please report yesterday task!');
+    }
   }
 
   calculateMinuteToHours(time) {
@@ -337,6 +437,47 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray.push(createTimeEntry);
   }
 
+  pushToStandupArray(data) {
+    const createStandup = new Standuparray();
+    createStandup.id = data.id;
+    createStandup.name = data.name;
+    createStandup.start_date = data.start_date;
+    createStandup.end_date = data.end_date;
+    createStandup.start_time = data.start_time;
+    createStandup.repeat_monday = data.repeat_monday;
+    createStandup.repeat_tuesday = data.repeat_tuesday;
+    createStandup.repeat_wednesday = data.repeat_wednesday;
+    createStandup.repeat_thursday = data.repeat_thursday;
+    createStandup.repeat_friday = data.repeat_friday;
+    createStandup.repeat_saturday = data.repeat_saturday;
+    createStandup.repeat_sunday = data.repeat_sunday;
+    this.standupArray.push(createStandup);
+  }
+  
+  pushToStandupReportArray(data) {
+    const createStandupReport = new StandupReportarray();
+    createStandupReport.id = data.id;
+    createStandupReport.note = data.note;
+    createStandupReport.yesterday_task = data.yesterday_task;
+    createStandupReport.today_task = data.today_task;
+    createStandupReport.standup_date = data.standup_date;
+    createStandupReport.project_id = data.project_id;
+    createStandupReport.standupConfig = this.standupArray.find(it => it.id === data.project_id);
+    this.standupReportArray.push(createStandupReport);
+  }
+  
+  pushToHolidayArray(data) {
+    data.forEach( (date) => {
+      this.holidayArray.push(date.substring(0, 10));
+    });
+  }
+  
+  pushToLeaveArray(data) {
+    data.forEach( (date) => {
+      this.leaveArray.push(date.substring(0, 10));
+    });
+  }
+
   alertDeleteTask(taskId) {
     this.showAlertToDelete = true;
     this.deleteTaskId = taskId;
@@ -376,7 +517,7 @@ export class MainAppComponent implements OnInit {
       myData.time = diff + myData.time;
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.updateDisplayDateLabel();
       this.checkDate(this.currDate);
       this.displayTask();
       this.routeActiveService.changeTrackingStatus(false);
@@ -397,7 +538,7 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
           this.currDate = moment(new Date());
-          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.updateDisplayDateLabel();
           this.taskInToday();
           this.checkDate(this.currDate);
         });
@@ -419,7 +560,7 @@ export class MainAppComponent implements OnInit {
       if (moment(now).isAfter(today)) {
         today = moment(new Date()).format('YYYY-MM-DD');
         this.currDate = moment(new Date());
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.updateDisplayDateLabel();
         this.taskInToday();
         this.checkDate(this.currDate);
       }
@@ -441,7 +582,7 @@ export class MainAppComponent implements OnInit {
 
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.taskInToday();
     this.checkDate(this.currDate);
   }
@@ -450,9 +591,14 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     if (moment(this.currDate).isBefore(today, 'day')) {
       this.currDate = moment(this.currDate.add(1, 'days'));
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.updateDisplayDateLabel();
       this.taskInToday();
       this.checkDate(this.currDate);
     }
+  }
+
+  updateDisplayDateLabel() {
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
+      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : (this.leaveArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Leave] " : ""));
   }
 }

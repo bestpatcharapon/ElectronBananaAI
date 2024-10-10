@@ -8,8 +8,9 @@ let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
-const DOMAIN = 'https://bananabreaking.s3.amazonaws.com';
+const DOMAIN = 'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
 const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
+
 
 function createWindow() {
 
@@ -235,8 +236,17 @@ try {
     app.quit();
   });
 
+  ipcMain.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
+    console.log('Ignore error');
+    // Prevent having error
+    event.preventDefault()
+    // and continue
+    callback(true)
+  
+  })
+
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/Sandclock/811e214c8ad9ad7c67346a0d742d2d86/${process.platform}/${process.arch}${suffix}`,
+    url: `${DOMAIN}/${process.platform}/${process.arch}${suffix}`,
     serverType: 'json',
   });
 

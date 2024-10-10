@@ -37,11 +37,13 @@
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
     "make": "electron-forge make",
-    "publish": "electron-forge publish --target=@electron-forge/publisher-nucleus"
+    "publish": "electron-forge publish --target=@electron-forge/publisher-s3"
   },
   "dependencies": {
     "@electron-forge/maker-dmg": "^6.0.0-beta.39",
+    "@electron-forge/maker-deb": "^6.0.0-beta.39",
     "@electron-forge/publisher-nucleus": "^6.0.0-beta.39",
+    "@electron-forge/publisher-s3": "^6.0.0-beta.39",
     "@ng-bootstrap/ng-bootstrap": "^4.2.1",
     "bootstrap": "^4.3.1",
     "crypto": "^1.0.1",
@@ -52,6 +54,7 @@
     "moment": "^2.24.0",
     "nested-error-stacks": "^2.1.0",
     "ngx-gravatar": "^8.0.0",
+    "node-ical": "^0.11.4",
     "popper.js": "^1.15.0",
     "rxjs-compat": "^6.5.2",
     "uuid": "^3.3.2"

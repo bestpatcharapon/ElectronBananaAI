@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from 'root/../environments/environment';
+const ical = require('node-ical');
+
 @Injectable()
 export class MyDataService {
   resources: string;
@@ -63,6 +65,24 @@ export class MyDataService {
     });
   }
 
+  syncStandupToPastel(token) {
+    return this.http.get(`${AppConfig.baseUrl}/api/v1/sync_standup`, {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+
+  addStandupToPastel(standup, token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_standup`, standup,  {
+      headers: {
+        'X-User-Email': token.email,
+        'X-User-Token': token.auth_token
+      }
+    });
+  }
+  
   syncTaskToPastel(token, task, timeEntry, machineName) {
     return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName }, {
       headers: {
@@ -71,4 +91,9 @@ export class MyDataService {
       }
     });
   }
+  
+  syncCalendar(userName) {
+    return ical.async.fromURL(`${AppConfig.somsriUrl}/dayoff.ics?email=${userName}`);
+  }
+
 }

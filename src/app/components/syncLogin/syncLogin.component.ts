@@ -7,7 +7,9 @@ import { TimeEntry } from '../../model/timeentry';
 import { Task } from '../../model/task';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
+import { AppConfig } from '../../../environments/environment';
 const os = require('os');
+const ical = require('node-ical');
 
 @Component({
   selector: 'app-sync-login',
@@ -67,6 +69,7 @@ export class SyncLoginComponent implements OnInit {
     });
 
     this.getProjectFromPastel();
+
   }
 
   getProjectFromPastel() {
@@ -78,29 +81,72 @@ export class SyncLoginComponent implements OnInit {
       this.loading = false;
       console.log(e);
     });
+
   }
 
-  syncTaskFromPastel(token) {
+  async syncTaskFromPastel(token) {
     const taskArray: Task[] = [];
     const timeEntryArray: TimeEntry[] = [];
     const machineName = os.hostname();
 
-    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
+    this.username = this.routeActiveService.userProfile.value.email;
+    const webEvents = await this.myDataService.syncCalendar(this.username);
+    let holidayArray = [];
+    let leaveArray = [];
+    for (let k in webEvents) {
+      if (webEvents.hasOwnProperty(k)) {
+        var ev = webEvents[k];
+        if (webEvents[k].type == 'VEVENT') {
+          for (var d = ev.start; d <= ev.end; d.setDate(d.getDate() + 1)) {
+            if (webEvents[k].summary == 'Leave') {
+              leaveArray.push(moment(d).format('YYYY-MM-DD'));
+            }else {
+              holidayArray.push(moment(d).format('YYYY-MM-DD'));
+            }              
+          }
+        }
+      }
+    }
+    storage.setSync('holiday', holidayArray);
+    storage.setSync('leave', leaveArray);
+
+    await this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
       .subscribe(resp => {
-        this.saveSyncToStorage(resp);
+        this.saveSyncToStorage(resp, true);
       });
+
+      await this.myDataService.syncStandupToPastel(token).subscribe(resp => {
+      this.saveSyncToStorage(resp, false);
+    });
   }
 
-  saveSyncToStorage(resp) {
-    resp.forEach( (index) => {
-      const day = moment(index.count_date).format('YYYYMMDD');
-      storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-        category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
-      index.time_entries.forEach( (time_entry) => {
-        storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
-          task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+  saveSyncToStorage(resp,isTaskResp) {
+    if (isTaskResp) {
+      resp.forEach( (index) => {
+        const day = moment(index.count_date).format('YYYYMMDD');
+        storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
+          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
+        index.time_entries.forEach( (time_entry) => {
+          storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+        });
       });
-    });
+    }else {
+      resp.forEach( (index) => {
+        const day = moment(index.count_date).format('YYYYMMDD');
+        storage.setSync("standup_project_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
+          ,end_date: index.standup_config.end_date, start_time: index.standup_config.start_time, repeat_monday: index.standup_config.repeat_monday
+          , repeat_tuesday: index.standup_config.repeat_tuesday, repeat_wednesday: index.standup_config.repeat_wednesday
+          , repeat_thursday: index.standup_config.repeat_thursday, repeat_friday: index.standup_config.repeat_friday
+          , repeat_saturday: index.standup_config.repeat_saturday, repeat_sunday: index.standup_config.repeat_sunday
+          });
+          index.sandclock_standup.forEach( (sandclock_standup) => {
+            storage.setSync("standup_report_" + sandclock_standup.id , { id:sandclock_standup.id, note: sandclock_standup.note, yesterday_task: sandclock_standup.yesterday_task
+              ,today_task: sandclock_standup.today_task,project_id: sandclock_standup.project_id, standup_date: sandclock_standup.standup_date
+            });
+          });
+      });
+    }
     this.toMainApp();
   }
 }

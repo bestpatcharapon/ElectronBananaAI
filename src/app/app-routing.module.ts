@@ -9,11 +9,13 @@ import { ShareComponent } from './components/share/share.component';
 import { SettingComponent } from './components/setting/setting.component';
 import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { UiModule } from './ui/ui.module';
+import { AddStandupComponent } from './components/addStandup/addstandup.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
     { path: 'about' , component: AboutComponent },
     { path: 'addtracktime', component: AddTrackTimeComponent },
+    { path: 'addstandup', component: AddStandupComponent },
     { path: 'changelog' , component: ChangelogComponent },
     { path: 'mainapp' , component: MainAppComponent },
     { path: 'setting' , component: SettingComponent },
