@@ -36,6 +36,8 @@ function createWindow() {
     fullscreen: false,
     webPreferences: {
       nodeIntegration: true,
+      // contextIsolation: true,
+      enableRemoteModule: true
     },
   });
 
