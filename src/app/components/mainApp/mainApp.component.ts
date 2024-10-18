@@ -348,7 +348,7 @@ export class MainAppComponent implements OnInit {
 
     
     if (this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
-      alert('Please report yesterday task!');
+      alert("Don't forget to clock your timesheet!");
     }
   }
 
