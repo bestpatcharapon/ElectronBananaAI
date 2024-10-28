@@ -20,6 +20,16 @@ export class MyDataService {
     });
   }
 
+  getPastelToken365(token, machineName, isConfrim=false) {
+    return this.http.post(`${AppConfig.baseUrl}/api/users/sign_in_365`, {
+      user_login: {
+        token: token,
+        machine_name: machineName,
+        confrim : true ? isConfrim : false
+      }
+    });
+  }
+
   addTaskToPastel(task, token) {
     return this.http.post(`${AppConfig.baseUrl}/api/v1/add_update_task`, task,  {
       headers: {
@@ -52,6 +62,14 @@ export class MyDataService {
       user_login: {
         email: username,
         password: password
+      }
+    });
+  }
+  
+  getTitleName365(token) {
+    return this.http.post(`${AppConfig.baseUrl}/api/users/profile_365`, {
+      user_login: {
+        token: token
       }
     });
   }

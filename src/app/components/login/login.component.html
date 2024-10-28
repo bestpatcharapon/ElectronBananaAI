@@ -36,16 +36,8 @@
               <span>Incorrect username or password.</span>
               <i class="fal fa-times fa-sm" (click)="unauthorized = !unauthorized"></i>
             </div>
-
-            <span>Email</span>
-            <input class="input" type="text" name="userNameInput" [(ngModel)]="username" required>
-            
-            <span>Password</span>
-            <input class="input" name="projectNote" type="password" [(ngModel)]="password" required>
-
-            <a id="forgot" href="http://banana.bananabreaking.com/users/password/new" target="_blank">Forgot password ?</a>
-            <button class="start" type="submit" [disabled]="!loginForm.form.valid || loading" >
-              <p class="login" [hidden]="loading">Log in</p>
+            <button class="start" type="submit">
+              <p class="login" [hidden]="loading">Log in with Office 365</p>
               <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
             </button>
 
