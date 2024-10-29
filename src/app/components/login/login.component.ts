@@ -4,13 +4,16 @@ import { MyDataService } from '../../providers/my_data.service';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { TimeEntry } from '../../model/timeentry';
-import { Task } from '../../model/task';
-import * as moment from 'moment';
-import storage from 'electron-json-storage';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 const os = require('os');
-const machineName = os.hostname()
+const machineName = os.hostname();
 const crypto = require('crypto');
+const axios = require('axios');
+const oauth = require('axios-oauth-client');
+import { AppConfig } from '../../../environments/environment';
+
+const TOKEN_ENDPOINJT = 'https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/token';
+const AUTH_ENDPOINT ='https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/authorize?client_id=' + AppConfig.app_id + '&response_type=code&scope=' + AppConfig.scope + '&redirect_uri=' + AppConfig.redirect_uri;
 
 @Component({
   selector: 'app-login',
@@ -20,35 +23,25 @@ const crypto = require('crypto');
 })
 export class LoginComponent implements OnInit {
   model: NgbDateStruct;
-  username: string;
-  password: string;
+  mstoken: string;
   unauthorized: boolean;
   loading: boolean;
   showAlertLogin: boolean;
   timeEntryArray: TimeEntry[];
-  userToken;
+
 
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.routeActiveService.setUserProject('');
     this.routeActiveService.setUserToken('');
     this.routeActiveService.setUserProfile('');
     this.unauthorized = false;
     this.showAlertLogin = false;
     this.loading = false;
-    this.username = '';
-    this.password = '';
+    this.mstoken = '';
     this.timeEntryArray = [];
-
-    storage.get('email', (error, data) => {
-      if (error) throw error;
-      const email = this.decrypt(data.email);
-      const password = this.decrypt(data.password);
-      this.username = email ? email : '' ;
-      this.password = password ? password : '';
-    });
   }
 
   toSync() {
@@ -56,28 +49,65 @@ export class LoginComponent implements OnInit {
     this.router.navigate(['synclogin']);
   }
   
-  loginPastel() {
+  async loginPastel() {
     this.unauthorized = false;
-    this.loading = true;
-    this.myDataService.getPastelToken(this.username, this.password, machineName, false).subscribe(token => {
-      if(token['warning']){
-        this.showAlertLogin = true;
-      } else {
-        this.routeActiveService.setUserToken(token);
-        this.getProfile(token);
-      }
-    }, e => {
-      // Incorrect username or password
-      if (e.statusText === 'Unauthorized') {
-        this.unauthorized = true;
-        this.loading = false;
-        console.log('Incorrect username or password');
-      }
+    const electron = require('electron');
+    const BrowserWindow = electron.remote.BrowserWindow;
+
+    let authenWin = new BrowserWindow({
+      width: 800,
+      height: 600
     });
+
+    authenWin.webContents.on('did-redirect-navigation', async function(event, url) {
+      if (url.indexOf("code=") >= 0) {
+        let params = url.split("code=");
+        let code_param = params[1].split("&session_state");
+        const getClientCredentials  = oauth.client(axios.create(), {
+          url: TOKEN_ENDPOINJT,
+          grant_type: 'authorization_code',
+          client_id: AppConfig.app_id,
+          redirect_uri: AppConfig.redirect_uri,
+          code: code_param[0],
+          scope: AppConfig.scope,
+        });
+        const auth = await getClientCredentials();
+        window.localStorage.setItem('mstoken', auth.access_token);
+        
+      }else {
+        alert("Something went wrong and we couldn't" +
+            'log you in using Office 365. Please try again.');
+      }
+      authenWin.close();
+    });
+    await authenWin.loadURL(AUTH_ENDPOINT);
+
+
+    authenWin.on('close', (e) => {
+      this.mstoken = window.localStorage.getItem('mstoken');
+      this.myDataService.getPastelToken365(this.mstoken, machineName, false).subscribe(token => {
+        if(token['warning']){
+          this.showAlertLogin = true;
+        } else {
+          this.routeActiveService.setUserToken(token);
+          this.getProfile(token);
+        }
+      }, e => {
+        // Incorrect username or password
+        if (e.statusText === 'Unauthorized') {
+          this.unauthorized = true;
+          this.loading = false;
+          console.log('Incorrect username or password');
+        }
+      });
+    });
+
   }
 
   confrimLogin(){
-    this.myDataService.getPastelToken(this.username, this.password, machineName, true).subscribe(token => {
+    // this.loginPastel();
+    this.mstoken = window.localStorage.getItem('mstoken');
+    this.myDataService.getPastelToken365(this.mstoken, machineName, true).subscribe(token => {
       this.routeActiveService.setUserToken(token);
       this.getProfile(token);
     })
@@ -91,12 +121,9 @@ export class LoginComponent implements OnInit {
   }
 
   getProfile(token) {
-    this.myDataService.getTitleName(this.username, this.password).subscribe(resp => {
+    this.myDataService.getTitleName365(this.mstoken).subscribe(resp => {
       this.routeActiveService.setUserProfile(resp);
       this.toSync();
-      const encryptedEmail = this.encrypt(this.username);
-      const encryptedPassword = this.encrypt(this.password);
-      storage.set('email',{email:encryptedEmail, password: encryptedPassword})
     }, e => {
       this.loading = false;
       console.log(e);
@@ -123,4 +150,5 @@ export class LoginComponent implements OnInit {
       decrypted += decipher.final('utf8');
       return decrypted;
   }
+
 }
