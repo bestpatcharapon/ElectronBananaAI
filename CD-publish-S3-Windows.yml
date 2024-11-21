@@ -15,6 +15,7 @@ stages:
 
           - script: |
               npm install --legacy-peer-deps
+              sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
             displayName: "Install dependencies"
 
           - task: CmdLine@2
@@ -36,6 +37,7 @@ stages:
           - script: |
               npm run build:prod
               npm run package
-              npm run publish 
               npm run make -- --platform=win32
+              npm run publish
             displayName: "Build Package Install"
+
