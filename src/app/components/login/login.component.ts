@@ -28,7 +28,8 @@ export class LoginComponent implements OnInit {
   loading: boolean;
   showAlertLogin: boolean;
   timeEntryArray: TimeEntry[];
-
+  email: string;
+  hasLocalEmail: boolean;
 
   constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
   }
@@ -38,10 +39,20 @@ export class LoginComponent implements OnInit {
     this.routeActiveService.setUserToken('');
     this.routeActiveService.setUserProfile('');
     this.unauthorized = false;
+    this.hasLocalEmail = false;
     this.showAlertLogin = false;
     this.loading = false;
     this.mstoken = '';
+    this.email = '';
     this.timeEntryArray = [];
+
+    window.localStorage.setItem('mstoken','');
+    const refresh_token = window.localStorage.getItem('refreshtoken');
+    if(refresh_token != undefined && refresh_token != "") {
+      // await this.autoLogin(refresh_token);
+      this.hasLocalEmail = true;
+      this.email = window.localStorage.getItem('email');
+    };
   }
 
   toSync() {
@@ -73,10 +84,13 @@ export class LoginComponent implements OnInit {
         });
         const auth = await getClientCredentials();
         window.localStorage.setItem('mstoken', auth.access_token);
+        window.localStorage.setItem('refreshtoken', auth.refresh_token);
         
       }else {
         alert("Something went wrong and we couldn't" +
             'log you in using Office 365. Please try again.');
+
+        this.logoutService.logout();
       }
       authenWin.close();
     });
@@ -104,7 +118,21 @@ export class LoginComponent implements OnInit {
 
   }
 
-  confrimLogin(){
+  async autoLogin365() {
+    const refresh_token = window.localStorage.getItem('refreshtoken');
+    const getClientCredentials  = oauth.client(axios.create(), {
+      url: TOKEN_ENDPOINJT,
+      grant_type: 'refresh_token',
+      client_id: AppConfig.app_id,
+      redirect_uri: AppConfig.redirect_uri,
+      refresh_token: refresh_token
+    });
+    const auth = await getClientCredentials();
+    window.localStorage.setItem('mstoken', auth.access_token);
+    this.confirmLogin();
+  }
+
+  confirmLogin(){
     // this.loginPastel();
     this.mstoken = window.localStorage.getItem('mstoken');
     this.myDataService.getPastelToken365(this.mstoken, machineName, true).subscribe(token => {
@@ -123,6 +151,7 @@ export class LoginComponent implements OnInit {
   getProfile(token) {
     this.myDataService.getTitleName365(this.mstoken).subscribe(resp => {
       this.routeActiveService.setUserProfile(resp);
+      window.localStorage.setItem('email', this.routeActiveService.userProfile.value.email);
       this.toSync();
     }, e => {
       this.loading = false;
