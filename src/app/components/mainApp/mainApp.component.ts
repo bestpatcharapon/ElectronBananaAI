@@ -39,6 +39,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_th;
   isEditTask;
   isToday: boolean;
+  isAlertYesterday: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
@@ -129,6 +130,13 @@ export class MainAppComponent implements OnInit {
     this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
+
+    const yesterday_noti = window.localStorage.getItem(this.currDate.format('YYYYMMDD'));
+    if(yesterday_noti != undefined && yesterday_noti != "") {
+      this.isAlertYesterday = true;
+    }else{
+      this.isAlertYesterday = false;
+    }
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -347,7 +355,10 @@ export class MainAppComponent implements OnInit {
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
     
-    if (this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
+    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
+      this.isAlertYesterday = true;
+      let today = moment(new Date());
+      window.localStorage.setItem(today.format('YYYYMMDD'),"true");
       alert("Don't forget to clock your timesheet!");
     }
   }
