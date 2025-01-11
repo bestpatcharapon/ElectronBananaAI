@@ -359,6 +359,7 @@ export class MainAppComponent implements OnInit {
       this.isAlertYesterday = true;
       let today = moment(new Date());
       window.localStorage.setItem(today.format('YYYYMMDD'),"true");
+      window.localStorage.removeItem(moment(today.add(-1, 'days')).format('YYYYMMDD'));
       alert("Don't forget to clock your timesheet!");
     }
   }
