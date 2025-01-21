@@ -1,0 +1,43 @@
+trigger:
+  - none
+
+pool: SandclockAgent
+
+stages:
+  - stage: Build
+    jobs:
+      - job:
+        steps:
+          - task: UseNode@1
+            inputs: 
+              version: '16.x'
+            displayName: "Install Node"
+
+          - script: |
+              npm install --legacy-peer-deps
+              sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
+            displayName: "Install dependencies"
+
+          - task: CmdLine@2
+            inputs:
+              script: |
+                dir_path="file:///Z:$(System.DefaultWorkingDirectory)"
+                sed -i -e "/name: '@electron-forge\\/maker-squirrel',/ {
+                  N
+                  N
+                  N
+                  N
+                  s|iconUrl: '/src/assets/img/Sandclock.ico'|iconUrl: '${dir_path}/src/assets/img/Sandclock.ico'|
+                  N
+                  s|SetupIcon: '/src/assets/img/Sandclock.ico'|SetupIcon: '${dir_path}/src/assets/img/Sandclock.ico'|
+                }" "$(System.DefaultWorkingDirectory)/forge.config.window.js"
+                cp "$(System.DefaultWorkingDirectory)/forge.config.window.js" "$(System.DefaultWorkingDirectory)/forge.config.js"
+            displayName: "Set Environment"
+
+          - script: |
+              npm run build:prod
+              npm run package
+              npm run make -- --platform=win32
+              npm run publish
+            displayName: "Build Package Install"
+
