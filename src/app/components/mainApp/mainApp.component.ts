@@ -13,6 +13,7 @@ import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bo
 const { remote } = require( "electron" );
 
 const os = require('os');
+const syncTime = 60000; // millisecond = 1 minute
 
 @Component({
   selector: 'app-home',
@@ -39,6 +40,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_th;
   isEditTask;
   isToday: boolean;
+  isAlertYesterday: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
@@ -57,6 +59,7 @@ export class MainAppComponent implements OnInit {
   selectProject: any;
   deleteTaskId;
   projectName;
+  alertStandupProject: String[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
@@ -129,6 +132,18 @@ export class MainAppComponent implements OnInit {
     this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
+    this.alertStandupProject = [];
+
+    const yesterday_noti = window.localStorage.getItem(this.currDate.format('YYYYMMDD'));
+    if(yesterday_noti != undefined && yesterday_noti != "") {
+      this.isAlertYesterday = true;
+    }else{
+      this.isAlertYesterday = false;
+    }
+
+    setInterval(() => {
+      this.standupInYesterday();
+    }, syncTime)
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -347,9 +362,28 @@ export class MainAppComponent implements OnInit {
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
     
-    if (this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
-      alert('Please report yesterday task!');
+    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
+      this.isAlertYesterday = true;
+      let today = moment(new Date());
+      window.localStorage.setItem(today.format('YYYYMMDD'),"true");
+      window.localStorage.removeItem(moment(today.add(-1, 'days')).format('YYYYMMDD'));
+      alert("Don't forget to clock your timesheet!");
     }
+  }
+
+  standupInYesterday(){
+    const today = moment(new Date());
+    this.standupArray.forEach(standup => {
+      if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
+        let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date.format('YYYY-MM-DD') === today.format('YYYY-MM-DD'));
+        reports.forEach(report => {
+          if (report.note == undefined) {
+            alert('Please input standup report for project: ' + standup.name);
+            this.alertStandupProject.push(standup.id);
+          }
+        });
+      }
+    });
   }
 
   calculateMinuteToHours(time) {

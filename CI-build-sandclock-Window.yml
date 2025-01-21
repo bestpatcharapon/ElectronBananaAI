@@ -8,34 +8,36 @@ stages:
     jobs:
       - job:
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: "12.x"
+          - task: UseNode@1
+            inputs: 
+              version: '16.x'
             displayName: "Install Node"
 
           - script: |
-              npm install
+              npm install --legacy-peer-deps
             displayName: "Install dependencies"
 
-          - script: |
-              dir_path="file:///Z:$(System.DefaultWorkingDirectory)"
-              sed -i -e "/name: '@electron-forge\\/maker-squirrel',/ {
-                N
-                N
-                N
-                N
-                s|iconUrl: '/src/assets/img/Sandclock.ico'|iconUrl: '${dir_path}/src/assets/img/Sandclock.ico'|
-                N
-                s|SetupIcon: '/src/assets/img/Sandclock.ico'|SetupIcon: '${dir_path}/src/assets/img/Sandclock.ico'|
-              }" "$(System.DefaultWorkingDirectory)/forge.config.window.js"
-              cp "$(System.DefaultWorkingDirectory)/forge.config.window.js" "$(System.DefaultWorkingDirectory)/forge.config.js"
-            displayName: "set config"
+          - task: CmdLine@2
+            inputs:
+              script: |
+                dir_path="file:///Z:$(System.DefaultWorkingDirectory)"
+                sed -i -e "/name: '@electron-forge\\/maker-squirrel',/ {
+                  N
+                  N
+                  N
+                  N
+                  s|iconUrl: '/src/assets/img/Sandclock.ico'|iconUrl: '${dir_path}/src/assets/img/Sandclock.ico'|
+                  N
+                  s|SetupIcon: '/src/assets/img/Sandclock.ico'|SetupIcon: '${dir_path}/src/assets/img/Sandclock.ico'|
+                }" "$(System.DefaultWorkingDirectory)/forge.config.window.js"
+                cp "$(System.DefaultWorkingDirectory)/forge.config.window.js" "$(System.DefaultWorkingDirectory)/forge.config.js"
+            displayName: "Set Environment"
 
           - script: |
               npm run build:prod
               npm run package 
               npm run make -- --platform=win32
-            displayName: "Build Sandclock window"
+            displayName: "Build Package Install"
 
   - stage: Publish_Artifacts
     jobs:
@@ -46,11 +48,11 @@ stages:
               SourceFolder: "$(System.DefaultWorkingDirectory)"
               Contents: "**/out/make/**/*.exe"
               TargetFolder: "$(Build.ArtifactStagingDirectory)"
-            displayName: "Copy File window"
+            displayName: "Copy File Package Install"
 
           - task: PublishPipelineArtifact@1
             inputs:
               artifactName: "Package-Installer-Sandclock"
               targetPath: "$(Build.ArtifactStagingDirectory)"
               publishLocation: "pipeline"
-            displayName: "Publish npm artifact"
+            displayName: "Publish NPM Artifact"

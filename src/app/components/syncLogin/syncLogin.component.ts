@@ -110,13 +110,13 @@ export class SyncLoginComponent implements OnInit {
     storage.setSync('holiday', holidayArray);
     storage.setSync('leave', leaveArray);
 
-    await this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
+    await this.myDataService.syncStandupToPastel(token).subscribe(resp => {
+      this.saveSyncToStorage(resp, false);
+
+      this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName)
       .subscribe(resp => {
         this.saveSyncToStorage(resp, true);
       });
-
-      await this.myDataService.syncStandupToPastel(token).subscribe(resp => {
-      this.saveSyncToStorage(resp, false);
     });
   }
 
@@ -131,6 +131,8 @@ export class SyncLoginComponent implements OnInit {
             task_id: time_entry.task_id, machine_name: time_entry.machine_name});
         });
       });
+      
+      this.toMainApp();
     }else {
       resp.forEach( (index) => {
         const day = moment(index.count_date).format('YYYYMMDD');
@@ -147,6 +149,5 @@ export class SyncLoginComponent implements OnInit {
           });
       });
     }
-    this.toMainApp();
   }
 }

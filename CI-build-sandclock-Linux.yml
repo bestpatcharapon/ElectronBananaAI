@@ -10,13 +10,12 @@ stages:
     steps:
     - task: UseNode@1
       inputs: 
-        version: '12.x'
+        version: '16.x'
       displayName: 'Install Node'
 
     - script: |
-        npm install
-        sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
-      displayName: 'Modify webpack configuration to disable cache'
+        npm uninstall appdmg
+      displayName: 'Remove appdmg package'
         
     - script: |
         npm run build:prod

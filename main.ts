@@ -36,6 +36,8 @@ function createWindow() {
     fullscreen: false,
     webPreferences: {
       nodeIntegration: true,
+      // contextIsolation: true,
+      enableRemoteModule: true
     },
   });
 
@@ -76,8 +78,8 @@ function createWindow() {
         message: "Are you sure to quit application?"
       }
 
-      dialog.showMessageBox(dialogOpts, (response) => {
-        if (response === 0) win.webContents.send('app-close');
+      dialog.showMessageBox(null, dialogOpts).then((response) => {
+        if (response.response === 0) win.webContents.send('app-close');
       })
     }
   });
@@ -192,25 +194,24 @@ function getSettingIdleTime() {
 
     if (status) {
       idleLoop = setInterval(() => {
-        powerMonitor.querySystemIdleTime((idleTime) => {
-          if (resumeStatus) {
-            global['countIdleTime'] = lockScreenIdleTime; // use global variable in main process
+        let idleTime = powerMonitor.getSystemIdleTime()
+        if (resumeStatus) {
+          global['countIdleTime'] = lockScreenIdleTime; // use global variable in main process
+          global['idleStatus'] = true;
+          idletime = 0;
+          resumeStatus = false;
+        } else {
+          if (idleTime > idleTimeLimited) {
+            idletime = idleTime;
+          } else if (idleTime === 0 && idletime != 0) {
+            global['countIdleTime'] = idletime; // use global variable in main process
             global['idleStatus'] = true;
-            idletime = 0;
-            resumeStatus = false;
+            idletime = idleTime;
           } else {
-            if (idleTime > idleTimeLimited) {
-              idletime = idleTime;
-            } else if (idleTime === 0 && idletime != 0) {
-              global['countIdleTime'] = idletime; // use global variable in main process
-              global['idleStatus'] = true;
-              idletime = idleTime;
-            } else {
-              global['idleStatus'] = false;
-              idletime = 0;
-            }
+            global['idleStatus'] = false;
+            idletime = 0;
           }
-        });
+        }
       }, 1000);
     }
   });
@@ -263,8 +264,8 @@ try {
       detail: 'A new version has been downloaded. Restart the application to apply the updates.'
     }
 
-    dialog.showMessageBox(dialogOpts, (response) => {
-      if (response === 0) autoUpdater.quitAndInstall()
+    dialog.showMessageBox(null, dialogOpts).then((response) => {
+      if (response.response === 0) autoUpdater.quitAndInstall()
     })
   })
 
