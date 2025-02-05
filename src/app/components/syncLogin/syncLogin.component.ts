@@ -135,7 +135,6 @@ export class SyncLoginComponent implements OnInit {
       this.toMainApp();
     }else {
       resp.forEach( (index) => {
-        const day = moment(index.count_date).format('YYYYMMDD');
         storage.setSync("standup_project_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
           ,end_date: index.standup_config.end_date, start_time: index.standup_config.start_time, repeat_monday: index.standup_config.repeat_monday
           , repeat_tuesday: index.standup_config.repeat_tuesday, repeat_wednesday: index.standup_config.repeat_wednesday

@@ -205,7 +205,7 @@ export class MainAppComponent implements OnInit {
   
         if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
           if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
-           this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
+           this.standupReportArray.filter(it => it.project_id == standup.id).length == 0) {
             
             const createStandupReport = new StandupReportarray();
             createStandupReport.standup_date = this.currDate;
@@ -324,7 +324,7 @@ export class MainAppComponent implements OnInit {
 
       if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
         if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
-          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
+          this.standupReportArray.filter(it => it.project_id == standup.id).length == 0) {
           const createStandupReport = new StandupReportarray();
           createStandupReport.standup_date = this.currDate;
           createStandupReport.project_id = standup.id;
