@@ -125,7 +125,7 @@ export class SyncLoginComponent implements OnInit {
       resp.forEach( (index) => {
         const day = moment(index.count_date).format('YYYYMMDD');
         storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
+          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT});
         index.time_entries.forEach( (time_entry) => {
           storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
             task_id: time_entry.task_id, machine_name: time_entry.machine_name});

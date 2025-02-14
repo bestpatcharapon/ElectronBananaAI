@@ -404,7 +404,7 @@ export class MainAppComponent implements OnInit {
   saveDataToStorage(taskData) {
     const token = this.routeActiveService.userToken.value;
     const machineName = os.hostname();
-    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId,
+    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId, is_OT: taskData.is_OT,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
 
     storage.setSync(taskData.id, saveTask);

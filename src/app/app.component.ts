@@ -139,6 +139,7 @@ export class AppComponent {
             createTask.user_id = data[key].user_id;
             createTask.category_id = data[key].category_id;
             createTask.count_date = data[key].count_date;
+            createTask.is_OT = data[key].is_OT;
             createTask.duration_in_minutes = data[key].duration_in_minutes; // second
             taskArray.push(createTask);
           } else if (data[key].started_at && data[key].stopped_at) { // if data is TimeEntry and stopped_at !== null

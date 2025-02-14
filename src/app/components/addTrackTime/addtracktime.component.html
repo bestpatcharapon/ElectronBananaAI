@@ -32,6 +32,13 @@
               </div>
             </div>
 
+            <div class="row">
+              <div class="col-8 task">
+                <input name="is_OT" class="check_detect" type="checkbox" [(ngModel)]="is_OT">
+                <span>OT</span>
+              </div>
+            </div>
+
             <span>Project</span>
             <select class="select" name="projectName" [(ngModel)]="projectName" required (change)="getCategoryOfProject()">
               <option *ngFor="let myData of projectArray" 

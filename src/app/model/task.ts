@@ -5,4 +5,6 @@ export class Task {
   category_id: number;
   count_date: any;
   duration_in_minutes: number;
+  is_OT: boolean;
+
 }
