@@ -14,6 +14,7 @@ const { remote } = require( "electron" );
 
 const os = require('os');
 const syncTime = 60000; // millisecond = 1 minute
+const NOTIFICATION_TITLE = 'Sandclock'
 
 @Component({
   selector: 'app-home',
@@ -144,6 +145,7 @@ export class MainAppComponent implements OnInit {
     setInterval(() => {
       this.standupInYesterday();
     }, syncTime)
+
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -336,6 +338,7 @@ export class MainAppComponent implements OnInit {
   }
 
   taskInYesterday() {
+
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
     let isholiday = true;
@@ -367,7 +370,8 @@ export class MainAppComponent implements OnInit {
       let today = moment(new Date());
       window.localStorage.setItem(today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      alert("Don't forget to clock your timesheet!");
+      
+      new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
   }
 
@@ -378,7 +382,7 @@ export class MainAppComponent implements OnInit {
         let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date.format('YYYY-MM-DD') === today.format('YYYY-MM-DD'));
         reports.forEach(report => {
           if (report.note == undefined) {
-            alert('Please input standup report for project: ' + standup.name);
+            new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standup.name }).onclick = () => { window.focus(); }
             this.alertStandupProject.push(standup.id);
           }
         });
