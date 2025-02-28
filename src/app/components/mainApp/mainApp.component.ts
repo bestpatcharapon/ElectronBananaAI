@@ -223,6 +223,9 @@ export class MainAppComponent implements OnInit {
         }
       });
     });
+    
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
+    
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
@@ -344,6 +347,7 @@ export class MainAppComponent implements OnInit {
         }
       }
     });
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
   }
 
   taskInYesterday() {

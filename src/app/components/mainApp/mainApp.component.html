@@ -66,14 +66,23 @@
           </div>
         </div>
         <div *ngFor="let myData of todayStandupArray">
-          <div class="col-12 project bg-main standup_row standup_btn">
-            <div class="row" (click)="toEditStandup(myData)">
+          <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
+            <div class="row">
               <div class="col-10 project_colum standup_btn">
                 <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
               </div>
               <div class="col-1">
-                <i [hidden]="myData.id != null" class="fal fa-paper-plane"></i>
-                <i [hidden]="myData.id == null" class="fal fa-search"></i>
+                <i class="fal fa-paper-plane"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
+            <div class="row">
+              <div class="col-10 project_colum standup_btn">
+                <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+              </div>
+              <div class="col-1">
+                <i class="fal fa-search"></i>
               </div>
             </div>
           </div>
