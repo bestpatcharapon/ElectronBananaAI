@@ -59,10 +59,10 @@
             
             <div class="row">
               <div class="col-4">
-                <button class="btn_start" type="submit" [disabled]="!addStandingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
+                <button class="btn_start" type="submit" [hidden]="this.editTask[0]" [disabled]="!addStandingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
               </div>
               <div class="col-4">
-                <button class="btn_start" (click)="addNewTask()" >Skip</button>
+                <button class="btn_start" [hidden]="this.editTask[0]" (click)="addNewTask()" >Skip</button>
               </div>
               <div class="col-4">
                 <button class="btn_start" (click)="closeStanding()">Cancel</button>

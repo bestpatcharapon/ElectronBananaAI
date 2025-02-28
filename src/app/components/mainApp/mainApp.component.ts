@@ -214,11 +214,15 @@ export class MainAppComponent implements OnInit {
             createStandupReport.project_id = standup.id;
             createStandupReport.standupConfig = standup;
             this.todayStandupArray.push(createStandupReport);
+          } else if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.standupReportArray.filter(it => it.project_id == standup.id).length != 0 &&
+            this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD')) {
+            const createStandupReport = this.standupReportArray.filter(it => it.project_id == standup.id)[0];
+            createStandupReport.standup_date = this.currDate;
+            this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id)[0]);
           }
         }
       });
     });
-
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
@@ -332,6 +336,11 @@ export class MainAppComponent implements OnInit {
           createStandupReport.project_id = standup.id;
           createStandupReport.standupConfig = standup;
           this.todayStandupArray.push(createStandupReport);
+        }else if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.standupReportArray.filter(it => it.project_id == standup.id).length != 0 && 
+          this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD')) {
+          const createStandupReport = this.standupReportArray.filter(it => it.project_id == standup.id)[0];
+          createStandupReport.standup_date = this.currDate;
+          this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id)[0]);
         }
       }
     });

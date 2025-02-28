@@ -72,7 +72,8 @@
                 <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
               </div>
               <div class="col-1">
-                <i class="fal fa-paper-plane"></i>
+                <i [hidden]="myData.id != null" class="fal fa-paper-plane"></i>
+                <i [hidden]="myData.id == null" class="fal fa-search"></i>
               </div>
             </div>
           </div>
