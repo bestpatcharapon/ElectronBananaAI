@@ -64,6 +64,7 @@ export class AddStandupComponent implements OnInit {
     this.today_task = "";
     this.yesterday_task = "";
     this.note = "";
+
   }
 
   setProjectSelected() {
@@ -85,6 +86,19 @@ export class AddStandupComponent implements OnInit {
         this.projectName = select_project[0].name;
         this.projectId = select_project[0].id;
       }
+
+      this.todayArray.forEach( (task) => {
+        if (task.project == this.projectName) {
+          this.today_task += "- " + task.task + "\n" 
+        }
+      });
+      
+      this.yesterdayArray.forEach( (task) => {
+        if (task.project == this.projectName) {
+          this.yesterday_task += "- " + task.task + "\n" 
+        }
+      });
+
     }else {
       const general_project = this.projectArray.filter(it => it.name === 'General');
       if (general_project.length !== 0) {

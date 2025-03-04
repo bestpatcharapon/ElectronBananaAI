@@ -14,6 +14,7 @@ export class ShareComponent implements OnInit {
   displayDate;
   taskArray;
   projectArray;
+  loading: boolean;
 
   constructor(private routeActiveService: RouteActiveService) {
     this.routeActiveService.userProject.subscribe(resp => {
@@ -26,6 +27,7 @@ export class ShareComponent implements OnInit {
     this.displayDate = this.date.format('DD MMMM YYYY');
     this.taskArray = '';
     this.getTaskToDisplay();
+    this.loading = true;
   }
 
   toMainScreen() {
@@ -78,5 +80,6 @@ export class ShareComponent implements OnInit {
     const time = this.calculateMinuteToDisplay(data.duration_in_minutes);
     this.taskArray += ' Task on [ ' + this.displayDate + '] \n';
     this.taskArray += '- [' + project + '] ' + task + ' : ' + time + ' \n';
+    this.loading = false;
   }
 }

@@ -193,6 +193,10 @@ export class AddTrackTimeComponent implements OnInit {
       ot = false;
     }
 
+    if(this.is_OT == true && !this.taskName.startsWith("[OT] ")) {
+      this.taskName = "[OT] " + this.taskName;
+    }
+
     let sendObject;
     let task = { id: '', name: this.taskName, user_id: userId,
       category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute(), is_OT: ot
