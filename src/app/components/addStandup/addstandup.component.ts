@@ -74,10 +74,11 @@ export class AddStandupComponent implements OnInit {
         this.projectName = select_project[0].name;
         this.projectId = select_project[0].id;
       }
+
       storage.get("standup_report_" + this.editTask[1], (error, data) => {
         this.today_task = data.today_task;
         this.yesterday_task = data.yesterday_task;
-        this.note = data.yesterday_task;
+        this.note = data.note;
       });
 
     }else if (!this.editTask[0] && this.editTask[2] != null) {

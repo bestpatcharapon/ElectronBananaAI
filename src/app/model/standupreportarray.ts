@@ -5,7 +5,7 @@ export class StandupReportarray {
   note: string;
   yesterday_task: string;
   today_task: string;
-  standup_date: any;
+  standup_date: string;
   id: any;
   userId: number;
   project_id: number;
