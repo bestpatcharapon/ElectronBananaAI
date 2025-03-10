@@ -22,7 +22,7 @@
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>
-                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <small *ngIf="taskNameInput.touched || !addTrackingForm.form.valid" [hidden]="!taskNameInput.hasError('required')">is required*</small>
                 <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required autofocus>
                 </textarea> 
               </div>
