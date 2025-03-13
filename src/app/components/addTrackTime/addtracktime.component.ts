@@ -33,6 +33,7 @@ export class AddTrackTimeComponent implements OnInit {
   btnStartName;
   showCalendar: boolean;
   titlePage;
+  is_OT: boolean;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar, private logoutService:LogoutServiceService) {
@@ -77,8 +78,10 @@ export class AddTrackTimeComponent implements OnInit {
       this.projectName = this.getProjectFromCategory(data.category_id);
       this.categoryId = data.category_id;
       this.taskName = data.name;
+      this.is_OT = data.is_OT;
       this.projectTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
       this.getCategoryOfProject();
+
     });
   }
 
@@ -158,6 +161,7 @@ export class AddTrackTimeComponent implements OnInit {
     this.projectName = null;
     this.categoryId = null;
     this.projectTime = null;
+    this.is_OT = null;
   }
 
   calculateTimeToMinute() {
@@ -182,9 +186,20 @@ export class AddTrackTimeComponent implements OnInit {
   addNewTask (){
     const token = this.routeActiveService.userToken.value;
     const userId = this.routeActiveService.userProfile.value.id;
+
+    let ot = this.is_OT;
+    if (this.is_OT == undefined)
+    {
+      ot = false;
+    }
+
+    if(this.is_OT == true && !this.taskName.startsWith("[OT] ")) {
+      this.taskName = "[OT] " + this.taskName;
+    }
+
     let sendObject;
     let task = { id: '', name: this.taskName, user_id: userId,
-      category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute()
+      category_id: this.categoryId, count_date: this.saveDate, duration_in_minutes: this.calculateTimeToMinute(), is_OT: ot
     }
     if (this.editTask[0]) {
       const taskId =  this.editTask[1]

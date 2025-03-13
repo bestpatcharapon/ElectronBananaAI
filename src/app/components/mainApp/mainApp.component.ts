@@ -14,6 +14,7 @@ const { remote } = require( "electron" );
 
 const os = require('os');
 const syncTime = 60000; // millisecond = 1 minute
+const NOTIFICATION_TITLE = 'Sandclock'
 
 @Component({
   selector: 'app-home',
@@ -144,6 +145,7 @@ export class MainAppComponent implements OnInit {
     setInterval(() => {
       this.standupInYesterday();
     }, syncTime)
+
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -193,30 +195,40 @@ export class MainAppComponent implements OnInit {
   }
 
   finishStandup(standup_id) {
-    const today = moment(new Date());
-    this.todayStandupArray = [];
 
-    storage.get("standup_report_" + standup_id, (error, data) => {
-      this.pushToStandupReportArray(data);
-
-      this.standupArray.forEach(standup => {
-        var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
-        var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+    if (standup_id != undefined) {
+      const today = moment(new Date());
+      this.todayStandupArray = [];
   
-        if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
-          if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
-           this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
-            
-            const createStandupReport = new StandupReportarray();
-            createStandupReport.standup_date = this.currDate;
-            createStandupReport.project_id = standup.id;
-            createStandupReport.standupConfig = standup;
-            this.todayStandupArray.push(createStandupReport);
-          }
+      storage.get("standup_report_" + standup_id, (error, data) => {
+        if(data.standup_date instanceof Date) {
+          data.standup_date = data.standup_date.format('YYYY-MM-DD')
         }
+        this.pushToStandupReportArray(data);
+  
+        this.standupArray.forEach(standup => {
+          var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+          var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+          if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+            if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+              this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0) {
+              const createStandupReport = new StandupReportarray();
+              createStandupReport.standup_date = this.currDate.format('YYYY-MM-DD');
+              createStandupReport.project_id = standup.id;
+              createStandupReport.standupConfig = standup;
+              this.todayStandupArray.push(createStandupReport);
+            }else if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && 
+              this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length != 0) {
+              this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
+            }
+          }
       });
-    });
+      });
 
+    }
+    
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
+    
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
@@ -323,19 +335,25 @@ export class MainAppComponent implements OnInit {
       var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
 
       if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
-        if (this.todayStandupArray.filter(it => it.project_id == standup.id).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
-          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date === this.currDate.format('YYYY-MM-DD')).length == 0) {
+        
+        if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0) {
           const createStandupReport = new StandupReportarray();
-          createStandupReport.standup_date = this.currDate;
+          createStandupReport.standup_date = this.currDate.format('YYYY-MM-DD');
           createStandupReport.project_id = standup.id;
           createStandupReport.standupConfig = standup;
           this.todayStandupArray.push(createStandupReport);
+        }else if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && 
+          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length != 0) {
+          this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
         }
       }
     });
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
   }
 
   taskInYesterday() {
+
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
     let isholiday = true;
@@ -354,7 +372,6 @@ export class MainAppComponent implements OnInit {
     this.displayYesterday_day = currDate.format('dddd');
     this.displayYesterday_th = currDate.format('DD MMMM YYYY');
     if (!this.workarray) { this.workarray = []; }
-    if (!this.standupReportArray) { this.standupReportArray = []; }
     this.yesterdayArray = this.workarray.filter(it => it.date === currDate.format('YYYYMMDD') && it.active === false);
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
@@ -367,7 +384,8 @@ export class MainAppComponent implements OnInit {
       let today = moment(new Date());
       window.localStorage.setItem(today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      alert("Don't forget to clock your timesheet!");
+      
+      new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
   }
 
@@ -375,10 +393,10 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     this.standupArray.forEach(standup => {
       if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
-        let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date.format('YYYY-MM-DD') === today.format('YYYY-MM-DD'));
+        let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
         reports.forEach(report => {
           if (report.note == undefined) {
-            alert('Please input standup report for project: ' + standup.name);
+            new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standup.name }).onclick = () => { window.focus(); }
             this.alertStandupProject.push(standup.id);
           }
         });
@@ -404,7 +422,7 @@ export class MainAppComponent implements OnInit {
   saveDataToStorage(taskData) {
     const token = this.routeActiveService.userToken.value;
     const machineName = os.hostname();
-    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId,
+    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId, is_OT: taskData.is_OT,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
 
     storage.setSync(taskData.id, saveTask);

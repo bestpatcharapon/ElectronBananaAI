@@ -53,8 +53,8 @@ export class AddStandupComponent implements OnInit {
     this.setInputField();
     this.displayDate = this.currDate.format('DD MMMM YYYY');
     if (this.editTask[0]) {
-      this.btnStartName = 'Send';
-      this.titlePage = 'Edit Standup';
+      this.btnStartName = 'Close';
+      this.titlePage = 'View Standup';
     } else {
       this.btnStartName = 'Send';
       this.titlePage = 'Add Standup';
@@ -64,15 +64,42 @@ export class AddStandupComponent implements OnInit {
     this.today_task = "";
     this.yesterday_task = "";
     this.note = "";
+
   }
 
   setProjectSelected() {
-    if (this.editTask && this.editTask.length > 2) {
+    if (this.editTask[0]) {
       const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
       if (select_project.length !== 0) {
         this.projectName = select_project[0].name;
         this.projectId = select_project[0].id;
       }
+
+      storage.get("standup_report_" + this.editTask[1], (error, data) => {
+        this.today_task = data.today_task;
+        this.yesterday_task = data.yesterday_task;
+        this.note = data.note;
+      });
+
+    }else if (!this.editTask[0] && this.editTask[2] != null) {
+      const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
+      if (select_project.length !== 0) {
+        this.projectName = select_project[0].name;
+        this.projectId = select_project[0].id;
+      }
+
+      this.todayArray.forEach( (task) => {
+        if (task.project == this.projectName) {
+          this.today_task += "- " + task.task + "\n" 
+        }
+      });
+      
+      this.yesterdayArray.forEach( (task) => {
+        if (task.project == this.projectName) {
+          this.yesterday_task += "- " + task.task + "\n" 
+        }
+      });
+
     }else {
       const general_project = this.projectArray.filter(it => it.name === 'General');
       if (general_project.length !== 0) {
@@ -81,17 +108,6 @@ export class AddStandupComponent implements OnInit {
       }
     }
 
-    this.todayArray.forEach( (task) => {
-      if (task.project == this.projectName) {
-        this.today_task += "-" + task.task + "\n" 
-      }
-    });
-    
-    this.yesterdayArray.forEach( (task) => {
-      if (task.project == this.projectName) {
-        this.yesterday_task += "-" + task.task + "\n" 
-      }
-    });
   }
 
   getProjectFromPastel() {
@@ -99,9 +115,8 @@ export class AddStandupComponent implements OnInit {
     this.myDataService.getProjectAndCategory(token).subscribe(resp => {
       this.projectArray = resp;
       this.projectArray.sort((n, m) => (n.name > m.name ? 1 : -1));
-      if (!this.editTask[0]) {
-        this.setProjectSelected();
-      }
+      this.setProjectSelected();
+
       this.routeActiveService.setUserProject(resp);
     }, e => {
       console.log(e);
