@@ -35,6 +35,7 @@ export class AddStandupComponent implements OnInit {
   categoryArray: any;
   btnStartName;
   showCalendar: boolean;
+  include_all: boolean;
   titlePage;
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
@@ -64,7 +65,7 @@ export class AddStandupComponent implements OnInit {
     this.today_task = "";
     this.yesterday_task = "";
     this.note = "";
-
+    this.include_all = false;
   }
 
   setProjectSelected() {
@@ -108,6 +109,33 @@ export class AddStandupComponent implements OnInit {
       }
     }
 
+  }
+
+  include_all_check(e) {
+    if(e.target.checked  && (!this.editTask[0] && this.editTask[2] != null)) {
+      const select_project = this.projectArray.filter(it => it.id === this.editTask[2]);
+      this.today_task = "";
+      this.yesterday_task = "";
+
+      if (select_project.length !== 0) {
+        this.projectName = select_project[0].name;
+        this.projectId = select_project[0].id;
+      }
+
+      this.todayArray.forEach( (task) => {
+          this.today_task += "- " + task.task + "\n" 
+      });
+      
+      this.yesterdayArray.forEach( (task) => {
+          this.yesterday_task += "- " + task.task + "\n" 
+      });
+
+    }else{
+      this.today_task = "";
+      this.yesterday_task = "";
+      this.note = "";
+      this.setProjectSelected();
+    }
   }
 
   getProjectFromPastel() {

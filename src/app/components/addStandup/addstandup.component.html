@@ -31,6 +31,14 @@
 
             <div class="row">
               <div class="col-12 task">
+                <input name="include_all" class="check_detect" type="checkbox" [(ngModel)]="include_all" (click)="include_all_check($event)">
+                <span>Include all projects</span>
+              </div>
+              <br />
+            </div>
+
+            <div class="row">
+              <div class="col-12 task">
                 <span>What did you do yesterday?</span>
                 <small *ngIf="yesterday_taskInput.touched || !addStandingForm.form.valid" [hidden]="!yesterday_taskInput.hasError('required')">is required*</small>
                 <textarea class="task_area" type="text" name="yesterday_taskInput" [(ngModel)]="yesterday_task" #yesterday_taskInput="ngModel" required autofocus>
