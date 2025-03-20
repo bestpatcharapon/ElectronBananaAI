@@ -23,8 +23,8 @@ module.exports = {
         name: 'sandclock',
         exe: 'sandclock.exe',
         setupExe: 'sandclock_Setup.exe',
-        outputDirectory: path.resolve(__dirname, 'out/make'), // ✅ กำหนด output
-        setupIcon: path.resolve(__dirname, 'src/assets/img/Sandclock.ico'), // ✅ ใช้ absolute path
+        outputDirectory: path.resolve(__dirname, 'out/make'), 
+        setupIcon: path.resolve(__dirname, 'src/assets/img/Sandclock.ico'),
       }
     },
     {

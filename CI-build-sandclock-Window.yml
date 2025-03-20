@@ -45,7 +45,6 @@ stages:
               dir /s /b "$(System.DefaultWorkingDirectory)/out/make"
             displayName: "🔍 Debug: Check Output Files"
 
-          # ✅ ใช้ PublishPipelineArtifact เพื่อแชร์ไฟล์ไปยัง Stage อื่น
           - task: PublishPipelineArtifact@1
             inputs:
               artifactName: "Package-Installer-Sandclock"
