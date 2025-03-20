@@ -1,58 +1,53 @@
 trigger:
   - none
 
-pool: SandclockAgent
+pool:
+  vmImage: 'windows-latest'
 
 stages:
-  - stage: Build
+  - stage: Build_And_Publish
     jobs:
       - job:
         steps:
           - task: UseNode@1
             inputs: 
-              version: '16.x'
+              version: "16.x"
             displayName: "Install Node"
+
+          - script: |
+              echo "Removing appdmg (macOS only)..."
+              npm uninstall appdmg || true
+              rmdir /s /q node_modules
+              del package-lock.json
+            displayName: "Remove macOS dependencies"
 
           - script: |
               npm install --legacy-peer-deps
             displayName: "Install dependencies"
 
-          - task: CmdLine@2
-            inputs:
-              script: |
-                dir_path="file:///Z:$(System.DefaultWorkingDirectory)"
-                sed -i -e "/name: '@electron-forge\\/maker-squirrel',/ {
-                  N
-                  N
-                  N
-                  N
-                  s|iconUrl: '/src/assets/img/Sandclock.ico'|iconUrl: '${dir_path}/src/assets/img/Sandclock.ico'|
-                  N
-                  s|SetupIcon: '/src/assets/img/Sandclock.ico'|SetupIcon: '${dir_path}/src/assets/img/Sandclock.ico'|
-                }" "$(System.DefaultWorkingDirectory)/forge.config.window.js"
-                cp "$(System.DefaultWorkingDirectory)/forge.config.window.js" "$(System.DefaultWorkingDirectory)/forge.config.js"
-            displayName: "Set Environment"
+          - script: |
+              echo "Step 1: Building Production Assets..."
+              npm run build:prod
+            displayName: "Step 1: Build Production Assets"
 
           - script: |
-              npm run build:prod
-              npm run package 
-              npm run make -- --platform=win32
-            displayName: "Build Package Install"
+              echo "Step 2: Packaging Electron App..."
+              npm run package
+            displayName: "Step 2: Package Electron App"
 
-  - stage: Publish_Artifacts
-    jobs:
-      - job:
-        steps:
-          - task: CopyFiles@2
-            inputs:
-              SourceFolder: "$(System.DefaultWorkingDirectory)"
-              Contents: "**/out/make/**/*.exe"
-              TargetFolder: "$(Build.ArtifactStagingDirectory)"
-            displayName: "Copy File Package Install"
+          - script: |
+              echo "Step 3: Making Installer for Windows..."
+              npx electron-forge make -- --platform=win32 --verbose
+            displayName: "Step 3: Make Windows Installer"
 
+          - script: |
+              echo "Listing all files in out/make..."
+              dir /s /b "$(System.DefaultWorkingDirectory)/out/make"
+            displayName: "🔍 Debug: Check Output Files"
+
+          # ✅ ใช้ PublishPipelineArtifact เพื่อแชร์ไฟล์ไปยัง Stage อื่น
           - task: PublishPipelineArtifact@1
             inputs:
               artifactName: "Package-Installer-Sandclock"
-              targetPath: "$(Build.ArtifactStagingDirectory)"
-              publishLocation: "pipeline"
-            displayName: "Publish NPM Artifact"
+              targetPath: "$(System.DefaultWorkingDirectory)/out/make"
+            displayName: "📦 Publish Build Artifacts"
