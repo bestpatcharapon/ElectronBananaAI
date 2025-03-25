@@ -64,7 +64,6 @@ export class AddStandupComponent implements OnInit {
     this.today_task = "";
     this.yesterday_task = "";
     this.note = "";
-
   }
 
   setProjectSelected() {
@@ -88,17 +87,86 @@ export class AddStandupComponent implements OnInit {
         this.projectId = select_project[0].id;
       }
 
-      this.todayArray.forEach( (task) => {
-        if (task.project == this.projectName) {
-          this.today_task += "- " + task.task + "\n" 
+      if (this.projectName.toLowerCase() == "banana design") {
+        for (const entry of this.projectArray) {
+          this.yesterdayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && category.name.toLowerCase() == "design") {
+                  this.yesterday_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
+
+          this.todayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && category.name.toLowerCase() == "design") {
+                  this.today_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
         }
-      });
-      
-      this.yesterdayArray.forEach( (task) => {
-        if (task.project == this.projectName) {
-          this.yesterday_task += "- " + task.task + "\n" 
+      } else if (this.projectName.toLowerCase() == "devops") {
+        for (const entry of this.projectArray) {
+          this.yesterdayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && category.name.toLowerCase() == "devops") {
+                  this.yesterday_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
+
+          this.todayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && category.name.toLowerCase() == "devops") {
+                  this.today_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
         }
-      });
+      } else if (this.projectName.toLowerCase() == "tester") {
+        for (const entry of this.projectArray) {
+          this.yesterdayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && (category.name.toLowerCase() == "testing" || category.name.toLowerCase() == "te" || category.name.toLowerCase() == "test")) {
+                  this.yesterday_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
+
+          this.todayArray.forEach( (task) => {
+            if (task.project == entry.name) {
+              for (const category of entry.catagories) {
+                if (task.categoryId == category.id && (category.name.toLowerCase() == "testing" || category.name.toLowerCase() == "te" || category.name.toLowerCase() == "test")) {
+                  this.today_task += "- " + task.task + "\n" ;
+                }
+              }
+            }
+          });
+        }
+
+      } else {
+        this.todayArray.forEach( (task) => {
+          if (task.project == this.projectName) {
+            this.today_task += "- " + task.task + "\n" 
+          }
+        });
+        
+        this.yesterdayArray.forEach( (task) => {
+          if (task.project == this.projectName) {
+            this.yesterday_task += "- " + task.task + "\n" 
+          }
+        });
+      }
 
     }else {
       const general_project = this.projectArray.filter(it => it.name === 'General');

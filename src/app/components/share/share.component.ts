@@ -25,7 +25,7 @@ export class ShareComponent implements OnInit {
   ngOnInit() {
     this.date = this.currDate;
     this.displayDate = this.date.format('DD MMMM YYYY');
-    this.taskArray = '';
+    this.taskArray = ' Task on [ ' + this.displayDate + '] \n';
     this.getTaskToDisplay();
     this.loading = true;
   }
@@ -78,7 +78,6 @@ export class ShareComponent implements OnInit {
     const project = this.getProjectFromCategory(data.category_id);
     const task = data.name;
     const time = this.calculateMinuteToDisplay(data.duration_in_minutes);
-    this.taskArray += ' Task on [ ' + this.displayDate + '] \n';
     this.taskArray += '- [' + project + '] ' + task + ' : ' + time + ' \n';
     this.loading = false;
   }
