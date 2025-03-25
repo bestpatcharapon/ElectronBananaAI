@@ -1,48 +1,60 @@
+const path = require('path');
+
+const isWindows = process.platform === 'win32';
+const isMac = process.platform === 'darwin';
+const isLinux = process.platform === 'linux';
+
 module.exports = {
   packagerConfig: {
-  	icon: 'src/assets/img/Sandclock.icns',
+    icon: isWindows ? 'src/assets/img/Sandclock.ico' : 'src/assets/img/Sandclock.icns',
     overwrite: true,
-    osxSign: {
-      identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)'
-    },
-    asar: true
+    asar: true,
+    ...(isMac && {
+      osxSign: {
+        identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)',
+      },
+    }),
   },
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: (arch) => ({
+      platforms: ['win32'],
+      config: {
         name: 'sandclock',
         exe: 'sandclock.exe',
-        iconUrl: 'src/assets/img/Sandclock.ico',
         setupExe: 'sandclock_Setup.exe',
-        setupIcon: 'src/assets/img/Sandclock.ico'
-      })
+        outputDirectory: path.resolve(__dirname, 'out/make'), 
+        setupIcon: path.resolve(__dirname, 'src/assets/img/Sandclock.ico'),
+      }
     },
     {
       name: '@electron-forge/maker-zip',
-      platforms: [
-        'darwin',
-        'win32'
-      ]
+      platforms: ['darwin', 'win32'],
     },
-    {
-		  name: '@electron-forge/maker-dmg',
-		  config: {
-		  	background: './src/assets/background.jpg',
-		    format: 'ULFO',
-		    overwrite: true,
-		    debug: true
-		  }
-		},
-    {
-		  name: '@electron-forge/maker-deb',
-		  config:(arch) => ({
-		  	background: './src/assets/background.jpg',
-		    format: 'ULFO',
-		    overwrite: true,
-		    debug: true
-		  })
-    }
+    ...(isMac
+      ? [
+          {
+            name: '@electron-forge/maker-dmg',
+            config: {
+              background: path.resolve(__dirname, 'src/assets/background.jpg'),
+              format: 'ULFO',
+              overwrite: true,
+              debug: true,
+            },
+          },
+        ]
+      : []),
+    ...(isLinux
+      ? [
+          {
+            name: '@electron-forge/maker-deb',
+            config: {
+              overwrite: true,
+              debug: true,
+            },
+          },
+        ]
+      : []),
   ],
   publishers: [
     {
@@ -51,7 +63,7 @@ module.exports = {
         bucket: 'pastel-sandclock-s3',
         public: true,
         region: 'ap-southeast-1',
-      }
-    }
-  ]
-}
+      },
+    },
+  ],
+};
