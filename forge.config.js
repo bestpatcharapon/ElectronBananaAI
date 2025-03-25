@@ -10,9 +10,7 @@ module.exports = {
     overwrite: true,
     asar: true,
     ...(isMac && {
-      osxSign: {
-        identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)',
-      },
+      osxSign: {},
     }),
   },
   makers: [
