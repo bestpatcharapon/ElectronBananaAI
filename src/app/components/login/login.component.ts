@@ -46,12 +46,12 @@ export class LoginComponent implements OnInit {
     this.email = '';
     this.timeEntryArray = [];
 
-    window.localStorage.setItem('mstoken','');
-    const refresh_token = window.localStorage.getItem('refreshtoken');
+    window.localStorage.setItem(AppConfig.environment + '_mstoken','');
+    const refresh_token = window.localStorage.getItem(AppConfig.environment + '_refreshtoken');
     if(refresh_token != undefined && refresh_token != "") {
       // await this.autoLogin(refresh_token);
       this.hasLocalEmail = true;
-      this.email = window.localStorage.getItem('email');
+      this.email = window.localStorage.getItem(AppConfig.environment + '_email');
     };
   }
 
@@ -83,8 +83,8 @@ export class LoginComponent implements OnInit {
           scope: AppConfig.scope,
         });
         const auth = await getClientCredentials();
-        window.localStorage.setItem('mstoken', auth.access_token);
-        window.localStorage.setItem('refreshtoken', auth.refresh_token);
+        window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
+        window.localStorage.setItem(AppConfig.environment + '_refreshtoken', auth.refresh_token);
         
       }else {
         alert("Something went wrong and we couldn't" +
@@ -98,7 +98,7 @@ export class LoginComponent implements OnInit {
 
 
     authenWin.on('close', (e) => {
-      this.mstoken = window.localStorage.getItem('mstoken');
+      this.mstoken = window.localStorage.getItem(AppConfig.environment + '_mstoken');
       this.myDataService.getPastelToken365(this.mstoken, machineName, false).subscribe(token => {
         if(token['warning']){
           this.showAlertLogin = true;
@@ -119,7 +119,7 @@ export class LoginComponent implements OnInit {
   }
 
   async autoLogin365() {
-    const refresh_token = window.localStorage.getItem('refreshtoken');
+    const refresh_token = window.localStorage.getItem(AppConfig.environment + '_refreshtoken');
     const getClientCredentials  = oauth.client(axios.create(), {
       url: TOKEN_ENDPOINJT,
       grant_type: 'refresh_token',
@@ -128,13 +128,13 @@ export class LoginComponent implements OnInit {
       refresh_token: refresh_token
     });
     const auth = await getClientCredentials();
-    window.localStorage.setItem('mstoken', auth.access_token);
+    window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
     this.confirmLogin();
   }
 
   confirmLogin(){
     // this.loginPastel();
-    this.mstoken = window.localStorage.getItem('mstoken');
+    this.mstoken = window.localStorage.getItem(AppConfig.environment + '_mstoken');
     this.myDataService.getPastelToken365(this.mstoken, machineName, true).subscribe(token => {
       this.routeActiveService.setUserToken(token);
       this.getProfile(token);
@@ -151,7 +151,7 @@ export class LoginComponent implements OnInit {
   getProfile(token) {
     this.myDataService.getTitleName365(this.mstoken).subscribe(resp => {
       this.routeActiveService.setUserProfile(resp);
-      window.localStorage.setItem('email', this.routeActiveService.userProfile.value.email);
+      window.localStorage.setItem(AppConfig.environment + '_email', this.routeActiveService.userProfile.value.email);
       this.toSync();
     }, e => {
       this.loading = false;

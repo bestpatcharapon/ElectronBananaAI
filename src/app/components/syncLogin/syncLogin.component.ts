@@ -107,8 +107,8 @@ export class SyncLoginComponent implements OnInit {
         }
       }
     }
-    storage.setSync('holiday', holidayArray);
-    storage.setSync('leave', leaveArray);
+    storage.setSync(AppConfig.environment + '_holiday', holidayArray);
+    storage.setSync(AppConfig.environment + '_leave', leaveArray);
 
     await this.myDataService.syncStandupToPastel(token).subscribe(resp => {
       this.saveSyncToStorage(resp, false);
@@ -124,10 +124,10 @@ export class SyncLoginComponent implements OnInit {
     if (isTaskResp) {
       resp.forEach( (index) => {
         const day = moment(index.count_date).format('YYYYMMDD');
-        storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
+        storage.setSync(AppConfig.environment + index.id, { id: index.id, name: index.name, user_id: index.user_id,
           category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT});
         index.time_entries.forEach( (time_entry) => {
-          storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+          storage.setSync(AppConfig.environment + time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
             task_id: time_entry.task_id, machine_name: time_entry.machine_name});
         });
       });
@@ -135,14 +135,14 @@ export class SyncLoginComponent implements OnInit {
       this.toMainApp();
     }else {
       resp.forEach( (index) => {
-        storage.setSync("standup_project_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
+        storage.setSync(AppConfig.environment + "_standup_project_" + index.id, { id: index.id, name: index.name,start_date: index.standup_config.start_date
           ,end_date: index.standup_config.end_date, start_time: index.standup_config.start_time, repeat_monday: index.standup_config.repeat_monday
           , repeat_tuesday: index.standup_config.repeat_tuesday, repeat_wednesday: index.standup_config.repeat_wednesday
           , repeat_thursday: index.standup_config.repeat_thursday, repeat_friday: index.standup_config.repeat_friday
           , repeat_saturday: index.standup_config.repeat_saturday, repeat_sunday: index.standup_config.repeat_sunday
           });
           index.sandclock_standup.forEach( (sandclock_standup) => {
-            storage.setSync("standup_report_" + sandclock_standup.id , { id:sandclock_standup.id, note: sandclock_standup.note, yesterday_task: sandclock_standup.yesterday_task
+            storage.setSync(AppConfig.environment + "_standup_report_" + sandclock_standup.id , { id:sandclock_standup.id, note: sandclock_standup.note, yesterday_task: sandclock_standup.yesterday_task
               ,today_task: sandclock_standup.today_task,project_id: sandclock_standup.project_id, standup_date: sandclock_standup.standup_date
             });
           });

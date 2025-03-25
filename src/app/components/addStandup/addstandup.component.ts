@@ -6,6 +6,7 @@ import { LogoutServiceService } from '../../logout-service.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
+import { AppConfig } from '../../../environments/environment';
 
 const os = require('os');
 
@@ -74,7 +75,7 @@ export class AddStandupComponent implements OnInit {
         this.projectId = select_project[0].id;
       }
 
-      storage.get("standup_report_" + this.editTask[1], (error, data) => {
+      storage.get(AppConfig.environment + "_standup_report_" + this.editTask[1], (error, data) => {
         this.today_task = data.today_task;
         this.yesterday_task = data.yesterday_task;
         this.note = data.note;
@@ -215,7 +216,7 @@ export class AddStandupComponent implements OnInit {
       yesterday_task: this.yesterday_task, today_task: this.today_task, project_id: this.projectId, standup_date:today.format('YYYY-MM-DD')
     }
 
-    storage.setSync("standup_report_" + standup.id , { id:standup.id, note: standup.note, yesterday_task: standup.yesterday_task
+    storage.setSync(AppConfig.environment + "_standup_report_" + standup.id , { id:standup.id, note: standup.note, yesterday_task: standup.yesterday_task
       ,today_task: standup.today_task,project_id: standup.project_id, standup_date: standup.standup_date
     });
     sendObject = [standup.id];

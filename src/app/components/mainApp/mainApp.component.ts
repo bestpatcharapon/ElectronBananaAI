@@ -10,6 +10,7 @@ import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { AppConfig } from '../../../environments/environment';
 const { remote } = require( "electron" );
 
 const os = require('os');
@@ -135,7 +136,7 @@ export class MainAppComponent implements OnInit {
     this.selectProject = null;
     this.alertStandupProject = [];
 
-    const yesterday_noti = window.localStorage.getItem(this.currDate.format('YYYYMMDD'));
+    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
     if(yesterday_noti != undefined && yesterday_noti != "") {
       this.isAlertYesterday = true;
     }else{
@@ -157,7 +158,7 @@ export class MainAppComponent implements OnInit {
           this.workarray.splice(index, 1);
         }
       });
-      storage.get(taskId, (error, data) => {
+      storage.get(AppConfig.environment + taskId, (error, data) => {
         this.pushToWorkArray(data, false);
         this.displayTask();
       });
@@ -169,11 +170,11 @@ export class MainAppComponent implements OnInit {
         it.active = false;
       });
 
-      storage.get(taskId, (error, data) => {
+      storage.get(AppConfig.environment + taskId, (error, data) => {
         this.pushToWorkArray(data, true);
       });
 
-      storage.get(timeEntryId, (error, data) => {
+      storage.get(AppConfig.environment + timeEntryId, (error, data) => {
         this.pushToTimeEntryArray(data);
       });
 
@@ -181,7 +182,7 @@ export class MainAppComponent implements OnInit {
       this.routeActiveService.changeTrackingStatus(true);
     } else {
       if (taskId) {
-        storage.get(taskId, (error, data) => {
+        storage.get(AppConfig.environment + taskId, (error, data) => {
           this.pushToWorkArray(data, false);
           this.displayTask();
         });
@@ -200,7 +201,7 @@ export class MainAppComponent implements OnInit {
       const today = moment(new Date());
       this.todayStandupArray = [];
   
-      storage.get("standup_report_" + standup_id, (error, data) => {
+      storage.get(AppConfig.environment + "_standup_report_" + standup_id, (error, data) => {
         if(data.standup_date instanceof Date) {
           data.standup_date = data.standup_date.format('YYYY-MM-DD')
         }
@@ -298,13 +299,13 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data[key], false);
         } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
-        } else if (key.startsWith("standup_project_")) {
+        } else if (key.startsWith(AppConfig.environment + "_standup_project_")) {
           this.pushToStandupArray(data[key]);
-        } else if (key.startsWith("standup_report_")) {
+        } else if (key.startsWith(AppConfig.environment + "_standup_report_")) {
           this.pushToStandupReportArray(data[key]);
-        }  else if (key.startsWith("holiday")) {
+        }  else if (key.startsWith(AppConfig.environment + "_holiday")) {
           this.pushToHolidayArray(data[key]);
-        } else if (key.startsWith("leave")) {
+        } else if (key.startsWith(AppConfig.environment + "_leave")) {
           this.pushToLeaveArray(data[key]);
         }
       });
@@ -382,8 +383,8 @@ export class MainAppComponent implements OnInit {
     if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
       this.isAlertYesterday = true;
       let today = moment(new Date());
-      window.localStorage.setItem(today.format('YYYYMMDD'),"true");
-      window.localStorage.removeItem(moment(today.add(-1, 'days')).format('YYYYMMDD'));
+      window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
+      window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
       
       new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
@@ -425,7 +426,7 @@ export class MainAppComponent implements OnInit {
     let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId, is_OT: taskData.is_OT,
       category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
 
-    storage.setSync(taskData.id, saveTask);
+    storage.setSync(AppConfig.environment + taskData.id, saveTask);
     this.myDataService.addTaskToPastel({task:saveTask , project :this.projectName, machine_name:machineName},token).subscribe(data => {});
 
     const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
@@ -434,7 +435,7 @@ export class MainAppComponent implements OnInit {
       let timeEntry = { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
         task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name}
       
-      storage.setSync(saveTimeEntry.id, timeEntry);
+      storage.setSync(AppConfig.environment + saveTimeEntry.id, timeEntry);
       saveTimeEntry.stopped_at = stoppedAt;
       this.myDataService.addTimeEntryPastel({time_entry:timeEntry , project :this.projectName},token).subscribe(data => {});
     }
@@ -461,7 +462,7 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.machine_name = os.hostname();
     this.timeEntryArray.push(createTimeEntry);
     
-    storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
+    storage.setSync(AppConfig.environment + timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
       task_id: myData.id, machine_name: os.hostname()});
   }
 
@@ -536,7 +537,7 @@ export class MainAppComponent implements OnInit {
   }
 
   deleteTaskAndTimeEntry() {
-    storage.remove(this.deleteTaskId);
+    storage.remove(AppConfig.environment + this.deleteTaskId);
     const token = this.routeActiveService.userToken.value;
     this.workarray.forEach( (task, index) => {
       if (this.deleteTaskId === task.id) {
@@ -548,7 +549,7 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray.forEach( (timeEntry, index) => {
       if (this.deleteTaskId === timeEntry.task_id) {
         this.timeEntryArray.splice(index, 1);
-        storage.remove(timeEntry.id);
+        storage.remove(AppConfig.environment + timeEntry.id);
       }
     });
 
@@ -584,9 +585,9 @@ export class MainAppComponent implements OnInit {
       if (!moment(this.displayDate_th).isSame(nowDate, 'day') || moment(myData.date).isSame(this.yesterdayDate, 'day')) {
         const taskId = uuidv4();
         const timeEntrieId = uuidv4();
-        storage.setSync(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
+        storage.setSync(AppConfig.environment + taskId, { id: taskId, name: myData.task, user_id: myData.userId,
           category_id: myData.categoryId, count_date: moment().format('YYYYMMDD'), duration_in_minutes: 0});
-        storage.get(taskId, (error, data) => {
+        storage.get(AppConfig.environment + taskId, (error, data) => {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
           this.currDate = moment(new Date());
