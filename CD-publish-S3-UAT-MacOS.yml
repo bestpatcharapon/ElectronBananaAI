@@ -1,0 +1,30 @@
+trigger:
+- none
+
+pool: SandclockAgent
+
+stages:
+- stage: Build
+  jobs:
+  - job:
+    steps:
+    - task: UseNode@1
+      inputs: 
+        version: '16.x'
+      displayName: 'Install Node'
+
+    - script: |
+        npm install
+        sed -i.bu 's/cache: true/cache: false/' node_modules/@angular-devkit/build-angular/src/angular-cli-files/models/webpack-configs/common.js
+      displayName: 'Modify webpack configuration to disable cache'
+        
+    - script: |
+        npm run build:prod
+        npm run package
+        npm run make
+        node codesign_mac.js
+        npm run publish
+      displayName: 'Build Package Install'
+      env:
+        MAC_CERT_NAME: $(MAC_CERT_NAME)
+        MAC_CERT_PASS: $(MAC_CERT_PASS)
