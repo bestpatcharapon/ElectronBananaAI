@@ -69,6 +69,7 @@ export class LoginComponent implements OnInit {
       width: 800,
       height: 600
     });
+    authenWin.webContents.session.clearStorageData();
 
     authenWin.webContents.on('did-redirect-navigation', async function(event, url) {
       if (url.indexOf("code=") >= 0) {
