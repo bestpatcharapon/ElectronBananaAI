@@ -27,7 +27,7 @@ stages:
 
           - script: |
               echo "Step 1: Building Production Assets..."
-              npm run build:prod
+              npm run build:uat
             displayName: "Step 1: Build Production Assets"
 
           - script: |

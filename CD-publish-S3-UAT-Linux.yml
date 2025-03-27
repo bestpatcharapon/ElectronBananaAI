@@ -18,7 +18,7 @@ stages:
       displayName: 'Remove appdmg package'
         
     - script: |
-        npm run build:prod
+        npm run build:uat
         npm run package
         npm run make -- --platform linux
         npm run publish-uat

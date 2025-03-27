@@ -19,6 +19,9 @@ stages:
       displayName: 'Modify webpack configuration to disable cache'
         
     - script: |
+        npm run build:uat
+        npm run package
+        npm run make
         npm run publish-uat
       displayName: 'Build Package Install'
       env:
