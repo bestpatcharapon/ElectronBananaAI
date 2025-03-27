@@ -62,7 +62,7 @@ module.exports = {
 
       const MAC_CERT_NAME = process.env.MAC_CERT_NAME ? process.env.MAC_CERT_NAME : 'sandclock-selfsigned.p12';
       const MAC_CERT_PASS = process.env.MAC_CERT_PASS ? process.env.MAC_CERT_PASS : '';
-      let zip_out_dir = 'out/make/zip/darwin/arm64/';
+      let zip_out_dir = 'out/make/zip/darwin/' + process.arch + '/';
 
       fs.readFile('VERSION', 'utf8', (err, data) => {
         let currentversion = data.trim()
@@ -86,7 +86,7 @@ module.exports = {
                     "pub_date": now_date.toISOString(),
                     "notes": "Theses are some release notes innit",
                     "name": currentversion,
-                    "url": 'https://' + s3Bucket + '.s3.ap-southeast-1.amazonaws.com/sandclock/darwin/arm64/' + zip_target
+                    "url": 'https://' + s3Bucket + '.s3.ap-southeast-1.amazonaws.com/sandclock/darwin/' + process.arch + '/' + zip_target
                   }
                 }
               ]
@@ -95,7 +95,7 @@ module.exports = {
             console.log(release_json)
             fs.writeFile('./release.json', release_json, 'utf8', (err) => {});
             var s3 = new aws.S3();
-            let s3_release_json_path = 'sandclock/darwin/arm64/release.json'
+            let s3_release_json_path = 'sandclock/darwin/' + process.arch + '/release.json'
             let params = { Bucket: s3Bucket, Key: s3_release_json_path, Body: release_json };
             s3.putObject(params, function(err, data) {
               console.log(err)
