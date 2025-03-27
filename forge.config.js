@@ -68,6 +68,7 @@ module.exports = {
         let currentversion = data.trim()
         console.log('currentversion: ' + currentversion)
         fs.readdir(zip_out_dir, (err, files) => {
+            if (err){ console.log(err); }
             zip_target = ''
             files.forEach(file => {
                 if(file.endsWith('.zip')){
