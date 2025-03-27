@@ -4,8 +4,8 @@ const isWindows = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
 const s3Bucket = process.env.S3BUCKET ? process.env.S3BUCKET : 'pastel-sandclock-s3';
-const macCertName = process.env.macCertName ? process.env.macCertName : 'sandclock-selfsigned.p12';
-const macCertPass = process.env.macCertPass ? process.env.macCertPass : '';
+const macCertName = process.env.macCertName ? process.env.macCertName : './sandclock-selfsigned.p12';
+const macCertPass = process.env.macCertPass ? process.env.macCertPass : 'sandclock3412!';
 // const macCertName = './sandclock-selfsigned.p12';
 
 module.exports = {
