@@ -1,7 +1,7 @@
 import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
-import { AppConfig } from 'root/../environments/environment';
+import { AppConfig } from './src/environments/environment';
 const { ipcMain } = require('electron')
 const moment = require('moment');
 
@@ -249,19 +249,13 @@ try {
   
   })
 
-  console.log('autoUpdater.setFeedURL ...');
   let release_url = `${DOMAIN}/${process.platform}/${process.arch}${suffix}`
-  console.log('URL: ' + release_url);
   autoUpdater.setFeedURL({
     url: release_url,
     serverType: 'json',
   });
-  console.log('URL: ' + release_url);
 
   setInterval(() => {
-    console.log('checkForUpdates');
-    console.log('For platform: ' + process.platform);
-    console.log('current version: ' + app.getVersion());
     autoUpdater.checkForUpdates()
   }, 600000)
 
@@ -300,12 +294,6 @@ try {
   // });
 
   autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
-    console.log('on update downloaded')
-    console.log('releaseNotes')
-    console.log(releaseNotes)
-    console.log('releaseName')
-    console.log(releaseName)
-
     const dialogOpts = {
       type: 'info',
       buttons: ['Restart', 'Later'],
@@ -323,7 +311,7 @@ try {
     console.error('There was a problem updating the application')
     console.error(msg)
     let dialogOpts = {
-      type: 'info',
+      type: 'error',
       buttons: ['Close'],
       title: 'Application Error',
       message: msg.message
