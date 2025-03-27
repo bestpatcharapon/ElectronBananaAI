@@ -4,6 +4,8 @@ const isWindows = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
 const s3Bucket = process.env.S3BUCKET ? process.env.S3BUCKET : 'pastel-sandclock-s3';
+const MAC_CERT_NAME = process.env.MAC_CERT_NAME ? process.env.MAC_CERT_NAME : 'sandclock-selfsigned.p12';
+const MAC_CERT_PASS = process.env.MAC_CERT_PASS ? process.env.MAC_CERT_PASS : '';
 
 module.exports = {
   packagerConfig: {
@@ -60,8 +62,6 @@ module.exports = {
       var exec = require('child_process').exec;
       var aws = require('aws-sdk');
 
-      const MAC_CERT_NAME = process.env.MAC_CERT_NAME ? process.env.MAC_CERT_NAME : 'sandclock-selfsigned.p12';
-      const MAC_CERT_PASS = process.env.MAC_CERT_PASS ? process.env.MAC_CERT_PASS : '';
       let zip_out_dir = 'out/make/zip/darwin/' + process.arch + '/';
 
       fs.readFile('VERSION', 'utf8', (err, data) => {
@@ -115,6 +115,7 @@ module.exports = {
                 let signcmd = 'codesign -fsi ' + MAC_CERT_NAME;
                 if(MAC_CERT_PASS){ signcmd += ' -p ' + MAC_CERT_PASS; }
                 signcmd += ' --verbose ' + zip_out_dir + 'sandclock.app';
+                console.log(signcmd)
                 exec(signcmd, function (error, stdout, stderr) {
                     console.log('stdout: ' + stdout);
                     console.log('stderr: ' + stderr);
