@@ -6,7 +6,7 @@ const isLinux = process.platform === 'linux';
 const s3Bucket = process.env.S3BUCKET ? process.env.S3BUCKET : 'pastel-sandclock-s3';
 // const MAC_CERT_NAME = process.env.MAC_CERT_NAME ? process.env.MAC_CERT_NAME : 'sandclock-selfsigned.p12';
 // const MAC_CERT_PASS = process.env.MAC_CERT_PASS ? process.env.MAC_CERT_PASS : '';
-const macCertName = 'sandclock-selfsigned.p12';
+const macCertName = './sandclock-selfsigned.p12';
 
 module.exports = {
   packagerConfig: {
