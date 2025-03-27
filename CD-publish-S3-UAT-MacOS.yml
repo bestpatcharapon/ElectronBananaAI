@@ -19,10 +19,6 @@ stages:
       displayName: 'Modify webpack configuration to disable cache'
         
     - script: |
-        npm run build:prod
-        npm run package
-        npm run make
-        node codesign_mac.js
         npm run publish-uat
       displayName: 'Build Package Install'
       env:

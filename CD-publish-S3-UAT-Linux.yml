@@ -1,5 +1,5 @@
 trigger:
-- develop
+- none
 
 pool: AzureAgentUbuntu-22.04
 
