@@ -12,8 +12,10 @@
     <hr>
     <p class="title">Time Tracking</p>
     <div name="check_detect_idletime">
-      <input name="idle_status" class="check_detect" type="checkbox" [(ngModel)]="idle_status">
-      <label class="text">Detect idle time after </label>
+      <label for="idle_status"> 
+        <input id="idle_status" name="idle_status" class="check_detect" type="checkbox" [(ngModel)]="idle_status">
+        Detect idle time after 
+      </label>
       <input name="idle_limited" class="input_minute" type="text" placeholder="10" [(ngModel)]="idle_limited">
       <label>minutes</label>
     </div>
