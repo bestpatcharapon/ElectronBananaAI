@@ -1,6 +1,7 @@
 import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
+import { AppConfig } from './src/environments/environment';
 const { ipcMain } = require('electron')
 const moment = require('moment');
 
@@ -8,9 +9,11 @@ let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
-const DOMAIN = 'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
-const suffix = process.platform === 'darwin' ? `/RELEASES.json?method=JSON&version=${app.getVersion()}` : '';
 
+const DOMAIN = AppConfig.baseUrl == 'PROD' ?
+  'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock' :
+  'https://pastel-sandclock-uat-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
+const suffix = process.platform === 'darwin' ? `/release.json?method=JSON&version=${app.getVersion()}` : '';
 
 function createWindow() {
 
@@ -246,14 +249,49 @@ try {
   
   })
 
+  let release_url = `${DOMAIN}/${process.platform}/${process.arch}${suffix}`
   autoUpdater.setFeedURL({
-    url: `${DOMAIN}/${process.platform}/${process.arch}${suffix}`,
+    url: release_url,
     serverType: 'json',
   });
 
   setInterval(() => {
     autoUpdater.checkForUpdates()
-  }, 60000)
+  }, 600000)
+
+  // DEBUG on calling event
+  // autoUpdater.on('checking-for-update', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Checking for Update...'
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Checking for update ...');
+  // });
+
+  // autoUpdater.on('update-available', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Update available ...'
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Update available ...');
+  // });
+
+  // autoUpdater.on('update-not-available', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Update not available ...'
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Update not available ...');
+  // });
 
   autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
     const dialogOpts = {
@@ -269,9 +307,16 @@ try {
     })
   })
 
-  autoUpdater.on('error', message => {
+  autoUpdater.on('error', msg => {
     console.error('There was a problem updating the application')
-    console.error(message)
+    console.error(msg)
+    let dialogOpts = {
+      type: 'error',
+      buttons: ['Close'],
+      title: 'Application Error',
+      message: msg.message
+    }
+    dialog.showMessageBox(null, dialogOpts).then((response) => {})
   })
 
 } catch (e) {

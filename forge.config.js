@@ -3,6 +3,7 @@ const path = require('path');
 const isWindows = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
+const s3Bucket = process.env.S3BUCKET ? process.env.S3BUCKET : 'pastel-sandclock-s3';
 
 module.exports = {
   packagerConfig: {
@@ -10,9 +11,7 @@ module.exports = {
     overwrite: true,
     asar: true,
     ...(isMac && {
-      osxSign: {
-        identity: 'Developer ID Application: Jirapong Nanta (J2BHJ449XM)',
-      },
+      osxSign: {},
     }),
   },
   makers: [
@@ -29,21 +28,8 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-zip',
-      platforms: ['darwin', 'win32'],
+      platforms: ['darwin', 'win32']
     },
-    ...(isMac
-      ? [
-          {
-            name: '@electron-forge/maker-dmg',
-            config: {
-              background: path.resolve(__dirname, 'src/assets/background.jpg'),
-              format: 'ULFO',
-              overwrite: true,
-              debug: true,
-            },
-          },
-        ]
-      : []),
     ...(isLinux
       ? [
           {
@@ -60,10 +46,92 @@ module.exports = {
     {
       name: '@electron-forge/publisher-s3',
       config: {
-        bucket: 'pastel-sandclock-s3',
-        public: true,
+        bucket: s3Bucket,
         region: 'ap-southeast-1',
       },
     },
   ],
+  hooks: {
+    postMake: (forgeConfig, options) => {
+      if (!isMac){ return; }
+      
+      console.log('Signing mac packages...')
+      var fs = require("node:fs")
+      var exec = require('child_process').exec;
+      var aws = require('aws-sdk');
+
+      const MAC_CERT_NAME = process.env.MAC_CERT_NAME ? process.env.MAC_CERT_NAME : 'sandclock-selfsigned.p12';
+      const MAC_CERT_PASS = process.env.MAC_CERT_PASS ? process.env.MAC_CERT_PASS : '';
+      let zip_out_dir = 'out/make/zip/darwin/arm64/';
+
+      fs.readFile('VERSION', 'utf8', (err, data) => {
+        let currentversion = data.trim()
+        console.log('currentversion: ' + currentversion)
+        fs.readdir(zip_out_dir, (err, files) => {
+            zip_target = ''
+            files.forEach(file => {
+                if(file.endsWith('.zip')){
+                    zip_target = file;
+                }
+            });
+            const now_date = new Date();
+            let release_obj = {
+              "currentRelease": currentversion,
+              "releases": [
+                {
+                  "version": currentversion,
+                  "updateTo": {
+                    "version": currentversion,
+                    "pub_date": now_date.toISOString(),
+                    "notes": "Theses are some release notes innit",
+                    "name": currentversion,
+                    "url": 'https://' + s3Bucket + '.s3.ap-southeast-1.amazonaws.com/sandclock/darwin/arm64/' + zip_target
+                  }
+                }
+              ]
+            };
+            var release_json = JSON.stringify(release_obj, null, 2);
+            console.log(release_json)
+            fs.writeFile('./release.json', release_json, 'utf8', (err) => {});
+            var s3 = new aws.S3();
+            let s3_release_json_path = 'sandclock/darwin/arm64/release.json'
+            let params = { Bucket: s3Bucket, Key: s3_release_json_path, Body: release_json };
+            s3.putObject(params, function(err, data) {
+              console.log(err)
+              console.log(data)
+              if (err) {
+                console.log(err)
+              } else {
+                console.log("Successfully uploaded release.json");
+              }
+            });
+            exec('cd ' + zip_out_dir + ' && unzip -o ' + zip_target, function (error, stdout, stderr) {
+                console.log('stdout: ' + stdout);
+                console.log('stderr: ' + stderr);
+                if (error !== null) {
+                    console.log('exec error: ' + error);
+                }
+                let signcmd = 'codesign -fsi ' + MAC_CERT_NAME;
+                if(MAC_CERT_PASS){ signcmd += ' -p ' + MAC_CERT_PASS; }
+                signcmd += ' --verbose ' + zip_out_dir + 'sandclock.app';
+                exec(signcmd, function (error, stdout, stderr) {
+                    console.log('stdout: ' + stdout);
+                    console.log('stderr: ' + stderr);
+                    if (error !== null) {
+                        console.log('exec error: ' + error);
+                    }
+                    exec('cd ' + zip_out_dir + ' && 7z a -r ' + zip_target + ' sandclock.app', function (error, stdout, stderr) {
+                        console.log('stdout: ' + stdout);
+                        console.log('stderr: ' + stderr);
+                        if (error !== null) {
+                            console.log('exec error: ' + error);
+                        }
+                        console.log('Finish signing.')
+                    });
+                });
+            });
+        });
+      });
+    }
+  }
 };

@@ -1,0 +1,25 @@
+trigger:
+- none
+
+pool: AzureAgentUbuntu-22.04
+
+stages:
+- stage: Build
+  jobs:
+  - job:
+    steps:
+    - task: UseNode@1
+      inputs: 
+        version: '16.x'
+      displayName: 'Install Node'
+
+    - script: |
+        npm uninstall appdmg
+      displayName: 'Remove appdmg package'
+        
+    - script: |
+        npm run build:prod
+        npm run package
+        npm run make -- --platform linux
+        npm run publish
+      displayName: 'Build Package Install'
