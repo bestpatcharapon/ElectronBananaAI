@@ -41,7 +41,7 @@ stages:
             displayName: "Step 3: Make Windows Installer"
 
           - script: |
-              npm run publish
+              npm run publish-uat
             displayName: 'Publish Go to S3'
             env:
               AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)

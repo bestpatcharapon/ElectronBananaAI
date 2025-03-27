@@ -23,7 +23,7 @@ stages:
         npm run package
         npm run make
         node codesign_mac.js
-        npm run publish
+        npm run publish-uat
       displayName: 'Build Package Install'
       env:
         MAC_CERT_NAME: $(MAC_CERT_NAME)
