@@ -57,7 +57,7 @@ export class MainAppComponent implements OnInit {
   standupArray: Standuparray[];
   standupReportArray: StandupReportarray[];
   holidayArray: String[];
-  leaveArray: String[];
+  leaveArray: any[];
   selectProject: any;
   deleteTaskId;
   projectName;
@@ -380,12 +380,12 @@ export class MainAppComponent implements OnInit {
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
     
-    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => t === currDate.format('YYYY-MM-DD')) == undefined) {
+    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       this.isAlertYesterday = true;
       let today = moment(new Date());
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      
+      alert("Don't forget to clock your timesheet!");
       new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
   }
@@ -397,6 +397,7 @@ export class MainAppComponent implements OnInit {
         let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
         reports.forEach(report => {
           if (report.note == undefined) {
+            alert('Please input standup report for project: ' + standup.name);
             new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standup.name }).onclick = () => { window.focus(); }
             this.alertStandupProject.push(standup.id);
           }
@@ -527,7 +528,7 @@ export class MainAppComponent implements OnInit {
   
   pushToLeaveArray(data) {
     data.forEach( (date) => {
-      this.leaveArray.push(date.substring(0, 10));
+      this.leaveArray.push(date);
     });
   }
 
@@ -652,6 +653,6 @@ export class MainAppComponent implements OnInit {
 
   updateDisplayDateLabel() {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
-      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : (this.leaveArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Leave] " : ""));
+      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD')) ? " [Leave] " : ""));
   }
 }
