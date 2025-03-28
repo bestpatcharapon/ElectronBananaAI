@@ -4,8 +4,8 @@ const isWindows = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
 const s3Bucket = process.env.S3BUCKET ? process.env.S3BUCKET : 'pastel-sandclock-s3';
-const macCertName = process.env.macCertName ? process.env.macCertName : './sandclock-selfsigned.p12';
-const macCertPass = process.env.macCertPass ? process.env.macCertPass : 'sandclock3412!';
+const macCertName = process.env.macCertName ? process.env.macCertName : 'sandclock-selfsigned';
+// const macCertPass = process.env.macCertPass ? process.env.macCertPass : 'sandclock3412!';
 // const macCertName = './sandclock-selfsigned.p12';
 
 module.exports = {
@@ -113,9 +113,9 @@ module.exports = {
                 if (error !== null) {
                     console.log('exec error: ' + error);
                 }
-                let signcmd = 'codesign -fsi ' + macCertName;
-                if(macCertPass){ signcmd += ' -p ' + macCertPass; }
-                signcmd += ' --verbose ' + zip_out_dir + 'sandclock.app';
+                let signcmd = 'codesign -fs ' + macCertName;
+                // if(macCertPass){ signcmd += ' -p ' + macCertPass; }
+                signcmd += ' --deep --verbose ' + zip_out_dir + 'sandclock.app';
                 console.log(signcmd)
                 exec(signcmd, function (error, stdout, stderr) {
                     console.log('stdout: ' + stdout);
