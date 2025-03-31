@@ -108,14 +108,16 @@ span {
   padding-top: 5px;
   white-space: nowrap;
 
+  .info {
+    padding: 8px 8px 8px 32px;
+  }
+
   .name {
-    padding-left: 5px;
     font-size: 18px;
     padding-bottom: 0;
   }
 
   .email {
-    padding-left: 5px;
     font-size: 12px;
   }
 

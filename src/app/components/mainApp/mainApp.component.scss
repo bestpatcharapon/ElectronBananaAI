@@ -239,6 +239,9 @@ p {
   border: 1px solid #F6852C;
   border-radius: 5px;
   margin-top: 10px;
+  overflow: hidden;
+  white-space: nowrap; /* Don't forget this one */
+  text-overflow: ellipsis;
 }
 
 .standup_btn {
