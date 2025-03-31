@@ -19,7 +19,8 @@ stages:
       displayName: 'Modify webpack configuration to disable cache'
         
     - script: |
-        npm run build:uat
+        mv src/environments/environment.uat.ts src/environments/environment.prod.ts
+        npm run build:prod
         npm run package
         MAC_CERT_NAME=$(MAC_CERT_NAME) npm run publish-uat
       displayName: 'Build Package Install'
