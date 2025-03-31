@@ -36,8 +36,9 @@ stages:
             displayName: "Step 2: Package Electron App"
 
           - script: |
-              win_publish_uat.bat
+              npm run publish
             displayName: 'Publish Go to S3'
             env:
               AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
               AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+              S3BUCKET: $(S3BUCKET)
