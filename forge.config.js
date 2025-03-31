@@ -56,6 +56,9 @@ module.exports = {
   ],
   hooks: {
     postMake: (forgeConfig, options) => {
+      console.log('running postMake hook...')
+      console.log('posting to bucket ' + s3Bucket)
+
       if (!isMac){ return; }
       
       console.log('Signing mac packages...')
