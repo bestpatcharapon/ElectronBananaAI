@@ -6,6 +6,7 @@ import { LogoutServiceService } from '../../logout-service.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
+import { AppConfig } from '../../../environments/environment';
 
 const os = require('os');
 
@@ -74,7 +75,7 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   editTaskSelected() {
-    storage.get(this.editTask[1], (error, data) => {
+    storage.get(AppConfig.environment + this.editTask[1], (error, data) => {
       this.projectName = this.getProjectFromCategory(data.category_id);
       this.categoryId = data.category_id;
       this.taskName = data.name;
@@ -204,17 +205,17 @@ export class AddTrackTimeComponent implements OnInit {
     if (this.editTask[0]) {
       const taskId =  this.editTask[1]
       task['id'] = taskId;
-      storage.setSync(taskId, task);
+      storage.setSync(AppConfig.environment + taskId, task);
       sendObject = [this.editTask[1], null, [this.projectName, this.categoryId, this.editTask[0]]];
     } else {
       const taskId = uuidv4();
       const timeEntrieId = uuidv4();
       task['id'] = taskId;
-      storage.setSync(taskId, task);
+      storage.setSync(AppConfig.environment + taskId, task);
       if (this.projectTime) {
         sendObject = [taskId, null, [this.projectName, this.categoryId, this.editTask[0]]];
       } else {
-        storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
+        storage.setSync(AppConfig.environment + timeEntrieId, { id: timeEntrieId, started_at: moment.utc().format(), stopped_at: null,
           task_id: taskId, machine_name: os.hostname()});
         sendObject = [taskId, timeEntrieId, [this.projectName, this.categoryId, this.editTask[0]]];
       }
