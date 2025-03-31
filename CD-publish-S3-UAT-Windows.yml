@@ -1,5 +1,5 @@
 trigger:
-  - none
+  - develop
 
 pool:
   vmImage: 'windows-latest'
@@ -36,12 +36,7 @@ stages:
             displayName: "Step 2: Package Electron App"
 
           - script: |
-              echo "Step 3: Making Installer for Windows..."
-              npx electron-forge make -- --platform=win32 --verbose
-            displayName: "Step 3: Make Windows Installer"
-
-          - script: |
-              npm run publish-uat
+              win_publish_uat.bat
             displayName: 'Publish Go to S3'
             env:
               AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)

@@ -260,38 +260,38 @@ try {
   }, 600000)
 
   // DEBUG on calling event
-  autoUpdater.on('checking-for-update', () => {
-    let dialogOpts = {
-      type: 'info',
-      buttons: ['Close'],
-      title: 'Application Update',
-      message: 'Checking for Update on ' + release_url 
-    }
-    dialog.showMessageBox(null, dialogOpts).then((response) => {})
-    console.log('Checking for update ...');
-  });
+  // autoUpdater.on('checking-for-update', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Checking for Update on ' + release_url 
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Checking for update ...');
+  // });
 
-  autoUpdater.on('update-available', () => {
-    let dialogOpts = {
-      type: 'info',
-      buttons: ['Close'],
-      title: 'Application Update',
-      message: 'Update available ...'
-    }
-    dialog.showMessageBox(null, dialogOpts).then((response) => {})
-    console.log('Update available ...');
-  });
+  // autoUpdater.on('update-available', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Update available ...'
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Update available ...');
+  // });
 
-  autoUpdater.on('update-not-available', () => {
-    let dialogOpts = {
-      type: 'info',
-      buttons: ['Close'],
-      title: 'Application Update',
-      message: 'Update not available ...'
-    }
-    dialog.showMessageBox(null, dialogOpts).then((response) => {})
-    console.log('Update not available ...');
-  });
+  // autoUpdater.on('update-not-available', () => {
+  //   let dialogOpts = {
+  //     type: 'info',
+  //     buttons: ['Close'],
+  //     title: 'Application Update',
+  //     message: 'Update not available ...'
+  //   }
+  //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
+  //   console.log('Update not available ...');
+  // });
 
   autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
     const dialogOpts = {
