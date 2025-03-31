@@ -27,7 +27,8 @@ stages:
 
           - script: |
               echo "Step 1: Building Production Assets..."
-              npm run build:uat
+              mv src/environments/environment.uat.ts src/environments/environment.prod.ts
+              npm run build:prod
             displayName: "Step 1: Build Production Assets"
 
           - script: |
