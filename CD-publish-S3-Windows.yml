@@ -36,13 +36,9 @@ stages:
             displayName: "Step 2: Package Electron App"
 
           - script: |
-              echo "Step 3: Making Installer for Windows..."
-              npx electron-forge make -- --platform=win32 --verbose
-            displayName: "Step 3: Make Windows Installer"
-
-          - script: |
               npm run publish
             displayName: 'Publish Go to S3'
             env:
               AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
               AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+              S3BUCKET: $(S3BUCKET)
