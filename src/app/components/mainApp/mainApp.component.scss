@@ -36,7 +36,7 @@ p {
     text-align: center;
     margin-top: 20px; 
     margin-bottom: 20px;
-    font-size: 15px;
+    font-size: 13px;
   }
   
   .confirm {
@@ -76,7 +76,7 @@ p {
   }
 
   p {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -88,12 +88,12 @@ p {
   }
 
   .task_title {
-    font-size: 16px;
+    font-size: 14px;
     word-wrap: break-word;
   }
 
   .project_title {
-    font-size: 12px;
+    font-size: 10px;
     padding: 0px;
     word-wrap: break-word;
   }
@@ -143,12 +143,12 @@ p {
   .date {
     padding-right: 5px;
     color: gray;
-    font-size: 12px;
+    font-size: 10px;
   }
 }
 
 .project_yesterday {
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
 
   .day {
@@ -159,13 +159,13 @@ p {
   .date {
     padding-right: 5px;
     color: gray;
-    font-size: 12px;
+    font-size: 10px;
     cursor: pointer;
   }
 
   #icon {
     color: gray;
-    font-size: 14px;
+    font-size: 12px;
   }
 }
 
@@ -173,7 +173,7 @@ p {
   padding-top: 5px;
   padding-left: 15px;
   color: #92e837;
-  font-size: 14px;
+  font-size: 12px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -198,7 +198,7 @@ p {
 }
 
 .title {
-  font-size: 34px;
+  font-size: 32px;
   word-wrap: break-word;
 }
 
@@ -236,14 +236,13 @@ p {
 }
 
 .standup_row {
-  border: 1px solid #F6852C;
   border-radius: 5px;
   margin-top: 10px;
-  overflow: hidden;
-  white-space: nowrap; /* Don't forget this one */
-  text-overflow: ellipsis;
 }
 
 .standup_btn {
   cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap; /* Don't forget this one */
+  text-overflow: ellipsis;
 }
