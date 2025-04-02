@@ -79,6 +79,7 @@ export class ShareComponent implements OnInit {
     const task = data.name;
     const time = this.calculateMinuteToDisplay(data.duration_in_minutes);
     this.taskArray += '- [' + project + '] ' + task + ' : ' + time + ' \n';
+    this.taskArray += '---------------------------------------------- \n';
     this.loading = false;
   }
 }

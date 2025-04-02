@@ -63,7 +63,7 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   editDate() {
-    if (this.editTask[0]) { this.showCalendar = !this.showCalendar; }
+    this.showCalendar = !this.showCalendar;
   }
 
   onDateSelection(date) {

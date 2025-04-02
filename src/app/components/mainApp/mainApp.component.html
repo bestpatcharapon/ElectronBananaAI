@@ -16,6 +16,25 @@
       </div>
     </div>
   </div>
+
+  <div *ngIf="showAlertNoti">
+    <div class="bg_alert"></div>
+    <div class="alertbox">
+      <div class="col-12 text-center color-yellow fa fa-exclamation-triangle fa-3x" >
+      </div> 
+      <p class="text">{{alertText}}</p>
+      <div class="col-12">
+        <div class="row">
+          <div class="col-2"></div>
+          <div class="col-8">
+            <button class="cancel" (click)="showAlertNoti = !showAlertNoti">Close</button>
+          </div>
+          <div class="col-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Display Date In Navbar -->
   <nav class="navbar-light sub-bar py-2"> 
     <div class="col-12">

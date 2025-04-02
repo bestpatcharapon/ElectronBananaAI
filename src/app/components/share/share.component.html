@@ -3,11 +3,11 @@
     <div class="row">
       <div class="col-1">
       </div>
-      <div class="col-10">
+      <div class="col-9">
         <p>Share</p>
       </div>
       <div class="col-1">
-        <i class="fal fa-times fa-2x" style="cursor:pointer" (click)="toMainScreen()"></i>
+        <i class="fal fa-times" style="cursor:pointer" (click)="toMainScreen()"></i>
       </div>
     </div>
   </div>
@@ -22,8 +22,6 @@
     <div class="col-12">
         <div class="row">
           <div class="col-10 offset-1">
-            <p class="date">{{ displayDate }}</p>
-
             <span>Task</span>
             <textarea class="textarea" readonly>{{ taskArray }}</textarea>
 

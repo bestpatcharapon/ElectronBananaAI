@@ -17,8 +17,8 @@
       <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
       <form (ngSubmit)="addNewTask()" #addTrackingForm="ngForm">
         <div class="row">
-          <div class="col-10 offset-1">
-            <label class="{{ editTask[0] ? 'edit_date' : 'date' }}" (click)="editDate()"><i class="fas fa-calendar-alt" *ngIf="editTask[0]"></i> {{ displayDate }} <i class="far fa-chevron-down fa-xs" *ngIf="editTask[0]"></i></label>
+          <div class="col-12">
+            <label class="{{ editTask[0] ? 'edit_date' : 'edit_date' }}" (click)="editDate()"><i class="fas fa-calendar-alt"></i> {{ displayDate }} <i class="far fa-chevron-down fa-xs" ></i></label>
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>
@@ -29,15 +29,6 @@
               <div id="time" class="col-4">
                 <span>Time</span><br>
                 <input class="input" name="projectTime" type="text" [(ngModel)]="projectTime" placeholder="0.00" (keyup)="changeBtnName()">
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="col-8 task">
-                <label for="is_OT"> 
-                  <input id="is_OT" name="is_OT" class="check_detect" type="checkbox" [(ngModel)]="is_OT">
-                  <span>OT</span>
-                </label>
               </div>
             </div>
 
@@ -52,6 +43,15 @@
               <option *ngFor="let myData of categoryArray" 
                     [value]="myData.id">{{ myData.name }}</option>
             </select>
+            
+            <div class="row">
+              <div class="col-8 task">
+                <label for="is_OT"> 
+                  <input id="is_OT" name="is_OT" class="check_detect" type="checkbox" [(ngModel)]="is_OT">
+                  <span> Over time</span>
+                </label>
+              </div>
+            </div>
 
             <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid" >{{ btnStartName }}</button>
           </div>

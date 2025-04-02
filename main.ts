@@ -29,8 +29,8 @@ function createWindow() {
   win = new BrowserWindow({
     title: '',
     resizable: false,
-    width: 450,
-    height: 655,
+    width: 350,
+    height: 570,
     center: true,
     maximizable: false,
     fullscreen: false,

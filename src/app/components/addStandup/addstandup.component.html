@@ -21,7 +21,7 @@
 
             <div class="row">
               <div class="col-12 task project">
-                <span>Project: {{projectName}}</span>
+                <span>Project:</span> <span class="bolder"> {{projectName}} </span>
                 <input type="hidden" name="projectName" [(ngModel)]="projectName">
               </div>
             </div>
@@ -60,6 +60,9 @@
               </div>
               <div class="col-12 task">
                 <button class="btn_skip" [hidden]="this.editTask[0]" (click)="addNewTask()" >Skip</button>
+              </div>
+              <div class="col-12 task">
+                <button class="btn_skip" [hidden]="!this.editTask[0]" (click)="closeStanding()" >Close</button>
               </div>
             </div>
           </div>

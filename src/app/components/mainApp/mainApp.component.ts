@@ -48,6 +48,7 @@ export class MainAppComponent implements OnInit {
   hiddenYesterday: boolean;
   showCalendar: boolean;
   showAlertToDelete: boolean;
+  showAlertNoti: boolean;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
@@ -61,6 +62,7 @@ export class MainAppComponent implements OnInit {
   selectProject: any;
   deleteTaskId;
   projectName;
+  alertText;
   alertStandupProject: String[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
@@ -130,11 +132,13 @@ export class MainAppComponent implements OnInit {
     this.showCalendar = false;
     this.isToday = true;
     this.showAlertToDelete = false;
+    this.showAlertNoti = false;
     this.activeTimer();
     this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
     this.alertStandupProject = [];
+    this.alertText = "";
 
     const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
     if(yesterday_noti != undefined && yesterday_noti != "") {
@@ -385,25 +389,33 @@ export class MainAppComponent implements OnInit {
       let today = moment(new Date());
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      alert("Don't forget to clock your timesheet!");
+      this.alertText ="Don't forget to clock your timesheet!";
+      this.showAlertNoti = true;
       new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
   }
 
   standupInYesterday(){
     const today = moment(new Date());
+    let standupAlert = "";
     this.standupArray.forEach(standup => {
       if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
         let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+        
         reports.forEach(report => {
           if (report.note == undefined) {
-            alert('Please input standup report for project: ' + standup.name);
-            new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standup.name }).onclick = () => { window.focus(); }
+            standupAlert += standup.name + " , ";
             this.alertStandupProject.push(standup.id);
           }
         });
       }
     });
+    
+    if (standupAlert != ""){
+      this.alertText ="Please input standup report for project: \n" + standupAlert ;
+      this.showAlertNoti = true;
+      new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standupAlert }).onclick = () => { window.focus(); }
+    }
   }
 
   calculateMinuteToHours(time) {
