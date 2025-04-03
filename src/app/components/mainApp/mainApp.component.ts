@@ -49,6 +49,8 @@ export class MainAppComponent implements OnInit {
   showCalendar: boolean;
   showAlertToDelete: boolean;
   showAlertNoti: boolean;
+  completeStandup: boolean;
+  standupAlert: String;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
@@ -139,6 +141,8 @@ export class MainAppComponent implements OnInit {
     this.selectProject = null;
     this.alertStandupProject = [];
     this.alertText = "";
+    this.standupAlert = "";
+    this.completeStandup = false;
 
     const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
     if(yesterday_noti != undefined && yesterday_noti != "") {
@@ -204,6 +208,7 @@ export class MainAppComponent implements OnInit {
     if (standup_id != undefined) {
       const today = moment(new Date());
       this.todayStandupArray = [];
+      this.completeStandup =true;
   
       storage.get(AppConfig.environment + "_standup_report_" + standup_id, (error, data) => {
         if(data.standup_date instanceof Date) {
@@ -227,7 +232,16 @@ export class MainAppComponent implements OnInit {
               this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
             }
           }
-      });
+
+          let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+          reports.forEach(report => {
+            if (report.note == undefined) {
+              this.completeStandup = false;
+              console.log(report);
+            }
+          });
+
+        });
       });
 
     }
@@ -397,24 +411,26 @@ export class MainAppComponent implements OnInit {
 
   standupInYesterday(){
     const today = moment(new Date());
-    let standupAlert = "";
+    this.standupAlert = "";
+    this.completeStandup = true;
     this.standupArray.forEach(standup => {
       if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
         let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
         
         reports.forEach(report => {
           if (report.note == undefined) {
-            standupAlert += standup.name + " , ";
+            this.standupAlert += standup.name + " , ";
+            this.completeStandup = false;
             this.alertStandupProject.push(standup.id);
           }
         });
       }
     });
     
-    if (standupAlert != ""){
-      this.alertText ="Please input standup report for project: \n" + standupAlert ;
+    if (this.standupAlert != ""){
+      this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
       this.showAlertNoti = true;
-      new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standupAlert }).onclick = () => { window.focus(); }
+      new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + this.standupAlert }).onclick = () => { window.focus(); }
     }
   }
 

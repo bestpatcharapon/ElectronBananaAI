@@ -25,7 +25,7 @@ p {
 .alertbox {
   position: absolute;
   z-index: 9999;
-  height: 30%;
+  height: 35%;
   width: 90%;
   background-color: white;
   margin-top: 45%;
@@ -114,7 +114,8 @@ p {
 
   .edit {
     padding-top: 10px;
-    color: #58e2c3;
+    padding-right: 10px;
+    color: #459EC3;
     cursor: pointer;
   }
 
@@ -126,8 +127,9 @@ p {
   }
 }
 
-.bottom_project {
-
+.standupcol {
+  padding-left: 5px;
+  padding-right: 5px;
 }
 
 .project_today {
@@ -215,6 +217,10 @@ p {
 
 .color-yellow {
   color: #FFC527;
+}
+
+.color-green {
+  color: #44D788;
 }
 
 .color-gray {
