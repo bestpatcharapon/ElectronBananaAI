@@ -18,7 +18,7 @@ export class LogoutServiceService {
       if (error) throw error;
     });
     
-    window.close();
+    // window.close();
   }
 
 }
