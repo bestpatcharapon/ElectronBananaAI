@@ -8,3 +8,4 @@ export const AppConfig = {
   redirect_uri: 'https://login.microsoftonline.com/common/oauth2/nativeclient',
   scope: 'https://graph.microsoft.com/.default offline_access'
 };
+ 

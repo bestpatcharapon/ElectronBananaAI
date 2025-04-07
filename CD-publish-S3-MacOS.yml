@@ -21,6 +21,8 @@ stages:
     - script: |
         npm run build:prod
         npm run package
-        npm run make
-        npm run publish
+        MAC_CERT_NAME=$(MAC_CERT_NAME) npm run publish
       displayName: 'Build Package Install'
+      env:
+        MAC_CERT_NAME: $(MAC_CERT_NAME)
+        MAC_CERT_PASS: $(MAC_CERT_PASS)

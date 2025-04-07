@@ -17,6 +17,8 @@ export class LogoutServiceService {
     storage.clear( (error) => {
       if (error) throw error;
     });
+    
+    window.close();
   }
 
 }

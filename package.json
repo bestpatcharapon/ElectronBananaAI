@@ -1,6 +1,6 @@
 {
   "name": "sandclock",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Time Tracking software made simple",
   "homepage": "https://github.com/maximegris/angular-electron",
   "author": {
@@ -28,6 +28,7 @@
     "start": "npm run build:prod && electron-forge start",
     "build": "npm run postinstall:electron && npm run electron:serve-tsc && ng build",
     "build:dev": "npm run build -- -c dev",
+    "build:uat": "npm run build -- -c uat",
     "build:prod": "npm run build -- -c production",
     "ng:serve": "ng serve",
     "ng:serve:web": "npm run postinstall:web && ng serve -o",
@@ -37,7 +38,8 @@
     "e2e": "npm run build:prod && mocha --timeout 300000 --require ts-node/register e2e/**/*.spec.ts",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
     "make": "electron-forge make",
-    "publish": "electron-forge publish --target=@electron-forge/publisher-s3"
+    "publish": "electron-forge publish --target=@electron-forge/publisher-s3 --dry-run && electron-forge publish --target=@electron-forge/publisher-s3 --from-dry-run",
+    "publish-uat": "S3BUCKET=pastel-sandclock-uat-s3 electron-forge publish --target=@electron-forge/publisher-s3 --dry-run && S3BUCKET=pastel-sandclock-uat-s3 electron-forge publish --target=@electron-forge/publisher-s3 --from-dry-run "
   },
   "dependencies": {
     "@electron-forge/maker-deb": "~7",
@@ -45,6 +47,7 @@
     "@electron-forge/publisher-nucleus": "~7",
     "@electron-forge/publisher-s3": "~7",
     "@ng-bootstrap/ng-bootstrap": "~5",
+    "aws-sdk": "^2.1692.0",
     "bootstrap": "^4.3.1",
     "crypto": "^1.0.1",
     "crypto-js": "^4.1.1",
@@ -57,6 +60,7 @@
     "node-ical": "^0.11.4",
     "popper.js": "^1.15.0",
     "rxjs-compat": "^6.5.2",
+    "update-electron-app": "2.0.1",
     "uuid": "^3.3.2"
   },
   "devDependencies": {
@@ -83,7 +87,8 @@
     "@types/jasminewd2": "2.0.3",
     "@types/mocha": "5.2.6",
     "@types/node": "8.9.4",
-    "appdmg": "^0.6.6",
+    "axios": "0.21.1",
+    "axios-oauth-client": "1.5.0",
     "chai": "4.2.0",
     "codelyzer": "5.0.1",
     "conventional-changelog-cli": "2.0.11",
@@ -107,9 +112,7 @@
     "typescript": "3.4.5",
     "wait-on": "3.2.0",
     "webdriver-manager": "12.1.0",
-    "zone.js": "0.9.1",
-    "axios": "0.21.1",
-    "axios-oauth-client": "1.5.0"
+    "zone.js": "0.9.1"
   },
   "engines": {
     "node": ">=10.9.0"
