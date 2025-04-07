@@ -25,7 +25,7 @@ export class ShareComponent implements OnInit {
   ngOnInit() {
     this.date = this.currDate;
     this.displayDate = this.date.format('DD MMMM YYYY');
-    this.taskArray = ' Task on [ ' + this.displayDate + '] \n';
+    this.taskArray = ' Task on [ ' + this.displayDate + ']  \n';
     this.getTaskToDisplay();
     this.loading = true;
   }
