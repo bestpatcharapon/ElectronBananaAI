@@ -680,7 +680,9 @@ export class MainAppComponent implements OnInit {
   }
 
   updateDisplayDateLabel() {
+    let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? " [Leave] " : 
+                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') &&!t.isHalfDay)? " [Leave - Half day] " : ""))
     this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
-      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD')) ? " [Leave] " : ""));
+      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : leave_type);
   }
 }

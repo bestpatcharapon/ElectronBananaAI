@@ -98,9 +98,9 @@ export class SyncLoginComponent implements OnInit {
         var ev = webEvents[k];
         if (webEvents[k].type == 'VEVENT') {
           for (var d = ev.start; d <= ev.end; d.setDate(d.getDate() + 1)) {
-            if (webEvents[k].summary.indexOf( "ครึ่งวัน" ) >= 0) {
+            if (webEvents[k].summary.indexOf( "Half Day" ) >= 0) {
               leaveArray.push({date:moment(d).format('YYYY-MM-DD') , isHalfDay: true , summary: webEvents[k].summary});
-            }else if (webEvents[k].summary.indexOf( "ลา" ) >= 0) {
+            }else if (webEvents[k].summary.indexOf( "Leave" ) >= 0) {
               leaveArray.push({date:moment(d).format('YYYY-MM-DD'), isHalfDay: false , summary: webEvents[k].summary});
             }else {
               holidayArray.push(moment(d).format('YYYY-MM-DD'));
