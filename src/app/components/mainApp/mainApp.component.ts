@@ -46,6 +46,7 @@ export class MainAppComponent implements OnInit {
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
+  hiddenStandup: boolean;
   showCalendar: boolean;
   showAlertToDelete: boolean;
   showAlertNoti: boolean;
@@ -130,6 +131,7 @@ export class MainAppComponent implements OnInit {
     this.leaveArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
+    this.hiddenStandup = false;
     this.showNextButton = false;
     this.showCalendar = false;
     this.isToday = true;
@@ -151,7 +153,7 @@ export class MainAppComponent implements OnInit {
       this.isAlertYesterday = false;
     }
 
-    setInterval(() => {
+    setTimeout(() => {
       this.standupInYesterday();
     }, syncTime)
 
@@ -378,6 +380,7 @@ export class MainAppComponent implements OnInit {
     let isholiday = true;
     this.sumYesterday = 0;
     this.hiddenYesterday = true;
+    this.hiddenStandup = false;
 
     // Skip holiday
     while (isholiday) {
@@ -431,6 +434,8 @@ export class MainAppComponent implements OnInit {
       this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
       this.showAlertNoti = true;
       new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + this.standupAlert }).onclick = () => { window.focus(); }
+    }else {
+      this.hiddenStandup = true;
     }
   }
 

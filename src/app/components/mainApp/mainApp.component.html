@@ -79,13 +79,13 @@
         </div>
         <!-- Current Task -->
         
-        <div class="row" *ngIf="todayStandupArray.length != 0">
+        <div class="row" >
           <div class="col-6">
-            <p class="today">{{ displayDate_day }} Standup  <span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span></p>
+            <p class="today" (click)="hiddenStandup=!hiddenStandup"><span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span> {{ displayDate_day }} Standup  <i id="icon" class="{{ hiddenStandup ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i></p>
           </div>
         </div>
-        <div style="display:flex; flex-direction: row; flex-wrap: wrap;">
-          <div *ngFor="let myData of todayStandupArray" class="col-6 standupcol">
+        <div style="display:flex; flex-direction: row; flex-wrap: wrap;" [hidden]="hiddenStandup">
+          <div *ngFor="let myData of todayStandupArray" class="col-12 standupcol">
             <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
               <div class="row">
                 <div class="col-1">
@@ -108,7 +108,7 @@
             </div>
           </div>
         </div>
-        <hr *ngIf="todayStandupArray.length != 0" />
+        <hr />
 
         <!-- Today -->
         <div *ngIf="todayArray.length != 0">
