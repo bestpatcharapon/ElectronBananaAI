@@ -4,7 +4,6 @@ import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
 import { StandupReportarray } from '../../model/standupreportarray';
 import { Standuparray } from '../../model/standuparray';
-import { Task } from '../../model/task';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
@@ -14,7 +13,7 @@ import { AppConfig } from '../../../environments/environment';
 const { remote } = require( "electron" );
 
 const os = require('os');
-const syncTime = 60000; // millisecond = 1 minute
+const syncTime = 5000; // millisecond = 5 sec
 const NOTIFICATION_TITLE = 'Sandclock'
 
 @Component({
@@ -154,7 +153,7 @@ export class MainAppComponent implements OnInit {
     }
 
     setTimeout(() => {
-      this.standupInYesterday();
+      this.standupInToday();
     }, syncTime)
 
   }
@@ -284,7 +283,6 @@ export class MainAppComponent implements OnInit {
   }
 
   onDateSelection(date) {
-    const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
@@ -299,6 +297,8 @@ export class MainAppComponent implements OnInit {
       this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
       this.isToday = false;
+      this.completeStandup = true;
+      this.hiddenStandup = true;
     } else if (moment(date).isSame(today, 'day')) {
       this.taskInYesterday();
       this.displayDate_day = 'Today';
@@ -339,6 +339,8 @@ export class MainAppComponent implements OnInit {
   }
 
   taskInToday() {
+    this.completeStandup = true;
+    this.hiddenStandup = true;
     const today = moment(new Date());
     this.todayArray = [];
     this.todayStandupArray = [];
@@ -369,6 +371,14 @@ export class MainAppComponent implements OnInit {
           this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
         }
       }
+      
+      let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+      reports.forEach(report => {
+        if (report.note == undefined) {
+          this.completeStandup = false;
+          this.hiddenStandup = false;
+        }
+      });
     });
     this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
   }
@@ -380,7 +390,6 @@ export class MainAppComponent implements OnInit {
     let isholiday = true;
     this.sumYesterday = 0;
     this.hiddenYesterday = true;
-    this.hiddenStandup = false;
 
     // Skip holiday
     while (isholiday) {
@@ -412,7 +421,7 @@ export class MainAppComponent implements OnInit {
     }
   }
 
-  standupInYesterday(){
+  standupInToday(){
     const today = moment(new Date());
     this.standupAlert = "";
     this.completeStandup = true;
@@ -433,6 +442,7 @@ export class MainAppComponent implements OnInit {
     if (this.standupAlert != ""){
       this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
       this.showAlertNoti = true;
+      this.hiddenStandup = false;
       new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + this.standupAlert }).onclick = () => { window.focus(); }
     }else {
       this.hiddenStandup = true;
