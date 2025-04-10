@@ -35,6 +35,7 @@ export class MainAppComponent implements OnInit {
   yesterdayDate;
   displayDate_day;
   displayDate_th;
+  dayoff_type;
   displaySumToday;
   displaySumYesterday;
   displayYesterday_day;
@@ -238,7 +239,6 @@ export class MainAppComponent implements OnInit {
           reports.forEach(report => {
             if (report.note == undefined) {
               this.completeStandup = false;
-              console.log(report);
             }
           });
 
@@ -286,12 +286,50 @@ export class MainAppComponent implements OnInit {
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
-    this.displayTask();
     this.showCalendar = false;
   }
 
   checkDate(date) {
     this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
+
+    let chktodayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    let leaveArray = this.leaveArray.find(t => (t.date === this.currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false));
+    let isHoliday = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
+    if (chktodayArray.length == 0 && leaveArray == undefined && !isHoliday) {
+      this.myDataService.syncTaskToPastel(this.routeActiveService.userToken.value, [], [], os.hostname(), this.currDate)
+      .subscribe(resp => {
+        this.saveSyncToStorage(resp);
+        this.setWorkDate(date);
+        this.displayTask();
+      });
+    } else {
+      this.setWorkDate(date);
+      this.displayTask();
+    }
+  }
+
+  saveSyncToStorage(resp){
+    resp.forEach( (index) => {
+      const day = moment(index.count_date).format('YYYYMMDD');
+      if (storage.getSync(AppConfig.environment + index.id).category_id == undefined) {
+        storage.setSync(AppConfig.environment + index.id, { id: index.id, name: index.name, user_id: index.user_id,
+          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT});
+          this.pushToWorkArray({ id: index.id, name: index.name, user_id: index.user_id,
+            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT}, false);
+      }
+
+      index.time_entries.forEach( (time_entry) => {
+        if (storage.getSync(AppConfig.environment + time_entry.id).started_at == undefined) {
+          storage.setSync(AppConfig.environment + time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+          this.pushToTimeEntryArray({ id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+        }
+      });
+    });
+  }
+
+  setWorkDate(date) {
     const today = moment(new Date());
     if (moment(date).isBefore(today, 'day')) {
       this.displayDate_day = date.format('dddd');
@@ -695,9 +733,10 @@ export class MainAppComponent implements OnInit {
   }
 
   updateDisplayDateLabel() {
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? " [Leave] " : 
-                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') &&!t.isHalfDay)? " [Leave - Half day] " : ""))
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
-      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : leave_type);
+                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') &&!t.isHalfDay)? " [Leave - Half day] " : ""));
+     
+    this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : leave_type);
   }
 }

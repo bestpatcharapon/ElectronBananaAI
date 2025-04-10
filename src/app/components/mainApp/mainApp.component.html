@@ -43,7 +43,8 @@
           <i class="far fa-chevron-left fa-lg d-inline" (click)="prevDay()"></i>
         </div>
         <div class="col-6 text-center">
-          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p> <br/>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ dayoff_type }}</p>
         </div>
         <div class="col-3 right">
           <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : 'far fa-chevron-right fa-lg disable' }} d-inline ml-2" (click)="nextDay()"></i>

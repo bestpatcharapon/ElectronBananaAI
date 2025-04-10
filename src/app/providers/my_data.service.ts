@@ -101,8 +101,8 @@ export class MyDataService {
     });
   }
   
-  syncTaskToPastel(token, task, timeEntry, machineName) {
-    return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName }, {
+  syncTaskToPastel(token, task, timeEntry, machineName , maxdate) {
+    return this.http.post(`${AppConfig.baseUrl}/api/v1/sync`, { task, timeEntry, machineName, maxdate }, {
       headers: {
         'X-User-Email': token.email,
         'X-User-Token': token.auth_token
