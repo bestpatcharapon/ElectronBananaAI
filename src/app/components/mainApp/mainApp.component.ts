@@ -42,7 +42,6 @@ export class MainAppComponent implements OnInit {
   displayYesterday_th;
   isEditTask;
   isToday: boolean;
-  isAlertYesterday: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
@@ -145,13 +144,6 @@ export class MainAppComponent implements OnInit {
     this.alertText = "";
     this.standupAlert = "";
     this.completeStandup = false;
-
-    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
-    if(yesterday_noti != undefined && yesterday_noti != "") {
-      this.isAlertYesterday = true;
-    }else{
-      this.isAlertYesterday = false;
-    }
 
     setTimeout(() => {
       this.standupInToday();
@@ -447,9 +439,8 @@ export class MainAppComponent implements OnInit {
     });
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
-    
-    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
-      this.isAlertYesterday = true;
+    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
+    if ((yesterday_noti == undefined || yesterday_noti == "") && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       let today = moment(new Date());
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
@@ -735,7 +726,7 @@ export class MainAppComponent implements OnInit {
   updateDisplayDateLabel() {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
     let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? " [Leave] " : 
-                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') &&!t.isHalfDay)? " [Leave - Half day] " : ""));
+                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? " [Leave - Half day] " : ""));
      
     this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : leave_type);
   }
