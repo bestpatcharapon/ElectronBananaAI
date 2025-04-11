@@ -439,9 +439,9 @@ export class MainAppComponent implements OnInit {
     });
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
-    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
+    let today = moment(new Date());
+    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + today.format('YYYYMMDD'));
     if ((yesterday_noti == undefined || yesterday_noti == "") && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
-      let today = moment(new Date());
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
       this.alertText ="Don't forget to clock your timesheet!";
