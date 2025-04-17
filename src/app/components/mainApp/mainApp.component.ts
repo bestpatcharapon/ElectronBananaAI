@@ -42,6 +42,7 @@ export class MainAppComponent implements OnInit {
   displayYesterday_th;
   isEditTask;
   isToday: boolean;
+  isWorkDay: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
@@ -134,6 +135,7 @@ export class MainAppComponent implements OnInit {
     this.showNextButton = false;
     this.showCalendar = false;
     this.isToday = true;
+    this.isWorkDay = true;
     this.showAlertToDelete = false;
     this.showAlertNoti = false;
     this.activeTimer();
@@ -465,8 +467,12 @@ export class MainAppComponent implements OnInit {
             this.alertStandupProject.push(standup.id);
           }
         });
+        
       }
     });
+    if (this.standupAlert.endsWith(" , ")){
+      this.standupAlert = this.standupAlert.substring(0, this.standupAlert.length - 3) + '.';
+    }
     
     if (this.standupAlert != ""){
       this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
@@ -725,9 +731,13 @@ export class MainAppComponent implements OnInit {
 
   updateDisplayDateLabel() {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? " [Leave] " : 
-                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? " [Leave - Half day] " : ""));
+    let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? "[Leave]" : 
+                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? "[Leave - Half day]" : ""));
      
-    this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : leave_type);
+    this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? "[Holiday]" : leave_type);
+    if (this.currDate.day() == 0 || this.currDate.day() == 6){
+      this.dayoff_type = '[Weekend]';
+    }
+    this.isWorkDay = !['[Weekend]', '[Holiday]', '[Leave]'].includes(this.dayoff_type);
   }
 }

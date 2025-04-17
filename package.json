@@ -25,7 +25,7 @@
     "postinstall:web": "node postinstall-web",
     "postinstall:electron": "node postinstall",
     "ng": "ng",
-    "start": "npm run build:uat && electron-forge start",
+    "start": "npm run build:uat && electron-forge start -l",
     "build": "npm run postinstall:electron && npm run electron:serve-tsc && ng build",
     "build:dev": "npm run build -- -c dev",
     "build:uat": "npm run build -- -c uat",

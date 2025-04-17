@@ -33,7 +33,7 @@ function createWindow() {
     title: '',
     resizable: false,
     width: 450,
-    height: 800,
+    height: 700,
     center: true,
     maximizable: false,
     fullscreen: false,

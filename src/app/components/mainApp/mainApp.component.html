@@ -59,37 +59,38 @@
     <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
     <div class="scrolling">
       <div name="today_group">
-        
-        <div class="row" >
-          <div class="col-6">
-            <p class="today" (click)="hiddenStandup=!hiddenStandup"><span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span><span [hidden]="completeStandup" class="color-basic fa fa-clipboard"></span> {{ displayDate_day }} Standup  <i id="icon" class="{{ hiddenStandup ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i></p>
+        <div *ngIf="todayStandupArray.length > 0">
+          <div class="row" >
+            <div class="col-6">
+              <p class="today" (click)="hiddenStandup=!hiddenStandup"><span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span><span [hidden]="completeStandup" class="color-basic fa fa-clipboard"></span> {{ displayDate_day }} Standup  <i id="icon" class="{{ hiddenStandup ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i></p>
+            </div>
           </div>
-        </div>
-        <div style="display:flex; flex-direction: row; flex-wrap: wrap;" [hidden]="hiddenStandup">
-          <div *ngFor="let myData of todayStandupArray" class="col-12 standupcol">
-            <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
-              <div class="row">
-                <div class="col-1">
-                  <i class="fal fa-clipboard-list"></i>
+          <div style="display:flex; flex-direction: row; flex-wrap: wrap;" [hidden]="hiddenStandup">
+            <div *ngFor="let myData of todayStandupArray" class="col-12 standupcol">
+              <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-list"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
                 </div>
-                <div class="col-9 project_colum standup_btn">
-                  <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+              </div>
+              <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-check"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
                 </div>
               </div>
             </div>
-            <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
-              <div class="row">
-                <div class="col-1">
-                  <i class="fal fa-clipboard-check"></i>
-                </div>
-                <div class="col-9 project_colum standup_btn">
-                  <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
-                </div>
-              </div>
-            </div>
           </div>
+          <hr />
         </div>
-        <hr />
 
         <!-- Current Task -->
         <div class="col-12">
@@ -164,7 +165,7 @@
           <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
         </div>
         
-        <div *ngIf="todayArray.length == 0">
+        <div *ngIf="isWorkDay && todayArray.length == 0">
           <div class="row">
             <div class="col-12 text-center color-basic fa fa-clock fa-5x text-shadow" style="opacity: 0.5">
               
