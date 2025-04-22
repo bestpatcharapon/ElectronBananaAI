@@ -142,13 +142,13 @@ export class AddStandupComponent implements OnInit {
     this.projectId = null;
   }
 
-  addNewTask (){
+  addNewTask (sendToTeams){
     const today = moment(new Date());
     const token = this.routeActiveService.userToken.value;
     const userId = this.routeActiveService.userProfile.value.id;
     const standupId = uuidv4();
     let sendObject;
-    let standup = { id: standupId, note: this.note, user_id: userId,
+    let standup = { id: standupId, note: this.note, user_id: userId,send: sendToTeams,
       yesterday_task: this.yesterday_task, today_task: this.today_task, project_id: this.projectId, standup_date:today.format('YYYY-MM-DD')
     }
 

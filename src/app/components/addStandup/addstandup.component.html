@@ -15,7 +15,7 @@
   <div class="add_standing">
     <div class="col-12">
       <ngb-datepicker [(ngModel)]="model" class="datepick" *ngIf="showCalendar"></ngb-datepicker>
-      <form (ngSubmit)="addNewTask()" #addStandingForm="ngForm">
+      <form (ngSubmit)="addNewTask(true)" #addStandingForm="ngForm">
         <div class="row">
           <div class="col-10 offset-1">
 
@@ -59,7 +59,7 @@
                 <button class="btn_start" type="submit" [hidden]="this.editTask[0]" [disabled]="!addStandingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
               </div>
               <div class="col-12 task">
-                <button class="btn_skip" [hidden]="this.editTask[0]" (click)="addNewTask()" >Skip</button>
+                <button class="btn_skip" [hidden]="this.editTask[0]" (click)="addNewTask(false)" >Skip</button>
               </div>
               <div class="col-12 task">
                 <button class="btn_skip" [hidden]="!this.editTask[0]" (click)="closeStanding()" >Close</button>
