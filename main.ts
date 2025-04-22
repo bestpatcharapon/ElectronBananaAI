@@ -2,7 +2,7 @@ import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'e
 import * as path from 'path';
 import * as url from 'url';
 import { AppConfig } from './src/environments/environment';
-const { ipcMain } = require('electron')
+const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
 
 let win, serve;
@@ -40,9 +40,13 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: true,
       // contextIsolation: true,
-      enableRemoteModule: true
+      enableRemoteModule: true,
+      spellcheck: true
     },
   });
+
+  // Sets the spellchecker to check English US and French
+  win.webContents.session.setSpellCheckerLanguages(['en-US', 'fr'])
 
   if (serve) {
     require('electron-reload')(__dirname, {
@@ -86,6 +90,30 @@ function createWindow() {
       })
     }
   });
+
+  win.webContents.on('context-menu', (event, params) => {
+    const menu = new Menu()
+  
+    // Add each spelling suggestion
+    for (const suggestion of params.dictionarySuggestions) {
+      menu.append(new MenuItem({
+        label: suggestion,
+        click: () => win.webContents.replaceMisspelling(suggestion)
+      }))
+    }
+  
+    // Allow users to add the misspelled word to the dictionary
+    if (params.misspelledWord) {
+      menu.append(
+        new MenuItem({
+          label: 'Add to dictionary',
+          click: () => win.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
+        })
+      )
+    }
+  
+    menu.popup()
+  })
 
   if (process.platform === 'darwin') {
     require('./menu/mainmenu');
