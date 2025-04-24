@@ -13,12 +13,12 @@ export class LogoutServiceService {
     this.routeActiveService.setUserProject('');
     this.routeActiveService.setUserToken('');
 
-    window.localStorage.clear();
+    // window.localStorage.clear();
     storage.clear( (error) => {
       if (error) throw error;
     });
     
-    window.close();
+    // window.close();
   }
 
 }

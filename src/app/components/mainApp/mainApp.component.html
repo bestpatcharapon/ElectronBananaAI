@@ -16,6 +16,25 @@
       </div>
     </div>
   </div>
+
+  <div *ngIf="showAlertNoti">
+    <div class="bg_alert"></div>
+    <div class="alertbox">
+      <div class="col-12 text-center color-yellow fa fa-exclamation-triangle fa-3x" >
+      </div> 
+      <p class="text">{{alertText}}</p>
+      <div class="col-12">
+        <div class="row">
+          <div class="col-2"></div>
+          <div class="col-8">
+            <button class="cancel" (click)="showAlertNoti = !showAlertNoti">Close</button>
+          </div>
+          <div class="col-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Display Date In Navbar -->
   <nav class="navbar-light sub-bar py-2"> 
     <div class="col-12">
@@ -24,7 +43,8 @@
           <i class="far fa-chevron-left fa-lg d-inline" (click)="prevDay()"></i>
         </div>
         <div class="col-6 text-center">
-          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p> <br/>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ dayoff_type }}</p>
         </div>
         <div class="col-3 right">
           <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : 'far fa-chevron-right fa-lg disable' }} d-inline ml-2" (click)="nextDay()"></i>
@@ -39,6 +59,39 @@
     <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
     <div class="scrolling">
       <div name="today_group">
+        <div *ngIf="todayStandupArray.length > 0">
+          <div class="row" >
+            <div class="col-6">
+              <p class="today" (click)="hiddenStandup=!hiddenStandup"><span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span><span [hidden]="completeStandup" class="color-basic fa fa-clipboard"></span> {{ displayDate_day }} Standup  <i id="icon" class="{{ hiddenStandup ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i></p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction: row; flex-wrap: wrap;" [hidden]="hiddenStandup">
+            <div *ngFor="let myData of todayStandupArray" class="col-12 standupcol">
+              <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-list"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-check"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+        </div>
+
         <!-- Current Task -->
         <div class="col-12">
           <div class="row">
@@ -59,35 +112,6 @@
           </div>
         </div>
         <!-- Current Task -->
-        
-        <div class="row" *ngIf="todayStandupArray.length != 0">
-          <div class="col-12">
-            <p class="today">{{ displayDate_day }} Standup</p>
-          </div>
-        </div>
-        <div *ngFor="let myData of todayStandupArray">
-          <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
-            <div class="row">
-              <div class="col-10 project_colum standup_btn">
-                <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
-              </div>
-              <div class="col-1">
-                <i class="fal fa-paper-plane"></i>
-              </div>
-            </div>
-          </div>
-          <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
-            <div class="row">
-              <div class="col-10 project_colum standup_btn">
-                <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
-              </div>
-              <div class="col-1">
-                <i class="fal fa-search"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-        <hr *ngIf="todayStandupArray.length != 0" />
 
         <!-- Today -->
         <div *ngIf="todayArray.length != 0">
@@ -141,10 +165,13 @@
           <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
         </div>
         
-        <div *ngIf="todayArray.length == 0">
+        <div *ngIf="isWorkDay && todayArray.length == 0">
           <div class="row">
-            <div class="col-12 text-center color-basic d-inline" (click)="toStartTrackingTimePage()">
-              <i class="fal fa-plus-circle fa-lg show" ></i>Start new task
+            <div class="col-12 text-center color-basic fa fa-clock fa-5x text-shadow" style="opacity: 0.5">
+              
+            </div> 
+            <div class="col-12 text-center color-basic" style="opacity: 0.5">
+              No time track
             </div>
           </div>
         </div>

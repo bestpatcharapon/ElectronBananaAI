@@ -7,13 +7,16 @@ import { TimeEntry } from '../../model/timeentry';
 import { Task } from '../../model/task';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
+import { SandclockService } from '../../providers/sandcloock.service';
+import { AppConfig } from '../../../environments/environment';
 const os = require('os');
+const ical = require('node-ical');
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
-  providers: [ MyDataService ]
+  providers: [ MyDataService,SandclockService ]
 })
 export class HeaderComponent implements OnInit {
   hideAddBtn: boolean;
@@ -22,7 +25,7 @@ export class HeaderComponent implements OnInit {
   lastName: string;
   email: string;
 
-  constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
+  constructor(private myDataService: MyDataService, private sandclockService: SandclockService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
     this.routeActiveService.userProfile.subscribe(resp => {
       this.firstName = this.routeActiveService.userProfile.value.first_name;
       this.lastName = this.routeActiveService.userProfile.value.last_name;
@@ -39,6 +42,7 @@ export class HeaderComponent implements OnInit {
       $('#closebtn').click(function() {
         document.getElementById('side_nav').style.width = '0';
       });
+      
     });
     this.timeEntryArray = [];
     this.hideAddBtn = false;
@@ -49,7 +53,11 @@ export class HeaderComponent implements OnInit {
       } else {
         this.hideAddBtn = true;
       }
-    })
+    });
+    
+    setInterval(() => {
+      this.refreshMetadata();
+    }, (1000 * 60 * 60)) //interval every 1 hours
   }
 
   setIsStartTracking() {
@@ -62,6 +70,7 @@ export class HeaderComponent implements OnInit {
   }
 
   changeLog() {
+    this.refreshMetadata();
     this.routeActiveService.changeRoute('About');
   }
 
@@ -121,7 +130,7 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName).subscribe(resp => {
+    this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName, moment(new Date())).subscribe(resp => {
       if(resp['error']){
         alert('Multiple login found.\nPlease log in again')
         storage.clear( (error) => {
@@ -147,4 +156,9 @@ export class HeaderComponent implements OnInit {
     });
 
   }
+
+  async refreshMetadata (){
+    this.sandclockService.refreshMetadata();
+  }
+
 }

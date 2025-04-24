@@ -6,7 +6,7 @@ p {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 440px;
+  height: 520px;
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
@@ -25,36 +25,41 @@ p {
 .alertbox {
   position: absolute;
   z-index: 9999;
-  height: 18%;
-  width: 60%;
+  height: 25%;
+  width: 90%;
   background-color: white;
   margin-top: 45%;
-  margin-left: 20%;
+  margin-left: 5%;
   color: black !important;
+  padding:20px;
+  border-radius:5px;
   
   .text {
     text-align: center;
-    margin-top: 20px; 
-    margin-bottom: 20px;
-    font-size: 15px;
+    margin-top: 10px; 
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight:500;
   }
   
   .confirm {
     background-color: white;
-    color: black;
+    color: #F6852C;
     border: 1px solid #F6852C;
     width: 100%;
     padding: 5px;
     cursor: pointer;
+    border-radius:5px;
   }
 
   .cancel {
     background-color: white;
-    color: black;
-    border: 1px solid #555555;
+    color: #F6852C;
+    border: 1px solid #F6852C;
     width: 100%;
     padding: 5px;
     cursor: pointer;
+    border-radius:5px;
   }
 }
 
@@ -76,7 +81,7 @@ p {
   }
 
   p {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -88,12 +93,12 @@ p {
   }
 
   .task_title {
-    font-size: 16px;
+    font-size: 14px;
     word-wrap: break-word;
   }
 
   .project_title {
-    font-size: 12px;
+    font-size: 10px;
     padding: 0px;
     word-wrap: break-word;
   }
@@ -109,7 +114,8 @@ p {
 
   .edit {
     padding-top: 10px;
-    color: #58e2c3;
+    padding-right: 10px;
+    color: #459EC3;
     cursor: pointer;
   }
 
@@ -121,8 +127,9 @@ p {
   }
 }
 
-.bottom_project {
-
+.standupcol {
+  padding-left: 5px;
+  padding-right: 5px;
 }
 
 .project_today {
@@ -143,13 +150,15 @@ p {
   .date {
     padding-right: 5px;
     color: gray;
-    font-size: 12px;
+    font-size: 10px;
   }
 }
 
 .project_yesterday {
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
+  padding-left:0px;
+  padding-right:5px;
 
   .day {
     padding-right: 5px;
@@ -159,13 +168,13 @@ p {
   .date {
     padding-right: 5px;
     color: gray;
-    font-size: 12px;
+    font-size: 10px;
     cursor: pointer;
   }
 
   #icon {
     color: gray;
-    font-size: 14px;
+    font-size: 12px;
   }
 }
 
@@ -173,7 +182,7 @@ p {
   padding-top: 5px;
   padding-left: 15px;
   color: #92e837;
-  font-size: 14px;
+  font-size: 12px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -198,12 +207,20 @@ p {
 }
 
 .title {
-  font-size: 34px;
+  font-size: 32px;
   word-wrap: break-word;
 }
 
 .color-basic {
   color: #F6852C;
+}
+
+.color-yellow {
+  color: #FFC527;
+}
+
+.color-green {
+  color: #44D788;
 }
 
 .color-gray {
@@ -236,11 +253,18 @@ p {
 }
 
 .standup_row {
-  border: 1px solid #F6852C;
   border-radius: 5px;
   margin-top: 10px;
 }
 
 .standup_btn {
   cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap; /* Don't forget this one */
+  text-overflow: ellipsis;
+}
+
+.today {
+  cursor:pointer;
+  padding-left: 10px;
 }

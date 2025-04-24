@@ -2,7 +2,7 @@ import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'e
 import * as path from 'path';
 import * as url from 'url';
 import { AppConfig } from './src/environments/environment';
-const { ipcMain } = require('electron')
+const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
 
 let win, serve;
@@ -10,7 +10,7 @@ const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
 
-const DOMAIN = AppConfig.baseUrl == 'PROD' ?
+const DOMAIN = AppConfig.environment == 'PROD' ?
   'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock' :
   'https://pastel-sandclock-uat-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
 const suffix = process.platform === 'darwin' ? `/release.json?method=JSON&version=${app.getVersion()}` : '';
@@ -33,16 +33,20 @@ function createWindow() {
     title: '',
     resizable: false,
     width: 450,
-    height: 655,
+    height: 700,
     center: true,
     maximizable: false,
     fullscreen: false,
     webPreferences: {
       nodeIntegration: true,
       // contextIsolation: true,
-      enableRemoteModule: true
+      enableRemoteModule: true,
+      spellcheck: true
     },
   });
+
+  // Sets the spellchecker to check English US and French
+  win.webContents.session.setSpellCheckerLanguages(['en-US', 'fr'])
 
   if (serve) {
     require('electron-reload')(__dirname, {
@@ -86,6 +90,30 @@ function createWindow() {
       })
     }
   });
+
+  win.webContents.on('context-menu', (event, params) => {
+    const menu = new Menu()
+  
+    // Add each spelling suggestion
+    for (const suggestion of params.dictionarySuggestions) {
+      menu.append(new MenuItem({
+        label: suggestion,
+        click: () => win.webContents.replaceMisspelling(suggestion)
+      }))
+    }
+  
+    // Allow users to add the misspelled word to the dictionary
+    if (params.misspelledWord) {
+      menu.append(
+        new MenuItem({
+          label: 'Add to dictionary',
+          click: () => win.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
+        })
+      )
+    }
+  
+    menu.popup()
+  })
 
   if (process.platform === 'darwin') {
     require('./menu/mainmenu');
@@ -310,13 +338,15 @@ try {
   autoUpdater.on('error', msg => {
     console.error('There was a problem updating the application')
     console.error(msg)
-    let dialogOpts = {
-      type: 'error',
-      buttons: ['Close'],
-      title: 'Application Error',
-      message: msg.message
+    if (AppConfig.environment != 'PROD'){
+      let dialogOpts = {
+        type: 'error',
+        buttons: ['Close'],
+        title: 'Application Error',
+        message: msg.message
+      }
+      dialog.showMessageBox(null, dialogOpts).then((response) => {})   
     }
-    dialog.showMessageBox(null, dialogOpts).then((response) => {})
   })
 
 } catch (e) {

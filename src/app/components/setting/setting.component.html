@@ -1,27 +1,43 @@
+<div *ngIf="showAlertNoti">
+  <div class="bg_alert"></div>
+  <div class="alertbox">
+    <div class="col-12 text-center color-yellow fa fa-exclamation-triangle fa-3x" >
+    </div> 
+    <p class="text">{{alertText}}</p>
+    <div class="col-12">
+      <div class="row">
+        <div class="col-2"></div>
+        <div class="col-8">
+          <button class="cancel" (click)="showAlertNoti = !showAlertNoti">Close</button>
+        </div>
+        <div class="col-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="setting">
-  <form (ngSubmit)="saveSetting()">
-    <div style="text-align: center;">
-      <i class="fal fa-user-circle fa-7x"></i>
-    </div>
+  <p class="setting_label">Name</p>
+  <input type="text" class="show_profile" value="{{ firstName }} {{ lastName }}" disabled>
+  <p class="setting_label">Email</p>
+  <input type="text" class="show_profile" value="{{ email }}" disabled>
 
-    <p>Name</p>
-    <input type="text" class="show_profile" value="{{ firstName }} {{ lastName }}" disabled>
-    <p>Email</p>
-    <input type="text" class="show_profile" value="{{ email }}" disabled>
+  <hr>
+  <p class="title">Time Tracking</p>
+  <div name="check_detect_idletime">
+    <label for="idle_status"> 
+      <input id="idle_status" name="idle_status" class="check_detect" type="checkbox" [(ngModel)]="idle_status">
+      Detect idle time after 
+    </label>
+    <input name="idle_limited" class="input_minute" type="text" placeholder="10" [(ngModel)]="idle_limited">
+    <label>minutes</label>
+  </div>
+  <hr>
+  <p class="sync_metadata">Refresh holidays, leaves and standup data.</p>
+  <button class="btn_refresh" (click)="refreshMetadata()">Refresh</button>
 
-    <hr>
-    <p class="title">Time Tracking</p>
-    <div name="check_detect_idletime">
-      <label for="idle_status"> 
-        <input id="idle_status" name="idle_status" class="check_detect" type="checkbox" [(ngModel)]="idle_status">
-        Detect idle time after 
-      </label>
-      <input name="idle_limited" class="input_minute" type="text" placeholder="10" [(ngModel)]="idle_limited">
-      <label>minutes</label>
-    </div>
-    <hr>
-    <div class="submit">
-      <button class="btn_update" type="submit">Update</button>
-    </div>
-  </form>
+  <hr>
+  <div class="submit">
+    <button class="btn_update" (click)="saveSetting()">Update</button>
+  </div>
 </div>

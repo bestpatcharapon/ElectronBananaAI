@@ -4,7 +4,6 @@ import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
 import { StandupReportarray } from '../../model/standupreportarray';
 import { Standuparray } from '../../model/standuparray';
-import { Task } from '../../model/task';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
@@ -14,7 +13,7 @@ import { AppConfig } from '../../../environments/environment';
 const { remote } = require( "electron" );
 
 const os = require('os');
-const syncTime = 60000; // millisecond = 1 minute
+const syncTime = 5000; // millisecond = 5 sec
 const NOTIFICATION_TITLE = 'Sandclock'
 
 @Component({
@@ -36,18 +35,23 @@ export class MainAppComponent implements OnInit {
   yesterdayDate;
   displayDate_day;
   displayDate_th;
+  dayoff_type;
   displaySumToday;
   displaySumYesterday;
   displayYesterday_day;
   displayYesterday_th;
   isEditTask;
   isToday: boolean;
-  isAlertYesterday: boolean;
+  isWorkDay: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
+  hiddenStandup: boolean;
   showCalendar: boolean;
   showAlertToDelete: boolean;
+  showAlertNoti: boolean;
+  completeStandup: boolean;
+  standupAlert: String;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
@@ -61,6 +65,7 @@ export class MainAppComponent implements OnInit {
   selectProject: any;
   deleteTaskId;
   projectName;
+  alertText;
   alertStandupProject: String[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
@@ -126,25 +131,24 @@ export class MainAppComponent implements OnInit {
     this.leaveArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
+    this.hiddenStandup = false;
     this.showNextButton = false;
     this.showCalendar = false;
     this.isToday = true;
+    this.isWorkDay = true;
     this.showAlertToDelete = false;
+    this.showAlertNoti = false;
     this.activeTimer();
     this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
     this.alertStandupProject = [];
+    this.alertText = "";
+    this.standupAlert = "";
+    this.completeStandup = false;
 
-    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + this.currDate.format('YYYYMMDD'));
-    if(yesterday_noti != undefined && yesterday_noti != "") {
-      this.isAlertYesterday = true;
-    }else{
-      this.isAlertYesterday = false;
-    }
-
-    setInterval(() => {
-      this.standupInYesterday();
+    setTimeout(() => {
+      this.standupInToday();
     }, syncTime)
 
   }
@@ -200,6 +204,7 @@ export class MainAppComponent implements OnInit {
     if (standup_id != undefined) {
       const today = moment(new Date());
       this.todayStandupArray = [];
+      this.completeStandup =true;
   
       storage.get(AppConfig.environment + "_standup_report_" + standup_id, (error, data) => {
         if(data.standup_date instanceof Date) {
@@ -223,7 +228,15 @@ export class MainAppComponent implements OnInit {
               this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
             }
           }
-      });
+
+          let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+          reports.forEach(report => {
+            if (report.note == undefined) {
+              this.completeStandup = false;
+            }
+          });
+
+        });
       });
 
     }
@@ -264,21 +277,60 @@ export class MainAppComponent implements OnInit {
   }
 
   onDateSelection(date) {
-    const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
-    this.displayTask();
     this.showCalendar = false;
   }
 
   checkDate(date) {
     this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
+
+    let chktodayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    let leaveArray = this.leaveArray.find(t => (t.date === this.currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false));
+    let isHoliday = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
+    if (chktodayArray.length == 0 && leaveArray == undefined && !isHoliday) {
+      this.myDataService.syncTaskToPastel(this.routeActiveService.userToken.value, [], [], os.hostname(), this.currDate)
+      .subscribe(resp => {
+        this.saveSyncToStorage(resp);
+        this.setWorkDate(date);
+        this.displayTask();
+      });
+    } else {
+      this.setWorkDate(date);
+      this.displayTask();
+    }
+  }
+
+  saveSyncToStorage(resp){
+    resp.forEach( (index) => {
+      const day = moment(index.count_date).format('YYYYMMDD');
+      if (storage.getSync(AppConfig.environment + index.id).category_id == undefined) {
+        storage.setSync(AppConfig.environment + index.id, { id: index.id, name: index.name, user_id: index.user_id,
+          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT});
+          this.pushToWorkArray({ id: index.id, name: index.name, user_id: index.user_id,
+            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT}, false);
+      }
+
+      index.time_entries.forEach( (time_entry) => {
+        if (storage.getSync(AppConfig.environment + time_entry.id).started_at == undefined) {
+          storage.setSync(AppConfig.environment + time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+          this.pushToTimeEntryArray({ id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+        }
+      });
+    });
+  }
+
+  setWorkDate(date) {
     const today = moment(new Date());
     if (moment(date).isBefore(today, 'day')) {
       this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
       this.isToday = false;
+      this.completeStandup = true;
+      this.hiddenStandup = true;
     } else if (moment(date).isSame(today, 'day')) {
       this.taskInYesterday();
       this.displayDate_day = 'Today';
@@ -319,6 +371,8 @@ export class MainAppComponent implements OnInit {
   }
 
   taskInToday() {
+    this.completeStandup = true;
+    this.hiddenStandup = true;
     const today = moment(new Date());
     this.todayArray = [];
     this.todayStandupArray = [];
@@ -349,6 +403,14 @@ export class MainAppComponent implements OnInit {
           this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
         }
       }
+      
+      let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+      reports.forEach(report => {
+        if (report.note == undefined) {
+          this.completeStandup = false;
+          this.hiddenStandup = false;
+        }
+      });
     });
     this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
   }
@@ -379,31 +441,47 @@ export class MainAppComponent implements OnInit {
     });
     this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
 
-    
-    if (this.isAlertYesterday == false && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
-      this.isAlertYesterday = true;
-      let today = moment(new Date());
+    let today = moment(new Date());
+    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + today.format('YYYYMMDD'));
+    if ((yesterday_noti == undefined || yesterday_noti == "") && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      alert("Don't forget to clock your timesheet!");
+      this.alertText ="Don't forget to clock your timesheet!";
+      this.showAlertNoti = true;
       new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
     }
   }
 
-  standupInYesterday(){
+  standupInToday(){
     const today = moment(new Date());
+    this.standupAlert = "";
+    this.completeStandup = true;
     this.standupArray.forEach(standup => {
       if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
         let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+        
         reports.forEach(report => {
           if (report.note == undefined) {
-            alert('Please input standup report for project: ' + standup.name);
-            new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + standup.name }).onclick = () => { window.focus(); }
+            this.standupAlert += standup.name + " , ";
+            this.completeStandup = false;
             this.alertStandupProject.push(standup.id);
           }
         });
+        
       }
     });
+    if (this.standupAlert.endsWith(" , ")){
+      this.standupAlert = this.standupAlert.substring(0, this.standupAlert.length - 3) + '.';
+    }
+    
+    if (this.standupAlert != ""){
+      this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
+      this.showAlertNoti = true;
+      this.hiddenStandup = false;
+      new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + this.standupAlert }).onclick = () => { window.focus(); }
+    }else {
+      this.hiddenStandup = true;
+    }
   }
 
   calculateMinuteToHours(time) {
@@ -652,7 +730,14 @@ export class MainAppComponent implements OnInit {
   }
 
   updateDisplayDateLabel() {
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY') 
-      + (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? " [Holiday] " : (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD')) ? " [Leave] " : ""));
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? "[Leave]" : 
+                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? "[Leave - Half day]" : ""));
+     
+    this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? "[Holiday]" : leave_type);
+    if (this.currDate.day() == 0 || this.currDate.day() == 6){
+      this.dayoff_type = '[Weekend]';
+    }
+    this.isWorkDay = !['[Weekend]', '[Holiday]', '[Leave]'].includes(this.dayoff_type);
   }
 }

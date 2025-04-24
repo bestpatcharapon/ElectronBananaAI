@@ -36,16 +36,15 @@
               <span>Incorrect username or password.</span>
               <i class="fal fa-times fa-sm" (click)="unauthorized = !unauthorized"></i>
             </div>
-            <button class="start" type="submit">
-              <p class="login" [hidden]="loading">Sign in with Office 365</p>
-              <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
-            </button>
-
             <button *ngIf="hasLocalEmail" class="start" type="button" (click)="autoLogin365()">
               <p class="login" [hidden]="loading">Sign in with {{ email }}</p>
               <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
             </button>
 
+            <button class="start" type="submit">
+              <p class="login" [hidden]="loading">Sign in with Office 365</p>
+              <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
+            </button>
           </form>
         </div>
       </div>

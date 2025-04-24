@@ -44,11 +44,11 @@ small {
   background-size: auto;
   color: #fff;
   height: 100%;
-  padding: 20px 20px 36px 20px;
+  padding: 20px 10px 36px 10px;
 }
 
 .add_tracking {
-  padding-top: 60px;
+  padding-top: 20px;
 }
 
 .input {
@@ -57,17 +57,17 @@ small {
   margin-bottom: 20px;
   display: inline-block;
   border: 1px solid #ccc;
-  border-radius: 1px;
+  border-radius: 5px;
   box-sizing: border-box;
 }
 
 .date {
-  font-size: 20px;
+  font-size: 18px;
   margin-bottom: 15px;
 }
 
 .edit_date {
-  font-size: 20px;
+  font-size: 18px;
   margin-bottom: 15px;
   cursor: pointer;
 }
@@ -89,6 +89,6 @@ small {
   padding: 5px;
   margin-bottom: 20px;
   border: 1px solid #ccc;
-  border-radius: 1px;
+  border-radius: 5px;
   box-sizing: border-box;
 }

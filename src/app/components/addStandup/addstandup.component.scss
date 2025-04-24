@@ -6,6 +6,10 @@ small {
   margin-bottom: 30px;
 }
 
+.project {
+  margin-bottom: 20px;
+}
+
 .bg_alert {
   position: absolute;
   left: 0px;
@@ -44,7 +48,7 @@ small {
   background-size: auto;
   color: #fff;
   height: 100%;
-  padding: 20px 20px 36px 20px;
+  padding: 20px 10px 36px 10px;
 }
 
 .add_tracking {
@@ -62,12 +66,12 @@ small {
 }
 
 .date {
-  font-size: 20px;
+  font-size: 18px;
   margin-bottom: 15px;
 }
 
 .edit_date {
-  font-size: 20px;
+  font-size: 18px;
   margin-bottom: 15px;
   cursor: pointer;
 }
@@ -78,17 +82,34 @@ small {
   width: 100%;
   color: #F6852C;
   padding: 5px;
-  margin-top: 30px;
+  margin-top: 10px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+
+.btn_skip {
+  background-color: #F6852C;
+  border: 1px solid #fff;
+  width: 100%;
+  color: #fff;
+  padding: 5px;
+  margin-top: 10px;
   cursor: pointer;
   border-radius: 5px;
 }
 
 .task_area {
   width: 100%;
-  max-height: 140px;
+  max-height: 240px;
+  height: 100px;
   padding: 5px;
   margin-bottom: 20px;
   border: 1px solid #ccc;
   border-radius: 1px;
   box-sizing: border-box;
+}
+
+.bolder {
+  font-weight: 500;
 }
