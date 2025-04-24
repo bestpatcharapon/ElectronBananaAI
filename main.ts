@@ -10,7 +10,7 @@ const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
 
-const DOMAIN = AppConfig.baseUrl == 'PROD' ?
+const DOMAIN = AppConfig.environment == 'PROD' ?
   'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock' :
   'https://pastel-sandclock-uat-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
 const suffix = process.platform === 'darwin' ? `/release.json?method=JSON&version=${app.getVersion()}` : '';
@@ -338,13 +338,15 @@ try {
   autoUpdater.on('error', msg => {
     console.error('There was a problem updating the application')
     console.error(msg)
-    let dialogOpts = {
-      type: 'error',
-      buttons: ['Close'],
-      title: 'Application Error',
-      message: msg.message
+    if (AppConfig.environment != 'PROD'){
+      let dialogOpts = {
+        type: 'error',
+        buttons: ['Close'],
+        title: 'Application Error',
+        message: msg.message
+      }
+      dialog.showMessageBox(null, dialogOpts).then((response) => {})   
     }
-    dialog.showMessageBox(null, dialogOpts).then((response) => {})
   })
 
 } catch (e) {
