@@ -1,5 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-main">
   <span id="menu" style="cursor:pointer">
+    <span class="notify_num" *ngIf="notify_num > 0">{{notify_num}}</span>
     <i class="fal fa-bars fa-lg"></i>
   </span>
   <p class="title">SandClock</p>
@@ -25,6 +26,8 @@
     </div>
   </div>
   <br>
+  <a class="pointer" (click)="setting()"><i class="fas fa fa-bell fa-lg"></i>  Notifications</a>
+  <hr>
   <a class="pointer" href="http://banana.bananabreaking.com/users/sign_in" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
   <a class="pointer" href="https://my.bananaoffice.io" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Somsri</a>
   <a class="pointer" (click)="fillterTaskToSync()"><i class="fal fa-sign-out fa-lg"></i>  Log out</a>

@@ -10,3 +10,14 @@ p {
 .show {
   cursor: pointer;
 }
+
+.notify_num {
+  position: absolute;
+  background-color: #fff;
+  border-radius: 50%;
+  left: 25px;
+  color: #F6852C;
+  font-size: 10px;
+  width: 15px;
+  text-align: center;
+}

@@ -24,6 +24,7 @@ export class HeaderComponent implements OnInit {
   firstName: string;
   lastName: string;
   email: string;
+  notify_num: number;
 
   constructor(private myDataService: MyDataService, private sandclockService: SandclockService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
     this.routeActiveService.userProfile.subscribe(resp => {
@@ -44,6 +45,7 @@ export class HeaderComponent implements OnInit {
       });
       
     });
+
     this.timeEntryArray = [];
     this.hideAddBtn = false;
 
@@ -58,6 +60,11 @@ export class HeaderComponent implements OnInit {
     setInterval(() => {
       this.refreshMetadata();
     }, (1000 * 60 * 60)) //interval every 1 hours
+
+    
+    setTimeout(() => {
+      this.refreshNotify();
+    }, (10000)) //interval every 1 hours
   }
 
   setIsStartTracking() {
@@ -159,6 +166,12 @@ export class HeaderComponent implements OnInit {
 
   async refreshMetadata (){
     this.sandclockService.refreshMetadata();
+  }
+
+  refreshNotify() {
+    let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
+    this.notify_num = notify_array.length - 1;
+    console.log(notify_array);
   }
 
 }

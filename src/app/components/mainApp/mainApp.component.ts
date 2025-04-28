@@ -149,7 +149,9 @@ export class MainAppComponent implements OnInit {
 
     setTimeout(() => {
       this.standupInToday();
-    }, syncTime)
+    }, syncTime);
+    
+    window.localStorage.setItem(AppConfig.environment + "notify", [].toString());
 
   }
 
@@ -443,12 +445,19 @@ export class MainAppComponent implements OnInit {
 
     let today = moment(new Date());
     const yesterday_noti = window.localStorage.getItem(AppConfig.environment + today.format('YYYYMMDD'));
-    if ((yesterday_noti == undefined || yesterday_noti == "") && this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
+    if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      this.alertText ="Don't forget to clock your timesheet!";
-      this.showAlertNoti = true;
-      new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
+      
+      let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
+      notify_array.push("Please enter your work hours on " + today.format('DD/MM/YYYY'));
+      window.localStorage.setItem(AppConfig.environment + "notify", notify_array.toString());
+      
+      // if (yesterday_noti == undefined || yesterday_noti == "") {
+        this.alertText ="Don't forget to clock your timesheet!";
+        this.showAlertNoti = true;
+        new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
+      // }
     }
   }
 
@@ -465,6 +474,10 @@ export class MainAppComponent implements OnInit {
             this.standupAlert += standup.name + " , ";
             this.completeStandup = false;
             this.alertStandupProject.push(standup.id);
+
+            let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
+            notify_array.push("Please sent standup report for " + standup.name);
+            window.localStorage.setItem(AppConfig.environment + "notify", notify_array.toString());
           }
         });
         
