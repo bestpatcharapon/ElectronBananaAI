@@ -50,7 +50,7 @@ export class HeaderComponent implements OnInit {
     this.hideAddBtn = false;
 
     this.routeActiveService.routeActived.subscribe(route => {
-      if (route != 'Setting') {
+      if (route != 'Setting' && route != 'Notify') {
         this.hideAddBtn = false;
       } else {
         this.hideAddBtn = true;
@@ -84,6 +84,11 @@ export class HeaderComponent implements OnInit {
   setting() {
     document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('Setting'); 
+  }
+
+  notify(){
+    document.getElementById('side_nav').style.width = '0';
+    this.routeActiveService.changeRoute('Notify'); 
   }
 
   pushToTimeEntryArray(data) {

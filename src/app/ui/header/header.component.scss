@@ -21,3 +21,20 @@ p {
   width: 15px;
   text-align: center;
 }
+
+
+.notify_num_menu {
+  position: absolute;
+  background-color: #fff;
+  border-radius: 50%;
+  color: #F6852C;
+  width: 30px;
+  text-align: center;
+
+  margin: 8px 8px 8px 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  display: block;
+  transition: 0.3s;
+}

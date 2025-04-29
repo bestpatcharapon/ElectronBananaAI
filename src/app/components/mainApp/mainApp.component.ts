@@ -84,7 +84,9 @@ export class MainAppComponent implements OnInit {
         this.checkMenu = 'changelog';
       } else if (route === 'Setting') {
         this.checkMenu = 'setting';
-      } else {
+      } else if (route === 'Notify') {
+        this.checkMenu = 'notify';
+      }  else {
         this.checkMenu = 'mainApp';
       }
     });

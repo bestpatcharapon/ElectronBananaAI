@@ -26,7 +26,14 @@
     </div>
   </div>
   <br>
-  <a class="pointer" (click)="setting()"><i class="fas fa fa-bell fa-lg"></i>  Notifications</a>
+  <div class="row no-gutters">
+    <div class="col-10">
+      <a class="pointer" (click)="notify()"><i class="fas fa fa-bell fa-lg"></i>  Notifications</a>
+    </div>
+    <div class="col-2">
+      <span class="pointer notify_num_menu" (click)="notify()" *ngIf="notify_num > 0">{{notify_num}}</span>
+    </div>
+  </div>
   <hr>
   <a class="pointer" href="http://banana.bananabreaking.com/users/sign_in" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
   <a class="pointer" href="https://my.bananaoffice.io" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Somsri</a>

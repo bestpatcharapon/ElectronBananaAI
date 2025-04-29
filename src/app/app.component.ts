@@ -67,6 +67,9 @@ export class AppComponent {
         } else if (resp === 'Setting') {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
+        } else if (resp === 'Notify') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
         } else {
           this.showHeaderMenu = true;
           this.showFooterMenu = true;
