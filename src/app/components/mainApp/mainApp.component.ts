@@ -166,6 +166,7 @@ export class MainAppComponent implements OnInit {
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
     this.clearAllActiveTask();
+    this.clearTaskInNotifyArray(this.currDate.format('DD/MM/YYYY'));
     this.selectProject = selected;
     if (this.selectProject[2]) {
       this.workarray.forEach( (task, index) => {
@@ -643,6 +644,11 @@ export class MainAppComponent implements OnInit {
 
   clearStandupInNotifyArray() {
     this.notify_array = this.notify_array.filter(obj => obj.type != "Standup");
+    window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+  }
+  
+  clearTaskInNotifyArray(text) {
+    this.notify_array = this.notify_array.filter(obj => obj.text != text);
     window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
   }
 

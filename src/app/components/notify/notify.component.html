@@ -2,13 +2,16 @@
   <div *ngFor="let myData of notify_array">
     <div class="col-12 project">
       <div class="row">
-        <div class="col-12">
+        <div class="col-1">
+          <span class="notify_num_menu" *ngIf="myData.type == 'Standup'"><i class="fa fa-bell"></i></span>
+          <span class="notify_num_menu" *ngIf="myData.type != 'Standup'"><i class="fa fa-clock"></i></span>
+        </div>
+        <div class="col-11">
           <p class="task_title">
-            {{ myData.type }} <br/>
+            <b>{{ myData.type }} </b><br/>
             {{ myData.topic }} <br/>
-            {{ myData.text }}
+            <span class="orange-bold">{{ myData.text }}</span>
           </p>
-          <hr>
         </div>
       </div>
     </div>
