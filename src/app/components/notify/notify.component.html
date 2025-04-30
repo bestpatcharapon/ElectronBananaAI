@@ -1,12 +1,12 @@
 <div class="notify" (click)="toMainScreen()">
-  <div *ngFor="let myData of notify_array; index as i">
+  <div *ngFor="let myData of notify_array">
     <div class="col-12 project">
       <div class="row">
         <div class="col-12">
           <p class="task_title">
-            {{ notify_type[i] }} <br/>
-            {{ notify_topic[i] }} <br/>
-            {{ notify_text[i] }}
+            {{ myData.type }} <br/>
+            {{ myData.topic }} <br/>
+            {{ myData.text }}
           </p>
           <hr>
         </div>

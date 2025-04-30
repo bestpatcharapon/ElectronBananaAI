@@ -10,6 +10,7 @@ import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { AppConfig } from '../../../environments/environment';
+import { Notifyarray } from '../../model/notifyarray';
 const { remote } = require( "electron" );
 
 const os = require('os');
@@ -67,6 +68,7 @@ export class MainAppComponent implements OnInit {
   projectName;
   alertText;
   alertStandupProject: String[];
+  notify_array: Notifyarray[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
@@ -152,9 +154,14 @@ export class MainAppComponent implements OnInit {
     setTimeout(() => {
       this.standupInToday();
     }, syncTime);
-    
-    window.localStorage.setItem(AppConfig.environment + "notify", [].toString());
 
+    let notifyStorage = window.localStorage.getItem(AppConfig.environment + "notify");
+    if (notifyStorage == null) {
+      this.notify_array = [];
+    }else{
+      this.notify_array = JSON.parse(notifyStorage);
+      this.clearStandupInNotifyArray();
+    }
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
@@ -209,6 +216,7 @@ export class MainAppComponent implements OnInit {
       const today = moment(new Date());
       this.todayStandupArray = [];
       this.completeStandup =true;
+      this.clearStandupInNotifyArray();
   
       storage.get(AppConfig.environment + "_standup_report_" + standup_id, (error, data) => {
         if(data.standup_date instanceof Date) {
@@ -237,6 +245,7 @@ export class MainAppComponent implements OnInit {
           reports.forEach(report => {
             if (report.note == undefined) {
               this.completeStandup = false;
+              this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name);
             }
           });
 
@@ -251,7 +260,6 @@ export class MainAppComponent implements OnInit {
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
-
   }
 
   clearAllActiveTask() {
@@ -450,16 +458,13 @@ export class MainAppComponent implements OnInit {
     if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
+      this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , today.format('DD/MM/YYYY'));
       
-      let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
-      notify_array.push("Please enter your work hours on " + today.format('DD/MM/YYYY'));
-      window.localStorage.setItem(AppConfig.environment + "notify", notify_array.toString());
-      
-      // if (yesterday_noti == undefined || yesterday_noti == "") {
+      if (yesterday_noti == undefined || yesterday_noti == "") {
         this.alertText ="Don't forget to clock your timesheet!";
         this.showAlertNoti = true;
         new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
-      // }
+      }
     }
   }
 
@@ -477,9 +482,7 @@ export class MainAppComponent implements OnInit {
             this.completeStandup = false;
             this.alertStandupProject.push(standup.id);
 
-            let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
-            notify_array.push("Please sent standup report for " + standup.name);
-            window.localStorage.setItem(AppConfig.environment + "notify", notify_array.toString());
+            this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name);
           }
         });
         
@@ -625,6 +628,24 @@ export class MainAppComponent implements OnInit {
     });
   }
 
+  pushToNotifyArray(type , topic , text) {
+    let chkdup = new Set(this.notify_array.map(a => a.text));
+    if(!chkdup.has(text)){
+      let notifyItem = new Notifyarray();
+      notifyItem.type=type;
+      notifyItem.topic=topic;
+      notifyItem.text=text;
+      
+      this.notify_array.push(notifyItem);
+      window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+    }
+  }
+
+  clearStandupInNotifyArray() {
+    this.notify_array = this.notify_array.filter(obj => obj.type != "Standup");
+    window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+  }
+
   alertDeleteTask(taskId) {
     this.showAlertToDelete = true;
     this.deleteTaskId = taskId;
@@ -701,7 +722,6 @@ export class MainAppComponent implements OnInit {
   activeTimer() {
     let today = moment(new Date()).format('YYYY-MM-DD');
     let now;
-    let syncCount = 0;
     setInterval( r => {
       now = moment(new Date()).format('YYYY-MM-DD');
       if (moment(now).isAfter(today)) {

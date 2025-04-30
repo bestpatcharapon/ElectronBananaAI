@@ -62,9 +62,9 @@ export class HeaderComponent implements OnInit {
     }, (1000 * 60 * 60)) //interval every 1 hours
 
     
-    setTimeout(() => {
+    setInterval(() => {
       this.refreshNotify();
-    }, (10000)) //interval every 1 hours
+    }, (5000)) //interval every 1 hours
   }
 
   setIsStartTracking() {
@@ -174,9 +174,13 @@ export class HeaderComponent implements OnInit {
   }
 
   refreshNotify() {
-    let notify_array = window.localStorage.getItem(AppConfig.environment + "notify").split(',');
-    this.notify_num = notify_array.length - 1;
-    console.log(notify_array);
+    let notify_array = [];
+    let notifyStorage = window.localStorage.getItem(AppConfig.environment + "notify");
+    if (notifyStorage != null) {
+      notify_array = JSON.parse(notifyStorage);
+    }
+
+    this.notify_num = notify_array.length;
   }
 
 }
