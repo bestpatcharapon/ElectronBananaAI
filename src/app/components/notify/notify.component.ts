@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouteActiveService } from '../../route-active.service';
 import { SandclockService } from '../../providers/sandcloock.service';
@@ -11,6 +11,7 @@ import { AppConfig } from '../../../environments/environment';
   providers: [ SandclockService ]
 })
 export class NotifyComponent implements OnInit {
+  @Output() finished: EventEmitter<any> = new EventEmitter();
 
   notify_array: String[];
   constructor(private router: Router, private sandclockService: SandclockService, private routeActiveService: RouteActiveService) {
@@ -26,8 +27,13 @@ export class NotifyComponent implements OnInit {
 
   }
 
-  toMainScreen() {
-    this.routeActiveService.changeRoute('');
+  toSolveNotify(data) {
+    if(data.type == "Standup"){
+      this.finished.emit(data);
+    }else {
+      this.finished.emit(data);
+      this.routeActiveService.changeRoute('isStartTrackingPage');
+    }
   }
 
 }

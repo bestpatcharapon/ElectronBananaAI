@@ -64,7 +64,7 @@ export class HeaderComponent implements OnInit {
     
     setInterval(() => {
       this.refreshNotify();
-    }, (5000)) //interval every 1 hours
+    }, (2000)) //interval every 2 secs
   }
 
   setIsStartTracking() {

@@ -1,6 +1,6 @@
-<div class="notify" (click)="toMainScreen()">
+<div class="notify">
   <div *ngFor="let myData of notify_array">
-    <div class="col-12 project">
+    <div class="col-12 project"  (click)="toSolveNotify(myData)">
       <div class="row">
         <div class="col-1">
           <span class="notify_num_menu" *ngIf="myData.type == 'Standup'"><i class="fa fa-bell"></i></span>

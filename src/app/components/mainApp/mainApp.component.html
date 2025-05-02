@@ -252,5 +252,5 @@
 <!-- Setting -->
 
 <!-- Notify -->
-<app-notify *ngIf="checkMenu === 'notify'"></app-notify>
+<app-notify (finished)="finishNotify($event)" *ngIf="checkMenu === 'notify'"></app-notify>
 <!-- Notify -->

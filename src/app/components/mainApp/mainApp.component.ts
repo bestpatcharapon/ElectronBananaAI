@@ -166,7 +166,6 @@ export class MainAppComponent implements OnInit {
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
     this.clearAllActiveTask();
-    this.clearTaskInNotifyArray(this.currDate.format('DD/MM/YYYY'));
     this.selectProject = selected;
     if (this.selectProject[2]) {
       this.workarray.forEach( (task, index) => {
@@ -198,6 +197,7 @@ export class MainAppComponent implements OnInit {
       this.routeActiveService.changeTrackingStatus(true);
     } else {
       if (taskId) {
+        this.clearTaskInNotifyArray(this.currDate.format('DD/MM/YYYY'));
         storage.get(AppConfig.environment + taskId, (error, data) => {
           this.pushToWorkArray(data, false);
           this.displayTask();
@@ -246,7 +246,7 @@ export class MainAppComponent implements OnInit {
           reports.forEach(report => {
             if (report.note == undefined) {
               this.completeStandup = false;
-              this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name);
+              this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name, report);
             }
           });
 
@@ -261,6 +261,16 @@ export class MainAppComponent implements OnInit {
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
     this.showCalendar = false;
+  }
+
+  finishNotify(notifySelect) {
+    if(notifySelect.type == "Standup"){
+      this.toEditStandup(notifySelect.param);
+    }else {
+      var dateParts = notifySelect.text.split("/");
+      var dateObject = {year: +dateParts[2], month: dateParts[1], day:+dateParts[0]}; 
+      this.onDateSelection(dateObject);
+    }
   }
 
   clearAllActiveTask() {
@@ -459,7 +469,7 @@ export class MainAppComponent implements OnInit {
     if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
       window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
       window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
-      this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , today.format('DD/MM/YYYY'));
+      this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , currDate.format('DD/MM/YYYY'), currDate.format('DD/MM/YYYY'));
       
       if (yesterday_noti == undefined || yesterday_noti == "") {
         this.alertText ="Don't forget to clock your timesheet!";
@@ -483,7 +493,7 @@ export class MainAppComponent implements OnInit {
             this.completeStandup = false;
             this.alertStandupProject.push(standup.id);
 
-            this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name);
+            this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name , report);
           }
         });
         
@@ -629,13 +639,14 @@ export class MainAppComponent implements OnInit {
     });
   }
 
-  pushToNotifyArray(type , topic , text) {
+  pushToNotifyArray(type , topic , text, param) {
     let chkdup = new Set(this.notify_array.map(a => a.text));
     if(!chkdup.has(text)){
       let notifyItem = new Notifyarray();
       notifyItem.type=type;
       notifyItem.topic=topic;
       notifyItem.text=text;
+      notifyItem.param = param;
       
       this.notify_array.push(notifyItem);
       window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
