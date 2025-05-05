@@ -16,6 +16,14 @@
   </div>
 </div>
 
+<div  [hidden]="!loading">
+  <div class="bg_alert"></div>
+  <div class="loading_bg">
+    <i class="fa fa-spinner fa-spin fa-4x"></i>
+    <p class="loading">Loading</p>
+  </div>
+</div>
+
 <div class="setting">
   <p class="setting_label">Name</p>
   <input type="text" class="show_profile" value="{{ firstName }} {{ lastName }}" disabled>

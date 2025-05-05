@@ -16,6 +16,7 @@ export class SettingComponent implements OnInit {
   idle_status: boolean;
   idle_limited: number;
   showAlertNoti: boolean;
+  loading: boolean;
   alertText;
 
   constructor(private router: Router, private sandclockService: SandclockService, private routeActiveService: RouteActiveService) {
@@ -39,8 +40,10 @@ export class SettingComponent implements OnInit {
   }
 
   async refreshMetadata (){
+    this.loading = true;
     await this.sandclockService.refreshMetadata();
 
+    this.loading = false;
     this.alertText ="Refresh successful!";
     this.showAlertNoti = true;
   }
