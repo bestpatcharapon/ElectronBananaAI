@@ -25,6 +25,7 @@ export class HeaderComponent implements OnInit {
   lastName: string;
   email: string;
   notify_num: number;
+  title: string;
 
   constructor(private myDataService: MyDataService, private sandclockService: SandclockService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
     this.routeActiveService.userProfile.subscribe(resp => {
@@ -50,10 +51,18 @@ export class HeaderComponent implements OnInit {
     this.hideAddBtn = false;
 
     this.routeActiveService.routeActived.subscribe(route => {
-      if (route != 'Setting' && route != 'Notify') {
-        this.hideAddBtn = false;
-      } else {
+      if (route == 'Setting') {
+        this.title = "Setting";
         this.hideAddBtn = true;
+      }else if (route == 'Notify') {
+        this.title = "Notification";
+        this.hideAddBtn = true;
+      }else if (route == 'About') {
+        this.title = "About";
+        this.hideAddBtn = true;
+      } else {
+        this.title = "SandClock";
+        this.hideAddBtn = false;
       }
     });
     
@@ -78,6 +87,7 @@ export class HeaderComponent implements OnInit {
 
   changeLog() {
     this.refreshMetadata();
+    document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('About');
   }
 
@@ -181,6 +191,11 @@ export class HeaderComponent implements OnInit {
     }
 
     this.notify_num = notify_array.length;
+  }
+
+  
+  closePage() {
+    this.routeActiveService.changeRoute('');
   }
 
 }

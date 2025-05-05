@@ -3,9 +3,9 @@
     <span class="notify_num" *ngIf="notify_num > 0">{{notify_num}}</span>
     <i class="fal fa-bars fa-lg"></i>
   </span>
-  <p class="title">SandClock</p>
+  <p class="title">{{title}}</p>
   <div *ngIf="hideAddBtn">
-    <i class="fal fa-plus-circle fa-lg hidden"></i>
+    <i class="fal fal fa-times fa-lg show" (click)="closePage()"></i>
   </div>
   <div *ngIf="!hideAddBtn">
     <i class="fal fa-plus-circle fa-lg show" (click)="setIsStartTracking()"></i>
