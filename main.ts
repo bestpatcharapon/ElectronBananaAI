@@ -1,15 +1,16 @@
-import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog } from 'electron';
+import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog, Tray, nativeImage } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
 import { AppConfig } from './src/environments/environment';
 const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
 
-let win, serve;
+let win, serve, tray;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
 
+const icon = nativeImage.createFromPath('src/assets/img/Sandclock.ico')
 const DOMAIN = AppConfig.environment == 'PROD' ?
   'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock' :
   'https://pastel-sandclock-uat-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
@@ -45,6 +46,53 @@ function createWindow() {
     },
   });
 
+  win.on('minimize',function(event){
+      event.preventDefault();
+      if (win != null) {
+        win.hide();
+      }
+  });
+
+  win.on('close', function (event) {
+    if (win != null && tray != null) {
+      event.preventDefault();
+      win.hide();
+      return false;
+    }
+  });
+
+  tray = new Tray(icon.resize({ width: 32, height: 32 }))
+  tray.setIgnoreDoubleClickEvents(true)
+  tray.setTitle('Sandclock')
+
+  var trayMenu = Menu.buildFromTemplate([
+      {
+          label: 'Quit',
+          click: _ => {
+              const dialogOpts = {
+                type: 'info',
+                buttons: ['Quit', 'Cancel'],
+                title: 'Quit Application',
+                message: "Are you sure to quit application?"
+              }
+        
+              dialog.showMessageBox(null, dialogOpts).then((response) => {
+                if (response.response === 0) {
+                  tray.destroy();
+                  win.webContents.send('app-close');
+                }
+              })
+          }
+      }
+  ]);
+  tray.setContextMenu(trayMenu)
+
+  // Prevent menu from being shown on left click
+  // Instead make main window visible (if it had been invisible)
+  tray.on('click', event => {
+      win.show()
+  })
+
   // Sets the spellchecker to check English US and French
   win.webContents.session.setSpellCheckerLanguages(['en-US', 'fr'])
 
@@ -78,16 +126,7 @@ function createWindow() {
     if (win) {
       e.preventDefault();
       
-      const dialogOpts = {
-        type: 'info',
-        buttons: ['Quit', 'Cancel'],
-        title: 'Quit Application',
-        message: "Are you sure to quit application?"
-      }
 
-      dialog.showMessageBox(null, dialogOpts).then((response) => {
-        if (response.response === 0) win.webContents.send('app-close');
-      })
     }
   });
 
@@ -261,6 +300,11 @@ try {
     if (win === null) {
       createWindow();
     }
+  });
+
+  app.on('before-quit', function (evt) {
+    console.log('Destroy tray');
+    tray.destroy();
   });
 
   ipcMain.on('closed', () => {
