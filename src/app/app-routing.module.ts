@@ -10,6 +10,7 @@ import { SettingComponent } from './components/setting/setting.component';
 import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { UiModule } from './ui/ui.module';
 import { AddStandupComponent } from './components/addStandup/addstandup.component';
+import { NotifyComponent } from './components/notify/notify.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
@@ -20,7 +21,8 @@ const routes: Routes = [
     { path: 'mainapp' , component: MainAppComponent },
     { path: 'setting' , component: SettingComponent },
     { path: 'share' , component: ShareComponent },
-    { path: 'synclogin' , component: SyncLoginComponent }
+    { path: 'synclogin' , component: SyncLoginComponent },
+    { path: 'notify' , component: NotifyComponent }
 ];
 
 @NgModule({

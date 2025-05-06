@@ -59,12 +59,15 @@ export class AppComponent {
           this.showFooterMenu = false;
           this.showHeaderMenu = false;
         } else if (resp === 'About') {
-          this.showHeaderMenu = false;
+          this.showHeaderMenu = true;
           this.showFooterMenu = false;
         } else if (resp === 'Share') {
           this.showHeaderMenu = false;
           this.showFooterMenu = false;
         } else if (resp === 'Setting') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+        } else if (resp === 'Notify') {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
         } else {

@@ -29,6 +29,7 @@ import { ShareComponent } from './components/share/share.component';
 import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { SettingComponent } from './components/setting/setting.component';
 import { NgbModule, NgbDatepickerConfig } from '@ng-bootstrap/ng-bootstrap';
+import { NotifyComponent } from './components/notify/notify.component';
 
 
 // AoT requires an exported function for factories
@@ -48,7 +49,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     ChangelogComponent,
     ShareComponent,
     SyncLoginComponent,
-    SettingComponent
+    SettingComponent,
+    NotifyComponent
   ],
   imports: [
     NgbModule,

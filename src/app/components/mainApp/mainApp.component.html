@@ -22,7 +22,7 @@
     <div class="alertbox">
       <div class="col-12 text-center color-yellow fa fa-exclamation-triangle fa-3x" >
       </div> 
-      <p class="text">{{alertText}}</p>
+      <p class="textwithIcon">{{alertText}}</p>
       <div class="col-12">
         <div class="row">
           <div class="col-2"></div>
@@ -250,3 +250,7 @@
 <!-- Setting -->
 <app-setting *ngIf="checkMenu === 'setting'"></app-setting>
 <!-- Setting -->
+
+<!-- Notify -->
+<app-notify (finished)="finishNotify($event)" *ngIf="checkMenu === 'notify'"></app-notify>
+<!-- Notify -->

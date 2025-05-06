@@ -24,6 +24,8 @@ export class HeaderComponent implements OnInit {
   firstName: string;
   lastName: string;
   email: string;
+  notify_num: number;
+  title: string;
 
   constructor(private myDataService: MyDataService, private sandclockService: SandclockService, private routeActiveService: RouteActiveService, private logoutService:LogoutServiceService) { 
     this.routeActiveService.userProfile.subscribe(resp => {
@@ -44,20 +46,34 @@ export class HeaderComponent implements OnInit {
       });
       
     });
+
     this.timeEntryArray = [];
     this.hideAddBtn = false;
 
     this.routeActiveService.routeActived.subscribe(route => {
-      if (route != 'Setting') {
-        this.hideAddBtn = false;
-      } else {
+      if (route == 'Setting') {
+        this.title = "Setting";
         this.hideAddBtn = true;
+      }else if (route == 'Notify') {
+        this.title = "Notification";
+        this.hideAddBtn = true;
+      }else if (route == 'About') {
+        this.title = "About";
+        this.hideAddBtn = true;
+      } else {
+        this.title = "SandClock";
+        this.hideAddBtn = false;
       }
     });
     
     setInterval(() => {
       this.refreshMetadata();
     }, (1000 * 60 * 60)) //interval every 1 hours
+
+    
+    setInterval(() => {
+      this.refreshNotify();
+    }, (2000)) //interval every 2 secs
   }
 
   setIsStartTracking() {
@@ -71,12 +87,18 @@ export class HeaderComponent implements OnInit {
 
   changeLog() {
     this.refreshMetadata();
+    document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('About');
   }
 
   setting() {
     document.getElementById('side_nav').style.width = '0';
     this.routeActiveService.changeRoute('Setting'); 
+  }
+
+  notify(){
+    document.getElementById('side_nav').style.width = '0';
+    this.routeActiveService.changeRoute('Notify'); 
   }
 
   pushToTimeEntryArray(data) {
@@ -159,6 +181,21 @@ export class HeaderComponent implements OnInit {
 
   async refreshMetadata (){
     this.sandclockService.refreshMetadata();
+  }
+
+  refreshNotify() {
+    let notify_array = [];
+    let notifyStorage = window.localStorage.getItem(AppConfig.environment + "notify");
+    if (notifyStorage != null) {
+      notify_array = JSON.parse(notifyStorage);
+    }
+
+    this.notify_num = notify_array.length;
+  }
+
+  
+  closePage() {
+    this.routeActiveService.changeRoute('');
   }
 
 }
