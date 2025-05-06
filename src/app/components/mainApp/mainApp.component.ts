@@ -311,7 +311,7 @@ export class MainAppComponent implements OnInit {
 
     let chktodayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
     let leaveArray = this.leaveArray.find(t => (t.date === this.currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false));
-    let isHoliday = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
+    let isHoliday = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
     if (chktodayArray.length == 0 && leaveArray == undefined && !isHoliday) {
       this.myDataService.syncTaskToPastel(this.routeActiveService.userToken.value, [], [], os.hostname(), this.currDate)
       .subscribe(resp => {
@@ -448,7 +448,7 @@ export class MainAppComponent implements OnInit {
 
     // Skip holiday
     while (isholiday) {
-      if (this.holidayArray.find(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+      if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
         currDate = moment(currDate.add(-1, 'days'));
       }else {
         isholiday = false;
@@ -783,10 +783,10 @@ export class MainAppComponent implements OnInit {
 
   updateDisplayDateLabel() {
     this.displayDate_th = this.currDate.format('DD MMMM YYYY');
-    let leave_type = (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? "[Leave]" : 
-                    (this.leaveArray.find(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? "[Leave - Half day]" : ""));
+    let leave_type = (this.leaveArray.some(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? "[Leave]" : 
+                    (this.leaveArray.some(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? "[Leave - Half day]" : ""));
      
-    this.dayoff_type = (this.holidayArray.find(t => t === this.currDate.format('YYYY-MM-DD')) ? "[Holiday]" : leave_type);
+    this.dayoff_type = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) ? "[Holiday]" : leave_type);
     if (this.currDate.day() == 0 || this.currDate.day() == 6){
       this.dayoff_type = '[Weekend]';
     }
