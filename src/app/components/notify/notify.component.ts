@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { RouteActiveService } from '../../route-active.service';
 import { SandclockService } from '../../providers/sandcloock.service';
 import { AppConfig } from '../../../environments/environment';
+import { Notifyarray } from '../../model/notifyarray';
 
 @Component({
   selector: 'app-notify',
@@ -13,7 +14,7 @@ import { AppConfig } from '../../../environments/environment';
 export class NotifyComponent implements OnInit {
   @Output() finished: EventEmitter<any> = new EventEmitter();
 
-  notify_array: String[];
+  notify_array: Notifyarray[];
   constructor(private router: Router, private sandclockService: SandclockService, private routeActiveService: RouteActiveService) {
   }
 
@@ -23,6 +24,7 @@ export class NotifyComponent implements OnInit {
       this.notify_array = [];
     }else{
       this.notify_array = JSON.parse(notifyStorage);
+      this.notify_array = this.notify_array.sort((n, m) => (n.type > m.type ? 1 : -1));
     }
 
   }

@@ -35,6 +35,7 @@ export class AddTrackTimeComponent implements OnInit {
   showCalendar: boolean;
   titlePage;
   is_OT: boolean;
+  holidayArray: any[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar, private logoutService:LogoutServiceService) {
@@ -48,18 +49,25 @@ export class AddTrackTimeComponent implements OnInit {
 
   ngOnInit() {
     this.model = {year: +this.currDate.format('YYYY'), month: +this.currDate.format('M'), day: +this.currDate.format('D')};
-    this.saveDate = this.currDate.format('YYYYMMDD');
-    this.setInputField();
-    this.displayDate = this.currDate.format('DD MMMM YYYY');
-    if (this.editTask[0]) {
-      this.btnStartName = 'Save';
-      this.titlePage = 'Edit Task';
-    } else {
-      this.btnStartName = 'Start';
-      this.titlePage = 'Start Track Time';
-    }
-    this.getProjectFromPastel();
-    this.showCalendar = false;
+    this.holidayArray = [];
+    storage.get(AppConfig.environment + "_holiday" , (error, data) => {
+      data.forEach( (date) => {
+        this.holidayArray.push(date.substring(0, 10));
+      });
+
+      this.saveDate = this.currDate.format('YYYYMMDD');
+      this.setInputField();
+      this.displayDate = this.currDate.format('DD MMMM YYYY');
+      if (this.editTask[0]) {
+        this.btnStartName = 'Save';
+        this.titlePage = 'Edit Task';
+      } else {
+        this.btnStartName = 'Start';
+        this.titlePage = 'Start Track Time';
+      }
+      this.getProjectFromPastel();
+      this.showCalendar = false;
+    });
   }
 
   editDate() {
@@ -67,7 +75,6 @@ export class AddTrackTimeComponent implements OnInit {
   }
 
   onDateSelection(date) {
-    const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
     this.displayDate = this.currDate.format('DD MMMM YYYY');
     this.saveDate = this.currDate.format('YYYYMMDD');
@@ -162,7 +169,7 @@ export class AddTrackTimeComponent implements OnInit {
     this.projectName = null;
     this.categoryId = null;
     this.projectTime = null;
-    this.is_OT = null;
+    this.is_OT = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
   }
 
   calculateTimeToMinute() {
