@@ -385,6 +385,8 @@ export class MainAppComponent implements OnInit {
         }
       });
       this.displayTask();
+      // Check task in month
+      this.checkNotifyTask()
     });
   }
 
@@ -791,5 +793,38 @@ export class MainAppComponent implements OnInit {
       this.dayoff_type = '[Weekend]';
     }
     this.isWorkDay = !['[Weekend]', '[Holiday]', '[Leave]'].includes(this.dayoff_type);
+  }
+
+  checkNotifyTask() {
+    let currDate = moment(new Date());
+    currDate = moment(currDate.add(-1, 'days'));
+    let month_check =  moment().add(-1, 'months');
+
+    while(currDate >= month_check) {
+      let isholiday = true;
+      this.sumYesterday = 0;
+      this.hiddenYesterday = true;
+
+      // Skip holiday
+      while (isholiday) {
+        if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+          currDate = moment(currDate.add(-1, 'days'));
+        }else {
+          isholiday = false;
+        }
+      }
+      if (!this.workarray) { this.workarray = []; }
+      this.yesterdayArray = this.workarray.filter(it => it.date === currDate.format('YYYYMMDD') && it.active === false);
+      this.yesterdayArray.map(it => {
+        this.sumYesterday += +it.time;
+      });
+
+      if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
+        this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , currDate.format('DD/MM/YYYY'), currDate.format('DD/MM/YYYY'));
+      }
+      
+      currDate = moment(currDate.add(-1, 'days'));
+    }
+    
   }
 }

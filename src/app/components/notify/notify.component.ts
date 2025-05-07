@@ -4,6 +4,7 @@ import { RouteActiveService } from '../../route-active.service';
 import { SandclockService } from '../../providers/sandcloock.service';
 import { AppConfig } from '../../../environments/environment';
 import { Notifyarray } from '../../model/notifyarray';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-notify',
@@ -24,7 +25,13 @@ export class NotifyComponent implements OnInit {
       this.notify_array = [];
     }else{
       this.notify_array = JSON.parse(notifyStorage);
-      this.notify_array = this.notify_array.sort((n, m) => (n.type > m.type ? 1 : -1));
+      this.notify_array = this.notify_array.sort(
+        function(a, b) {          
+           if (a.type === b.type && a.type == "Timetrack") {
+              return (moment(b.text, 'DD/MM/YYYY') > moment(a.text, 'DD/MM/YYYY')) ? 1 : -1;
+           }
+           return a.type > b.type ? 1 : -1;
+        });
     }
 
   }
