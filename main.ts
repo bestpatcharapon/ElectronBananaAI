@@ -9,8 +9,8 @@ let win, serve, tray;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
-
-const icon = nativeImage.createFromPath('src/assets/img/Sandclock.ico')
+const icon_name = process.platform === 'darwin' ? 'Sandclock.icns' : 'Sandclock.ico';
+const icon = nativeImage.createFromPath('src/assets/img/' + icon_name)
 const DOMAIN = AppConfig.environment == 'PROD' ?
   'https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/sandclock' :
   'https://pastel-sandclock-uat-s3.s3.ap-southeast-1.amazonaws.com/sandclock';
