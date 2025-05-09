@@ -450,7 +450,8 @@ export class MainAppComponent implements OnInit {
 
     // Skip holiday
     while (isholiday) {
-      if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+      if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday"
+            || this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false))) {
         currDate = moment(currDate.add(-1, 'days'));
       }else {
         isholiday = false;
@@ -807,7 +808,8 @@ export class MainAppComponent implements OnInit {
 
       // Skip holiday
       while (isholiday) {
-        if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+        if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday"
+            || this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false))) {
           currDate = moment(currDate.add(-1, 'days'));
         }else {
           isholiday = false;
