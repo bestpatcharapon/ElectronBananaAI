@@ -1,11 +1,11 @@
 {
   "productName": "angular-electron",
   "directories": {
-    "output": "app-builds"
+    "output": "release/"
   },
     "files": [
         "**/*",
-        "!*.ts",
+        "!**/*.ts",
         "!*.code-workspace",
         "!LICENSE.md",
         "!package.json",
@@ -13,12 +13,17 @@
         "!src/",
         "!e2e/",
         "!hooks/",
-        "!.angular-cli.json",
+        "!angular.json",
         "!_config.yml",
         "!karma.conf.js",
         "!tsconfig.json",
         "!tslint.json"
     ],
+  "publish" : {
+    "provider": "s3",
+    "url": "https://pastel-sandclock-s3.s3.ap-southeast-1.amazonaws.com/Sandclock",
+    "path": "pastel-sandclock-s3"
+  },
   "win": {
     "icon": "dist",
     "target": [
@@ -28,7 +33,7 @@
   "mac": {
     "icon": "dist",
     "target": [
-      "dmg"
+      "zip"
     ]
   },
   "linux": {

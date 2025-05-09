@@ -1,5 +1,5 @@
 <!-- Main App -->
-<div *ngIf="!isStartTracking && !isShare">
+<div *ngIf="checkMenu === 'mainApp'">
   <div *ngIf="showAlertToDelete">
     <div class="bg_alert"></div>
     <div class="alertbox">
@@ -10,12 +10,31 @@
             <button class="confirm" (click)="deleteTaskAndTimeEntry()">Confirm</button>
           </div>
           <div class="col-5">
-            <button class="calcel" (click)="showAlertToDelete = !showAlertToDelete">Cancel</button>
+            <button class="cancel" (click)="showAlertToDelete = !showAlertToDelete">Cancel</button>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <div *ngIf="showAlertNoti">
+    <div class="bg_alert"></div>
+    <div class="alertbox">
+      <div class="col-12 text-center color-yellow fa fa-exclamation-triangle fa-3x" >
+      </div> 
+      <p class="textwithIcon">{{alertText}}</p>
+      <div class="col-12">
+        <div class="row">
+          <div class="col-2"></div>
+          <div class="col-8">
+            <button class="cancel" (click)="showAlertNoti = !showAlertNoti">Close</button>
+          </div>
+          <div class="col-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Display Date In Navbar -->
   <nav class="navbar-light sub-bar py-2"> 
     <div class="col-12">
@@ -24,7 +43,8 @@
           <i class="far fa-chevron-left fa-lg d-inline" (click)="prevDay()"></i>
         </div>
         <div class="col-6 text-center">
-          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ displayDate_th }}</p> <br/>
+          <p class="color-basic d-inline" (click)="showCalendar = !showCalendar">{{ dayoff_type }}</p>
         </div>
         <div class="col-3 right">
           <i class="{{ showNextButton ? 'far fa-chevron-right fa-lg' : 'far fa-chevron-right fa-lg disable' }} d-inline ml-2" (click)="nextDay()"></i>
@@ -37,132 +57,200 @@
   <!-- Body Main App -->
   <div class="container">
     <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
-    <!-- Current Task -->
-    <div class="col-12">
-      <div class="row">
+    <div class="scrolling">
+      <div name="today_group">
+        <div *ngIf="todayStandupArray.length > 0">
+          <div class="row" >
+            <div class="col-6">
+              <p class="today" (click)="hiddenStandup=!hiddenStandup"><span [hidden]="!completeStandup" class="color-green fa fa-check-square"></span><span [hidden]="completeStandup" class="color-basic fa fa-clipboard"></span> {{ displayDate_day }} Standup  <i id="icon" class="{{ hiddenStandup ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i></p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction: row; flex-wrap: wrap;" [hidden]="hiddenStandup">
+            <div *ngFor="let myData of todayStandupArray" class="col-12 standupcol">
+              <div class="col-12 project bg-main standup_row standup_btn" [hidden]="myData.id != null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-list"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 project bg-sub standup_row standup_btn" [hidden]="myData.id == null" (click)="toEditStandup(myData)">
+                <div class="row">
+                  <div class="col-1">
+                    <i class="fal fa-clipboard-check"></i>
+                  </div>
+                  <div class="col-9 project_colum standup_btn">
+                    <p class="task_title standup_btn">{{ myData.standupConfig.name }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+        </div>
+
+        <!-- Current Task -->
         <div class="col-12">
-          <div *ngFor="let myData of runningTask()">
-            <p class="color-gray">{{ myData.project }}</p>
-            <p class="title">{{ myData.task }}<p>
-            <span class="btn-timer">
-              <i class="{{ myData.active ? 'far fa-stop-circle fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(myData)"></i>
-              <i class="far fa-circle-notch fa-spin fa-3x color-basic" [hidden]="!myData.active"></i>
-            </span>
-            <label class="title"> {{ myData.displayTime }}</label>
-            <hr>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Current Task -->
-
-    <div *ngIf="todayArray.length != 0">
-      <!-- Today -->
-      <div class="col-12 project_today" [hidden]="!isToday">
-        <div class="row">
-          <div class="col-10">
-            <p class="today">{{ displayDate_day }}</p>
-          </div>
-          <div class="col-2">
-            <p>{{ displaySumToday }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-12 project_yesterday" [hidden]="isToday">
-        <div class="row">
-          <div class="col-10">
-            <label class="day">{{ displayDate_day }}</label>
-            <label class="date">{{ displayDate_th }}</label>
-          </div>
-          <div class="col-2">
-            <p>{{ displaySumToday }}</p>
-          </div>
-        </div>
-      </div>
-      <!-- Today -->
-
-      <!-- Loop Project of today -->
-      <div *ngFor="let myData of todayArray">
-        <div class="col-12 project">
           <div class="row">
-            <div class="col-1 icon">
-              <span class="btn-timer">
-                <i class="fal fa-play-circle fa-2x color-gray" (click)="startAndStopTimer(myData)"></i>
-              </span>
-            </div>
-            <div class="col-8 project_colum">
-              <p class="color-gray project_title">{{ myData.project }}</p>
-              <p class="task_title">{{ myData.task }}</p>
-            </div>
-            <div class="col-1 time">
-              <p>{{ myData.displayTime }}</p>
-            </div>
-            <div class="col-1 edit">
-              <i class="fal fa-edit" (click)="toEditTask(myData)"></i>
-            </div>
-            <div class="col-1 delete">
-              <i class="fal fa-trash-alt" (click)="alertDeleteTask(myData.id)"></i>
+            <div class="col-12">
+              <div *ngFor="let data of workarray">
+                <div *ngIf="data.active">
+                  <p class="color-gray">{{ data.project }}</p>
+                  <p class="title">{{ data.task }}<p>
+                  <span class="btn-timer">
+                    <i class="{{ data.active ? 'far fa-stop-circle fa-3x color-basic' : 'far fa-play-circle fa-3x color-gray' }}" (click)="startAndStopTimer(data)"></i>
+                    <i class="far fa-circle-notch fa-spin fa-3x color-basic" [hidden]="!data.active"></i>
+                  </span>
+                  <label class="title"> {{ data.displayTime }}</label>
+                  <hr>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <!-- Loop Project of today -->
-      <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
-    </div>
+        <!-- Current Task -->
 
-    <div class="bottom_project" [hidden]="!isToday || yesterdayArray.length == 0">
-      <!-- Yesterday -->
-      <div class="col-12 project_yesterday" (click)="hiddenYesterday=!hiddenYesterday">
-        <div class="row">
-          <div class="col-10">
-            <label class="day">{{ displayYesterday_day }}</label>
-            <label class="date">{{ displayYesterday_th }}</label>
-            <i id="icon" class="{{ hiddenYesterday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i>
+        <!-- Today -->
+        <div *ngIf="todayArray.length != 0">
+          <div class="col-12 project_today" [hidden]="!isToday">
+            <div class="row">
+              <div class="col-10">
+                <p class="today">{{ displayDate_day }}</p>
+              </div>
+              <div class="col-2">
+                <p>{{ displaySumToday }}</p>
+              </div>
+            </div>
           </div>
-          <div class="col-2">
-            <p>{{ displaySumYesterday }}</p>
+          <div class="col-12 project_yesterday" [hidden]="isToday">
+            <div class="row">
+              <div class="col-10">
+                <label class="day">{{ displayDate_day }}</label>
+                <label class="date">{{ displayDate_th }}</label>
+              </div>
+              <div class="col-2">
+                <p>{{ displaySumToday }}</p>
+              </div>
+            </div>
           </div>
+          <!-- Loop Project of today -->
+          <div *ngFor="let myData of todayArray">
+            <div class="col-12 project">
+              <div class="row">
+                <div class="col-1 icon">
+                  <span class="btn-timer">
+                    <i class="fal fa-play-circle fa-2x color-gray" (click)="startAndStopTimer(myData)"></i>
+                  </span>
+                </div>
+                <div class="col-8 project_colum">
+                  <p class="color-gray project_title">{{ myData.project }}</p>
+                  <p class="task_title">{{ myData.task }}</p>
+                </div>
+                <div class="col-1 time">
+                  <p>{{ myData.displayTime }}</p>
+                </div>
+                <div class="col-1 edit">
+                  <i class="fal fa-edit" (click)="toEditTask(myData)"></i>
+                </div>
+                <div class="col-1 delete">
+                  <i class="fal fa-trash-alt" (click)="alertDeleteTask(myData.id)"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Loop Project of today -->
+          <label class="add_task" (click)="toStartTrackingTimePage()" [hidden]="!isToday">+ Add task</label>
         </div>
-      </div>
-      <!-- Yesterday -->
-
-      <!-- Loop Project of yesterday -->
-      <div [hidden]="hiddenYesterday" *ngFor="let myData of yesterdayArray">
-        <div class="col-12 project">
+        
+        <div *ngIf="isWorkDay && todayArray.length == 0">
           <div class="row">
-            <div class="col-1 icon">
-              <span class="btn-timer">
-                <i class="fal fa-play-circle fa-2x color-gray" (click)="startAndStopTimer(myData)"></i>
-              </span>
-            </div>
-            <div class="col-8 project_colum">
-              <p class="color-gray project_title">{{ myData.project }}</p>
-              <p class="task_title">{{ myData.task }}</p>
-            </div>
-            <div class="col-1 time">
-              <p>{{ myData.displayTime }}</p>
-            </div>
-            <div class="col-1 edit">
-              <i class="fal fa-edit" (click)="toEditTask(myData)"></i>
-            </div>
-            <div class="col-1 delete">
-              <i class="fal fa-trash-alt" (click)="alertDeleteTask(myData.id)"></i>
+            <div class="col-12 text-center color-basic fa fa-clock fa-5x text-shadow" style="opacity: 0.5">
+              
+            </div> 
+            <div class="col-12 text-center color-basic" style="opacity: 0.5">
+              No time track
             </div>
           </div>
         </div>
+        <!-- Today -->
       </div>
-      <!-- Loop Project of yesterday -->
+
+      <!-- Yesterday -->
+      <div class="bottom_project" [hidden]="!isToday || yesterdayArray.length == 0">
+        <div class="col-12 project_yesterday" (click)="hiddenYesterday=!hiddenYesterday">
+          <div class="row">
+            <div class="col-10">
+              <label class="day">{{ displayYesterday_day }}</label>
+              <label class="date">{{ displayYesterday_th }}</label>
+              <i id="icon" class="{{ hiddenYesterday ? 'far fa-chevron-down' : 'far fa-chevron-up' }}"></i>
+            </div>
+            <div class="col-2">
+              <p>{{ displaySumYesterday }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loop Project of yesterday -->
+        <div [hidden]="hiddenYesterday" *ngFor="let myData of yesterdayArray">
+          <div class="col-12 project">
+            <div class="row">
+              <div class="col-1 icon">
+                <span class="btn-timer">
+                  <i class="fal fa-play-circle fa-2x color-gray" (click)="startAndStopTimer(myData)"></i>
+                </span>
+              </div>
+              <div class="col-8 project_colum">
+                <p class="color-gray project_title">{{ myData.project }}</p>
+                <p class="task_title">{{ myData.task }}</p>
+              </div>
+              <div class="col-1 time">
+                <p>{{ myData.displayTime }}</p>
+              </div>
+              <div class="col-1 edit">
+                <i class="fal fa-edit" (click)="toEditTask(myData)"></i>
+              </div>
+              <div class="col-1 delete">
+                <i class="fal fa-trash-alt" (click)="alertDeleteTask(myData.id)"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Loop Project of yesterday -->
+      </div>
+      <!-- Yesterday -->
     </div>
   </div>
   <!-- Body Main App -->
-
 </div>
 <!-- Main App -->
 
 <!-- AddStartTrackingTime -->
-<app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="isStartTracking"></app-add-track>
+<app-add-track [date]="currDate" [selected]="selectProject" [edit]="isEditTask" (finished)="finishStartTimeTracking($event[0], $event[1], $event[2])" *ngIf="checkMenu === 'startTrackingPage'"></app-add-track>
 <!-- AddStartTrackingTime -->
 
+<!-- AddStandup -->
+<app-add-standup [date]="currDate" [selected]="selectProject" [todayArray]="todayArray" [yesterdayArray]="yesterdayArray" [edit]="isEditTask" (finished)="finishStandup($event[0])" *ngIf="checkMenu === 'standupPage'"></app-add-standup>
+<!-- AddStandup -->
+
 <!-- Share -->
-<app-share [date]="currDate" *ngIf="isShare"></app-share>
+<app-share [date]="currDate" *ngIf="checkMenu === 'share'"></app-share>
 <!-- Share -->
+
+<!-- About -->
+<app-about *ngIf="checkMenu === 'about'"></app-about>
+<!-- About -->
+
+<!-- Changelog -->
+<app-changelog *ngIf="checkMenu === 'changelog'"></app-changelog>
+<!-- Changelog -->
+
+<!-- Setting -->
+<app-setting *ngIf="checkMenu === 'setting'"></app-setting>
+<!-- Setting -->
+
+<!-- Notify -->
+<app-notify (finished)="finishNotify($event)" *ngIf="checkMenu === 'notify'"></app-notify>
+<!-- Notify -->

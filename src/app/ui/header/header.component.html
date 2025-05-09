@@ -1,9 +1,15 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-main">
   <span id="menu" style="cursor:pointer">
+    <span class="notify_num" *ngIf="notify_num > 0">{{notify_num}}</span>
     <i class="fal fa-bars fa-lg"></i>
   </span>
-  <p class="title">SandClock</p>
-  <i class="fal fa-plus-circle fa-lg" style="cursor:pointer" (click)="setIsStartTracking()"></i>
+  <p class="title">{{title}}</p>
+  <div *ngIf="hideAddBtn">
+    <i class="fal fal fa-times fa-lg show" (click)="closePage()"></i>
+  </div>
+  <div *ngIf="!hideAddBtn">
+    <i class="fal fa-plus-circle fa-lg show" (click)="setIsStartTracking()"></i>
+  </div>
 </nav>
 <div id="side_nav" class="sidenav">
   <div class="row">
@@ -14,19 +20,27 @@
   </div>
   <br>
   <div class="row no-gutters">
-    <div class="col-3 offset-1">
-      <img ngxGravatar [email]="email" size="75">
-    </div>
-    <div class="col-8">
+    <div class="col-11 info">
       <p class="name">{{ firstName }} {{ lastName }}</p>
       <p class="email">{{ email }}</p>
     </div>
   </div>
   <br>
-  <a class="no-drop"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
+  <div class="row no-gutters">
+    <div class="col-10">
+      <a class="pointer" (click)="notify()"><i class="fas fa fa-bell fa-lg"></i>  Notifications</a>
+    </div>
+    <div class="col-2">
+      <span class="pointer notify_num_menu" (click)="notify()" *ngIf="notify_num > 0">{{notify_num}}</span>
+    </div>
+  </div>
+  <hr>
+  <a class="pointer" href="http://banana.bananabreaking.com/users/sign_in" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Pastel</a>
+  <a class="pointer" href="https://my.bananaoffice.io" target="_blank"><i class="fal fa-external-link fa-lg"></i>  Open Somsri</a>
   <a class="pointer" (click)="fillterTaskToSync()"><i class="fal fa-sign-out fa-lg"></i>  Log out</a>
   <hr>
-  <a class="pointer" ng-href="about" (click)="changeLog()"><i class="fal fa-info-circle fa-lg"></i>  About</a>
+  <a class="pointer" (click)="sandclock()"><i class="far fa-stopwatch fa-lg"></i>  Sandclock</a>
   <hr>
-  <a class="no-drop"><i class="fal fa-power-off fa-lg"></i>  Quit</a>
+  <a class="pointer" (click)="setting()"><i class="fas fa-cogs fa-lg"></i>  Setting</a>
+  <a class="pointer" (click)="changeLog()"><i class="fal fa-info-circle fa-lg"></i>  About</a>
 </div>

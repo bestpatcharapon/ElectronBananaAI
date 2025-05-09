@@ -1,28 +1,28 @@
 <div class="addtimer">
   <div class="bg_alert" *ngIf="showCalendar" (click)="showCalendar = !showCalendar"></div>
   <div class="col-12" style="text-align: center;">
-    <div class="row">
+    <div class="row row no-gutters">
       <div class="col-1">
       </div>
       <div class="col-10">
         <p class="title_tracking">{{ titlePage }}</p>
       </div>
       <div class="col-1">
-        <i class="fal fa-times fa-2x" style="cursor:pointer" (click)="closeTracking()"></i>
+        <i class="fal fa-times" style="cursor:pointer" (click)="closeTracking()"></i>
       </div>
     </div>
   </div>
   <div class="add_tracking">
     <div class="col-12">
       <ngb-datepicker [(ngModel)]="model" class="datepick" (select)="onDateSelection($event)" *ngIf="showCalendar"></ngb-datepicker>
-      <form (ngSubmit)="saveNewTimeEntry()" #addTrackingForm="ngForm">
+      <form (ngSubmit)="addNewTask()" #addTrackingForm="ngForm">
         <div class="row">
-          <div class="col-10 offset-1">
-            <label class="{{ editTask[0] ? 'edit_date' : 'date' }}" (click)="editDate()"><i class="fas fa-calendar-alt" *ngIf="editTask[0]"></i> {{ displayDate }} <i class="far fa-chevron-down fa-xs" *ngIf="editTask[0]"></i></label>
+          <div class="col-12">
+            <label class="{{ editTask[0] ? 'edit_date' : 'edit_date' }}" (click)="editDate()"><i class="fas fa-calendar-alt"></i> {{ displayDate }} <i class="far fa-chevron-down fa-xs" ></i></label>
             <div class="row">
               <div class="col-8 task">
                 <span>Task name</span>
-                <small *ngIf="taskNameInput.touched" [hidden]="!taskNameInput.hasError('required')">is required*</small>
+                <small *ngIf="taskNameInput.touched || !addTrackingForm.form.valid" [hidden]="!taskNameInput.hasError('required')">is required*</small>
                 <textarea class="task_area" type="text" name="taskNameInput" [(ngModel)]="taskName" #taskNameInput="ngModel" required autofocus>
                 </textarea> 
               </div>
@@ -43,6 +43,15 @@
               <option *ngFor="let myData of categoryArray" 
                     [value]="myData.id">{{ myData.name }}</option>
             </select>
+            
+            <div class="row">
+              <div class="col-8 task">
+                <label for="is_OT"> 
+                  <input id="is_OT" name="is_OT" class="check_detect" type="checkbox" [(ngModel)]="is_OT">
+                  <span> Over time</span>
+                </label>
+              </div>
+            </div>
 
             <button class="btn_start" type="submit" [disabled]="!addTrackingForm.form.valid" >{{ btnStartName }}</button>
           </div>

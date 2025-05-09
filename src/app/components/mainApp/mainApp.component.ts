@@ -2,15 +2,20 @@ import { Component, OnInit } from '@angular/core';
 import { MyDataService } from '../../providers/my_data.service';
 import { Workarray } from '../../model/workarray';
 import { TimeEntry } from '../../model/timeentry';
-import { Task } from '../../model/task';
+import { StandupReportarray } from '../../model/standupreportarray';
+import { Standuparray } from '../../model/standuparray';
 import { RouteActiveService } from '../../route-active.service';
 import * as moment from 'moment';
 import storage from 'electron-json-storage';
 import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { AppConfig } from '../../../environments/environment';
+import { Notifyarray } from '../../model/notifyarray';
+const { remote } = require( "electron" );
 
 const os = require('os');
-const syncTime = 300000; // ms
+const syncTime = 5000; // millisecond = 5 sec
+const NOTIFICATION_TITLE = 'Sandclock'
 
 @Component({
   selector: 'app-home',
@@ -24,42 +29,67 @@ export class MainAppComponent implements OnInit {
   private sumToday;
   private sumYesterday;
 
+  checkMenu: string;
+
   model: NgbDateStruct;
   currDate;
   yesterdayDate;
   displayDate_day;
   displayDate_th;
+  dayoff_type;
   displaySumToday;
   displaySumYesterday;
   displayYesterday_day;
   displayYesterday_th;
-  isStartTracking: boolean;
-  isShare: boolean;
   isEditTask;
   isToday: boolean;
+  isWorkDay: boolean;
   projectArray: any;
   showNextButton: boolean;
   hiddenYesterday: boolean;
+  hiddenStandup: boolean;
   showCalendar: boolean;
   showAlertToDelete: boolean;
+  showAlertNoti: boolean;
+  completeStandup: boolean;
+  standupAlert: String;
   workarray: Workarray[];
   timeEntryArray: TimeEntry[];
   todayArray: Workarray[];
+  todayStandupArray: StandupReportarray[];
   yesterdayArray: Workarray[];
+  yesterdayStandupArray: StandupReportarray[];
+  standupArray: Standuparray[];
+  standupReportArray: StandupReportarray[];
+  holidayArray: String[];
+  leaveArray: any[];
   selectProject: any;
   deleteTaskId;
+  projectName;
+  alertText;
+  alertStandupProject: String[];
+  notify_array: Notifyarray[];
 
   constructor(private myDataService: MyDataService, private routeActiveService: RouteActiveService,
     config: NgbDatepickerConfig, calendar: NgbCalendar) {
-    this.routeActiveService.routeActived.subscribe(resp => {
+    this.routeActiveService.routeActived.subscribe(route => {
       this.isEditTask = [false, null];
-      if (resp === 'isStartTrackingPage') {
-        this.isStartTracking = true;
-      } else if (resp === 'Share') {
-        this.isShare = true;
-      } else {
-        this.isStartTracking = false;
-        this.isShare = false;
+      if (route === 'isStartTrackingPage') {
+        this.checkMenu = 'startTrackingPage';
+      } else if (route === 'isStandupPage') {
+        this.checkMenu = 'standupPage';
+      } else if (route === 'Share') {
+        this.checkMenu = 'share';
+      } else if (route === 'About') {
+        this.checkMenu = 'about';
+      } else if (route === 'Changelog') {
+        this.checkMenu = 'changelog';
+      } else if (route === 'Setting') {
+        this.checkMenu = 'setting';
+      } else if (route === 'Notify') {
+        this.checkMenu = 'notify';
+      }  else {
+        this.checkMenu = 'mainApp';
       }
     });
 
@@ -70,16 +100,24 @@ export class MainAppComponent implements OnInit {
     this.routeActiveService.currentDate.subscribe(resp => {
       if (this.routeActiveService.currentDate.value) {
         this.currDate = this.routeActiveService.currentDate.value;
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.updateDisplayDateLabel();
         this.checkDate(this.currDate);
         this.taskInToday();
       }
     });
 
+    const maxDay = +moment(new Date()).format('D');
+    const maxMonth = +moment(new Date()).format('M');
     const maxYear = +moment(new Date()).format('YYYY');
     config.minDate = {year: 1900, month: 1, day: 1};
-    config.maxDate = {year: maxYear, month: 12, day: 31};
+    config.maxDate = {year: maxYear, month: maxMonth, day: maxDay};
     config.outsideDays = 'hidden';
+
+    this.routeActiveService.idleTimeChoice.subscribe(choice => { 
+      if (choice === 'delete') {
+        this.manageIdleTime(remote.getGlobal('countIdleTime'));
+      }
+    });
   }
 
   ngOnInit() {
@@ -89,122 +127,45 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray = [];
     this.todayArray = [];
     this.yesterdayArray = [];
+    this.standupArray = [];
+    this.standupReportArray = [];
+    this.todayStandupArray = [];
+    this.yesterdayStandupArray = [];
+    this.holidayArray = [];
+    this.leaveArray = [];
     this.getProjectToDisplay();
     this.hiddenYesterday = true;
+    this.hiddenStandup = false;
     this.showNextButton = false;
     this.showCalendar = false;
     this.isToday = true;
+    this.isWorkDay = true;
     this.showAlertToDelete = false;
+    this.showAlertNoti = false;
     this.activeTimer();
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.displayDate_day = 'Today';
     this.selectProject = null;
-    this.syncToPastel();
-  }
+    this.alertStandupProject = [];
+    this.alertText = "";
+    this.standupAlert = "";
+    this.completeStandup = false;
 
-  syncToPastel() {
-    setInterval( r => {
-      this.fillterTaskToSync();
+    setTimeout(() => {
+      this.standupInToday();
     }, syncTime);
-  }
 
-  fillterTaskToSync() {
-    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
-    const task: Task[] = [];
-    const timeEntry: TimeEntry[] = [];
-
-    storage.getAll((error, data) => {
-      const keys = Object.keys(data);
-      keys.forEach(key => {
-        if (data[key].category_id && moment(data[key].count_date).isAfter(month_check)) {
-          const createTask = new Task();
-          createTask.id = data[key].id;
-          createTask.name = data[key].name;
-          createTask.user_id = data[key].user_id;
-          createTask.category_id = data[key].category_id;
-          createTask.count_date = data[key].count_date;
-          createTask.duration_in_minutes = data[key].duration_in_minutes; // second
-          task.push(createTask);
-        } else if (data[key].started_at && data[key].stopped_at) {
-          const createTimeEntry = new TimeEntry();
-          createTimeEntry.id = data[key].id;
-          createTimeEntry.started_at = data[key].started_at;
-          createTimeEntry.stopped_at = data[key].stopped_at;
-          createTimeEntry.task_id = data[key].task_id;
-          createTimeEntry.machine_name = data[key].machine_name;
-          timeEntry.push(createTimeEntry);
-        }
-      });
-      this.filterTimeEntryToSync(task, timeEntry);
-    });
-  }
-
-  filterTimeEntryToSync(task, timeEntryArr) {
-    const token = this.routeActiveService.userToken.value;
-    const timeEntry: TimeEntry[] = [];
-
-    timeEntryArr.forEach( (index) => {
-      const checkTimeEntry = task.find(t => t.id === index.task_id);
-      if (checkTimeEntry) {
-        const createTimeEntry = new TimeEntry();
-        createTimeEntry.id = index.id;
-        createTimeEntry.started_at = index.started_at;
-        createTimeEntry.stopped_at = index.stopped_at;
-        createTimeEntry.task_id = index.task_id;
-        createTimeEntry.machine_name = index.machine_name;
-        timeEntry.push(createTimeEntry);
-      }
-    });
-
-    this.myDataService.syncTaskToPastel(token, task, timeEntry).subscribe(resp => {
-      this.saveSyncToStorage(resp);
-    });
-  }
-
-  saveSyncToStorage(resp) {
-    resp.forEach( (index) => {
-      // set Task
-      const day = moment(index.count_date).format('YYYYMMDD');
-      storage.setSync(index.id, { id: index.id, name: index.name, user_id: index.user_id,
-        category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes});
-      // set Time Entry
-      index.time_entries.forEach( (time_entry) => {
-        storage.setSync(time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
-          task_id: time_entry.task_id, machine_name: time_entry.machine_name});
-      });
-    });
-    this.getSyncToDisplay();
-  }
-
-  getSyncToDisplay() {
-    const saveTask = this.workarray.find(it => it.active);
-    this.workarray = [];
-    this.timeEntryArray = [];
-    storage.getAll((error, data) => {
-      const keys = Object.keys(data);
-      keys.forEach(key => {
-        if (data[key].category_id) {
-          this.pushToWorkArray(data[key], false);
-        } else if (data[key].started_at) {
-          this.pushToTimeEntryArray(data[key]);
-        }
-      });
-      this.setActiveToSyncDisplay(saveTask);
-    });
-  }
-
-  setActiveToSyncDisplay(saveTask) {
-    if (saveTask) {
-      this.workarray.filter(it => it.id === saveTask.id)
-        .map(it => {
-          it.active = true;
-          it.time = saveTask.time;
-          it.displayTime = `${this.calculateSecondToDisplay(it.time)}`;
-      });
+    let notifyStorage = window.localStorage.getItem(AppConfig.environment + "notify");
+    if (notifyStorage == null) {
+      this.notify_array = [];
+    }else{
+      this.notify_array = JSON.parse(notifyStorage);
+      this.clearStandupInNotifyArray();
     }
   }
 
   finishStartTimeTracking(taskId, timeEntryId, selected) {
+    this.clearAllActiveTask();
     this.selectProject = selected;
     if (this.selectProject[2]) {
       this.workarray.forEach( (task, index) => {
@@ -212,7 +173,7 @@ export class MainAppComponent implements OnInit {
           this.workarray.splice(index, 1);
         }
       });
-      storage.get(taskId, (error, data) => {
+      storage.get(AppConfig.environment + taskId, (error, data) => {
         this.pushToWorkArray(data, false);
         this.displayTask();
       });
@@ -224,28 +185,101 @@ export class MainAppComponent implements OnInit {
         it.active = false;
       });
 
-      storage.get(taskId, (error, data) => {
+      storage.get(AppConfig.environment + taskId, (error, data) => {
         this.pushToWorkArray(data, true);
       });
 
-      storage.get(timeEntryId, (error, data) => {
+      storage.get(AppConfig.environment + timeEntryId, (error, data) => {
         this.pushToTimeEntryArray(data);
       });
 
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(true);
     } else {
       if (taskId) {
-        storage.get(taskId, (error, data) => {
+        this.clearTaskInNotifyArray(this.currDate.format('DD/MM/YYYY'));
+        storage.get(AppConfig.environment + taskId, (error, data) => {
           this.pushToWorkArray(data, false);
           this.displayTask();
         });
       }
     }
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
     this.isEditTask = [false, null];
+    this.showCalendar = false;
+
   }
 
+  finishStandup(standup_id) {
+
+    if (standup_id != undefined) {
+      const today = moment(new Date());
+      this.todayStandupArray = [];
+      this.completeStandup =true;
+      this.clearStandupInNotifyArray();
+  
+      storage.get(AppConfig.environment + "_standup_report_" + standup_id, (error, data) => {
+        if(data.standup_date instanceof Date) {
+          data.standup_date = data.standup_date.format('YYYY-MM-DD')
+        }
+        this.pushToStandupReportArray(data);
+  
+        this.standupArray.forEach(standup => {
+          var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+          var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+          if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+            if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+              this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0) {
+              const createStandupReport = new StandupReportarray();
+              createStandupReport.standup_date = this.currDate.format('YYYY-MM-DD');
+              createStandupReport.project_id = standup.id;
+              createStandupReport.standupConfig = standup;
+              this.todayStandupArray.push(createStandupReport);
+            }else if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && 
+              this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length != 0) {
+              this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
+            }
+          }
+
+          let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+          reports.forEach(report => {
+            if (report.note == undefined) {
+              this.completeStandup = false;
+              this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name, report);
+            }
+          });
+
+        });
+      });
+
+    }
+    
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
+    
+    this.updateDisplayDateLabel();
+    this.checkDate(this.currDate);
+    this.isEditTask = [false, null];
+    this.showCalendar = false;
+  }
+
+  finishNotify(notifySelect) {
+    if(notifySelect.type == "Standup"){
+      this.toEditStandup(notifySelect.param);
+    }else {
+      var dateParts = notifySelect.text.split("/");
+      var dateObject = {year: +dateParts[2], month: dateParts[1], day:+dateParts[0]}; 
+      this.onDateSelection(dateObject);
+    }
+  }
+
+  clearAllActiveTask() {
+    this.workarray.forEach( (task, index) => {
+      if(task.active == true) {
+        this.startAndStopTimer(task);
+      }
+    });
+  }
 
   toStartTrackingTimePage() {
     this.routeActiveService.changeRoute('isStartTrackingPage');
@@ -256,22 +290,70 @@ export class MainAppComponent implements OnInit {
     this.isEditTask = [true, taskId.id];
   }
 
+  toEditStandup(standupId) {
+    this.routeActiveService.changeRoute('isStandupPage');
+    if (standupId.id != undefined) {
+      this.isEditTask = [true, standupId.id, standupId.project_id];
+    }else {
+      this.isEditTask = [false, null, standupId.project_id];
+    }
+  }
+
   onDateSelection(date) {
-    const today = moment(new Date());
     this.currDate.set({'year': date.year, 'month': date.month - 1, 'date': date.day});
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.checkDate(this.currDate);
-    this.displayTask();
     this.showCalendar = false;
   }
 
   checkDate(date) {
     this.model = {year: +date.format('YYYY'), month: +date.format('M'), day: +date.format('D')};
+
+    let chktodayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    let leaveArray = this.leaveArray.find(t => (t.date === this.currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false));
+    let isHoliday = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
+    if (chktodayArray.length == 0 && leaveArray == undefined && !isHoliday) {
+      this.myDataService.syncTaskToPastel(this.routeActiveService.userToken.value, [], [], os.hostname(), this.currDate)
+      .subscribe(resp => {
+        this.saveSyncToStorage(resp);
+        this.setWorkDate(date);
+        this.displayTask();
+      });
+    } else {
+      this.setWorkDate(date);
+      this.displayTask();
+    }
+  }
+
+  saveSyncToStorage(resp){
+    resp.forEach( (index) => {
+      const day = moment(index.count_date).format('YYYYMMDD');
+      if (storage.getSync(AppConfig.environment + index.id).category_id == undefined) {
+        storage.setSync(AppConfig.environment + index.id, { id: index.id, name: index.name, user_id: index.user_id,
+          category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT});
+          this.pushToWorkArray({ id: index.id, name: index.name, user_id: index.user_id,
+            category_id: index.category_id, count_date: day, duration_in_minutes: index.duration_in_minutes, is_OT: index.is_OT}, false);
+      }
+
+      index.time_entries.forEach( (time_entry) => {
+        if (storage.getSync(AppConfig.environment + time_entry.id).started_at == undefined) {
+          storage.setSync(AppConfig.environment + time_entry.id , { id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+          this.pushToTimeEntryArray({ id: time_entry.id, started_at: time_entry.started_at, stopped_at: time_entry.stopped_at,
+            task_id: time_entry.task_id, machine_name: time_entry.machine_name});
+        }
+      });
+    });
+  }
+
+  setWorkDate(date) {
     const today = moment(new Date());
     if (moment(date).isBefore(today, 'day')) {
       this.displayDate_day = date.format('dddd');
       this.showNextButton = true;
       this.isToday = false;
+      this.completeStandup = true;
+      this.hiddenStandup = true;
     } else if (moment(date).isSame(today, 'day')) {
       this.taskInYesterday();
       this.displayDate_day = 'Today';
@@ -292,9 +374,19 @@ export class MainAppComponent implements OnInit {
           this.pushToWorkArray(data[key], false);
         } else if (data[key].started_at) {
           this.pushToTimeEntryArray(data[key]);
+        } else if (key.startsWith(AppConfig.environment + "_standup_project_")) {
+          this.pushToStandupArray(data[key]);
+        } else if (key.startsWith(AppConfig.environment + "_standup_report_")) {
+          this.pushToStandupReportArray(data[key]);
+        }  else if (key.startsWith(AppConfig.environment + "_holiday")) {
+          this.pushToHolidayArray(data[key]);
+        } else if (key.startsWith(AppConfig.environment + "_leave")) {
+          this.pushToLeaveArray(data[key]);
         }
       });
       this.displayTask();
+      // Check task in month
+      this.checkNotifyTask()
     });
   }
 
@@ -304,21 +396,66 @@ export class MainAppComponent implements OnInit {
   }
 
   taskInToday() {
+    this.completeStandup = true;
+    this.hiddenStandup = true;
+    const today = moment(new Date());
     this.todayArray = [];
+    this.todayStandupArray = [];
     this.sumToday = 0;
     if (!this.workarray) { this.workarray = []; }
     this.sumToday = this.workarray.filter(it =>
       it.date === this.currDate.format('YYYYMMDD'))
       .reduce((x, y) => { return x += y.time; }, 0);
-    this.displaySumToday = this.calculateSecondToDisplay(this.sumToday);
+    this.displaySumToday = this.calculateSecondToHours(this.sumToday);
     this.todayArray = this.workarray.filter(it => it.date === this.currDate.format('YYYYMMDD') && it.active === false);
+    this.updateDisplayDateLabel();
+            
+    this.standupArray.forEach(standup => {
+      var start_date =  (standup.start_date != undefined) ? new Date(standup.start_date) : new Date();
+      var end_date = (standup.end_date != undefined) ? new Date(standup.end_date) : new Date();
+
+      if ((start_date <= this.currDate && end_date >= this.currDate) && standup["repeat_" + this.currDate.format('dddd').toLowerCase()] == true) {
+        
+        if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && this.currDate.format('YYYY-MM-DD') == today.format('YYYY-MM-DD') &&
+          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0) {
+          const createStandupReport = new StandupReportarray();
+          createStandupReport.standup_date = this.currDate.format('YYYY-MM-DD');
+          createStandupReport.project_id = standup.id;
+          createStandupReport.standupConfig = standup;
+          this.todayStandupArray.push(createStandupReport);
+        }else if (this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length == 0 && 
+          this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD')).length != 0) {
+          this.todayStandupArray.push(this.standupReportArray.filter(it => it.project_id == standup.id && it.standup_date == this.currDate.format('YYYY-MM-DD'))[0]);
+        }
+      }
+      
+      let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+      reports.forEach(report => {
+        if (report.note == undefined) {
+          this.completeStandup = false;
+          this.hiddenStandup = false;
+        }
+      });
+    });
+    this.todayStandupArray.sort((n, m) => (n.id > m.id ? -1 : 1));
   }
 
   taskInYesterday() {
+
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
+    let isholiday = true;
     this.sumYesterday = 0;
     this.hiddenYesterday = true;
+
+    // Skip holiday
+    while (isholiday) {
+      if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+        currDate = moment(currDate.add(-1, 'days'));
+      }else {
+        isholiday = false;
+      }
+    }
     this.yesterdayDate = currDate.format('YYYYMMDD');
     this.displayYesterday_day = currDate.format('dddd');
     this.displayYesterday_th = currDate.format('DD MMMM YYYY');
@@ -327,15 +464,63 @@ export class MainAppComponent implements OnInit {
     this.yesterdayArray.map(it => {
       this.sumYesterday += +it.time;
     });
-    this.displaySumYesterday = this.calculateSecondToDisplay(this.sumYesterday);
+    this.displaySumYesterday = this.calculateSecondToHours(this.sumYesterday);
+
+    let today = moment(new Date());
+    const yesterday_noti = window.localStorage.getItem(AppConfig.environment + today.format('YYYYMMDD'));
+    if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
+      window.localStorage.setItem(AppConfig.environment + today.format('YYYYMMDD'),"true");
+      window.localStorage.removeItem(AppConfig.environment + moment(today.add(-1, 'days')).format('YYYYMMDD'));
+      this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , currDate.format('DD/MM/YYYY'), currDate.format('DD/MM/YYYY'));
+      
+      if (yesterday_noti == undefined || yesterday_noti == "") {
+        this.alertText ="Don't forget to clock your timesheet!";
+        this.showAlertNoti = true;
+        new Notification(NOTIFICATION_TITLE, { body: "Don't forget to clock your timesheet!" }).onclick = () => { window.focus(); }
+      }
+    }
   }
 
-  calculateMinuteToDisplay(time) {
+  standupInToday(){
+    const today = moment(new Date());
+    this.standupAlert = "";
+    this.completeStandup = true;
+    this.standupArray.forEach(standup => {
+      if(standup.start_time == today.format("HH:mm") || (this.alertStandupProject.filter(it => it == standup.id).length == 0 && standup.start_time <= today.format("HH:mm"))) {
+        let reports = this.todayStandupArray.filter(it => it.project_id == standup.id && it.standup_date === today.format('YYYY-MM-DD'));
+        
+        reports.forEach(report => {
+          if (report.note == undefined) {
+            this.standupAlert += standup.name + " , ";
+            this.completeStandup = false;
+            this.alertStandupProject.push(standup.id);
+
+            this.pushToNotifyArray("Standup", "Please sent standup report for " , standup.name , report);
+          }
+        });
+        
+      }
+    });
+    if (this.standupAlert.endsWith(" , ")){
+      this.standupAlert = this.standupAlert.substring(0, this.standupAlert.length - 3) + '.';
+    }
+    
+    if (this.standupAlert != ""){
+      this.alertText ="Please input standup report for project: \n" + this.standupAlert ;
+      this.showAlertNoti = true;
+      this.hiddenStandup = false;
+      new Notification(NOTIFICATION_TITLE, { body:'Please input standup report for project: ' + this.standupAlert }).onclick = () => { window.focus(); }
+    }else {
+      this.hiddenStandup = true;
+    }
+  }
+
+  calculateMinuteToHours(time) {
     if (!time) { time = 0; }
     return ((time * 60) / 3600).toFixed(2);
   }
 
-  calculateSecondToDisplay(second) {
+  calculateSecondToHours(second) {
     if (!second) { second = 0; }
     return (second / 3600).toFixed(2);
   }
@@ -346,15 +531,23 @@ export class MainAppComponent implements OnInit {
   }
 
   saveDataToStorage(taskData) {
-    storage.setSync(taskData.id, { id: taskData.id, name: taskData.task, user_id: taskData.userId,
-      category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)});
+    const token = this.routeActiveService.userToken.value;
+    const machineName = os.hostname();
+    let saveTask =  { id: taskData.id, name: taskData.task, user_id: taskData.userId, is_OT: taskData.is_OT,
+      category_id: taskData.categoryId, count_date: taskData.date, duration_in_minutes: this.calculateTimeToMinute(taskData.time)}
+
+    storage.setSync(AppConfig.environment + taskData.id, saveTask);
+    this.myDataService.addTaskToPastel({task:saveTask , project :this.projectName, machine_name:machineName},token).subscribe(data => {});
 
     const saveTimeEntry = this.timeEntryArray.find(it => it.task_id === taskData.id && it.stopped_at === null);
     if (saveTimeEntry) {
       const stoppedAt = moment.utc().format();
-      storage.setSync(saveTimeEntry.id, { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
-        task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name});
+      let timeEntry = { id: saveTimeEntry.id, started_at: saveTimeEntry.started_at, stopped_at: stoppedAt,
+        task_id: saveTimeEntry.task_id, machine_name: saveTimeEntry.machine_name}
+      
+      storage.setSync(AppConfig.environment + saveTimeEntry.id, timeEntry);
       saveTimeEntry.stopped_at = stoppedAt;
+      this.myDataService.addTimeEntryPastel({time_entry:timeEntry , project :this.projectName},token).subscribe(data => {});
     }
   }
 
@@ -378,8 +571,8 @@ export class MainAppComponent implements OnInit {
     createTimeEntry.task_id = myData.id;
     createTimeEntry.machine_name = os.hostname();
     this.timeEntryArray.push(createTimeEntry);
-
-    storage.setSync(timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
+    
+    storage.setSync(AppConfig.environment + timeEntrieId, { id: timeEntrieId, started_at: startedAt, stopped_at: null,
       task_id: myData.id, machine_name: os.hostname()});
   }
 
@@ -393,7 +586,7 @@ export class MainAppComponent implements OnInit {
     createWorkArray.active = active;
     createWorkArray.date = data.count_date;
     createWorkArray.time = data.duration_in_minutes * 60; // second
-    createWorkArray.displayTime = this.calculateMinuteToDisplay(data.duration_in_minutes);
+    createWorkArray.displayTime = this.calculateMinuteToHours(data.duration_in_minutes);
     this.workarray.push(createWorkArray);
   }
 
@@ -407,23 +600,90 @@ export class MainAppComponent implements OnInit {
     this.timeEntryArray.push(createTimeEntry);
   }
 
+  pushToStandupArray(data) {
+    const createStandup = new Standuparray();
+    createStandup.id = data.id;
+    createStandup.name = data.name;
+    createStandup.start_date = data.start_date;
+    createStandup.end_date = data.end_date;
+    createStandup.start_time = data.start_time;
+    createStandup.repeat_monday = data.repeat_monday;
+    createStandup.repeat_tuesday = data.repeat_tuesday;
+    createStandup.repeat_wednesday = data.repeat_wednesday;
+    createStandup.repeat_thursday = data.repeat_thursday;
+    createStandup.repeat_friday = data.repeat_friday;
+    createStandup.repeat_saturday = data.repeat_saturday;
+    createStandup.repeat_sunday = data.repeat_sunday;
+    this.standupArray.push(createStandup);
+  }
+  
+  pushToStandupReportArray(data) {
+    const createStandupReport = new StandupReportarray();
+    createStandupReport.id = data.id;
+    createStandupReport.note = data.note;
+    createStandupReport.yesterday_task = data.yesterday_task;
+    createStandupReport.today_task = data.today_task;
+    createStandupReport.standup_date = data.standup_date;
+    createStandupReport.project_id = data.project_id;
+    createStandupReport.standupConfig = this.standupArray.find(it => it.id === data.project_id);
+    this.standupReportArray.push(createStandupReport);
+  }
+  
+  pushToHolidayArray(data) {
+    data.forEach( (date) => {
+      this.holidayArray.push(date.substring(0, 10));
+    });
+  }
+  
+  pushToLeaveArray(data) {
+    data.forEach( (date) => {
+      this.leaveArray.push(date);
+    });
+  }
+
+  pushToNotifyArray(type , topic , text, param) {
+    let chkdup = new Set(this.notify_array.map(a => a.text));
+    if(!chkdup.has(text)){
+      let notifyItem = new Notifyarray();
+      notifyItem.type=type;
+      notifyItem.topic=topic;
+      notifyItem.text=text;
+      notifyItem.param = param;
+      
+      this.notify_array.push(notifyItem);
+      window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+    }
+  }
+
+  clearStandupInNotifyArray() {
+    this.notify_array = this.notify_array.filter(obj => obj.type != "Standup");
+    window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+  }
+  
+  clearTaskInNotifyArray(text) {
+    this.notify_array = this.notify_array.filter(obj => obj.text != text);
+    window.localStorage.setItem(AppConfig.environment + "notify", JSON.stringify(this.notify_array));
+  }
+
   alertDeleteTask(taskId) {
     this.showAlertToDelete = true;
     this.deleteTaskId = taskId;
   }
 
   deleteTaskAndTimeEntry() {
-    storage.remove(this.deleteTaskId);
+    storage.remove(AppConfig.environment + this.deleteTaskId);
+    const token = this.routeActiveService.userToken.value;
     this.workarray.forEach( (task, index) => {
       if (this.deleteTaskId === task.id) {
         this.workarray.splice(index, 1);
+        this.myDataService.deleteTaskFromPastel(task.id, token).subscribe(data => {});
       }
     });
 
     this.timeEntryArray.forEach( (timeEntry, index) => {
       if (this.deleteTaskId === timeEntry.task_id) {
         this.timeEntryArray.splice(index, 1);
-        storage.remove(timeEntry.id);
+        storage.remove(AppConfig.environment + timeEntry.id);
       }
     });
 
@@ -444,13 +704,13 @@ export class MainAppComponent implements OnInit {
       myData.time = diff + myData.time;
       myData.active = !myData.active;
       this.saveDataToStorage(myData);
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.updateDisplayDateLabel();
       this.checkDate(this.currDate);
       this.displayTask();
+      this.routeActiveService.changeTrackingStatus(false);
     } else {
       const saveTask = this.workarray.find(it => it.active);
       if (saveTask) { this.saveDataToStorage(saveTask); }
-
       this.workarray.map((it) => {
         it.active = false;
       });
@@ -459,13 +719,13 @@ export class MainAppComponent implements OnInit {
       if (!moment(this.displayDate_th).isSame(nowDate, 'day') || moment(myData.date).isSame(this.yesterdayDate, 'day')) {
         const taskId = uuidv4();
         const timeEntrieId = uuidv4();
-        storage.setSync(taskId, { id: taskId, name: myData.task, user_id: myData.userId,
+        storage.setSync(AppConfig.environment + taskId, { id: taskId, name: myData.task, user_id: myData.userId,
           category_id: myData.categoryId, count_date: moment().format('YYYYMMDD'), duration_in_minutes: 0});
-        storage.get(taskId, (error, data) => {
+        storage.get(AppConfig.environment + taskId, (error, data) => {
           this.pushToWorkArray(data, true);
           this.createNewTimeEntry(data);
           this.currDate = moment(new Date());
-          this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+          this.updateDisplayDateLabel();
           this.taskInToday();
           this.checkDate(this.currDate);
         });
@@ -474,6 +734,7 @@ export class MainAppComponent implements OnInit {
         this.createNewTimeEntry(myData);
         this.displayTask();
       }
+      this.routeActiveService.changeTrackingStatus(true);
     }
   }
 
@@ -485,25 +746,29 @@ export class MainAppComponent implements OnInit {
       if (moment(now).isAfter(today)) {
         today = moment(new Date()).format('YYYY-MM-DD');
         this.currDate = moment(new Date());
-        this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+        this.updateDisplayDateLabel();
         this.taskInToday();
         this.checkDate(this.currDate);
       }
       this.workarray.filter(it => it.active)
         .map(it => {
           const diff = this.timeDifference(it.id);
-          it.displayTime = `${this.calculateSecondToDisplay(it.time + diff)}`;
+          it.displayTime = `${this.calculateSecondToHours(it.time + diff)}`;
         });
     }, 1000);
   }
 
-  runningTask() {
-    return this.workarray.filter(it => it.active === true);
+  manageIdleTime(idleTime) {
+    let keep = 0;
+    this.workarray.filter(it => it.active)
+      .map(it => {
+        it.time = it.time - idleTime;
+      });
   }
 
   prevDay() {
     this.currDate = moment(this.currDate.add(-1, 'days'));
-    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    this.updateDisplayDateLabel();
     this.taskInToday();
     this.checkDate(this.currDate);
   }
@@ -512,9 +777,54 @@ export class MainAppComponent implements OnInit {
     const today = moment(new Date());
     if (moment(this.currDate).isBefore(today, 'day')) {
       this.currDate = moment(this.currDate.add(1, 'days'));
-      this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+      this.updateDisplayDateLabel();
       this.taskInToday();
       this.checkDate(this.currDate);
     }
+  }
+
+  updateDisplayDateLabel() {
+    this.displayDate_th = this.currDate.format('DD MMMM YYYY');
+    let leave_type = (this.leaveArray.some(t => t.date === this.currDate.format('YYYY-MM-DD') && !t.isHalfDay) ? "[Leave]" : 
+                    (this.leaveArray.some(t => t.date === this.currDate.format('YYYY-MM-DD') && t.isHalfDay)? "[Leave - Half day]" : ""));
+     
+    this.dayoff_type = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) ? "[Holiday]" : leave_type);
+    if (this.currDate.day() == 0 || this.currDate.day() == 6){
+      this.dayoff_type = '[Weekend]';
+    }
+    this.isWorkDay = !['[Weekend]', '[Holiday]', '[Leave]'].includes(this.dayoff_type);
+  }
+
+  checkNotifyTask() {
+    let currDate = moment(new Date());
+    currDate = moment(currDate.add(-1, 'days'));
+    let month_check =  moment().add(-1, 'months');
+
+    while(currDate >= month_check) {
+      let isholiday = true;
+      this.sumYesterday = 0;
+      this.hiddenYesterday = true;
+
+      // Skip holiday
+      while (isholiday) {
+        if (this.holidayArray.some(t => t === currDate.format('YYYY-MM-DD')) || currDate.format('dddd') == "Saturday" || currDate.format('dddd') == "Sunday") {
+          currDate = moment(currDate.add(-1, 'days'));
+        }else {
+          isholiday = false;
+        }
+      }
+      if (!this.workarray) { this.workarray = []; }
+      this.yesterdayArray = this.workarray.filter(it => it.date === currDate.format('YYYYMMDD') && it.active === false);
+      this.yesterdayArray.map(it => {
+        this.sumYesterday += +it.time;
+      });
+
+      if (this.sumYesterday == 0 && this.leaveArray.find(t => (t.date === currDate.format('YYYY-MM-DD')) && (t.isHalfDay == true)) == undefined) {
+        this.pushToNotifyArray("Timetrack", "Please enter your work hours on " , currDate.format('DD/MM/YYYY'), currDate.format('DD/MM/YYYY'));
+      }
+      
+      currDate = moment(currDate.add(-1, 'days'));
+    }
+    
   }
 }

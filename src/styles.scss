@@ -7,8 +7,19 @@ html {
 
 body {
   /* Margin bottom by footer height */
-  margin-bottom: 50px;
+  // margin-bottom: 50px;
   font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+}
+
+*, *::after, *::before {
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-app-region: no-drag;
+}
+
+span {
+  cursor: default;
 }
 
 .datepick {
@@ -68,6 +79,11 @@ body {
   color: #fff;
 }
 
+.bg-sub {
+  background-color: rgb(246,133,44,0.2);
+  color: $main-color;
+}
+
 .sub-bar {
   background-color: #fff;
   -webkit-box-shadow: 0 2px 4px 0 rgba(246, 133, 44, 0.30);
@@ -91,16 +107,19 @@ body {
   overflow-x: hidden;
   transition: 0.5s;
   padding-top: 5px;
+  white-space: nowrap;
+
+  .info {
+    padding: 8px 8px 8px 32px;
+  }
 
   .name {
-    padding-left: 5px;
-    font-size: 18px;
+    font-size: 16px;
     padding-bottom: 0;
   }
 
   .email {
-    padding-left: 5px;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   hr {
@@ -113,7 +132,7 @@ body {
   a {
     padding: 8px 8px 8px 32px;
     text-decoration: none;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 300;
     color: #fff;
     display: block;
