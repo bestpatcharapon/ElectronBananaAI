@@ -6,15 +6,23 @@ import { AboutComponent } from './components/about/about.component';
 import { LoginComponent } from './components/login/login.component';
 import { ChangelogComponent } from './components/changelog/changelog.component';
 import { ShareComponent } from './components/share/share.component';
+import { SettingComponent } from './components/setting/setting.component';
+import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { UiModule } from './ui/ui.module';
+import { AddStandupComponent } from './components/addStandup/addstandup.component';
+import { NotifyComponent } from './components/notify/notify.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
-    { path: 'addtracktime', component: AddTrackTimeComponent },
-    { path: 'mainapp' , component: MainAppComponent },
     { path: 'about' , component: AboutComponent },
+    { path: 'addtracktime', component: AddTrackTimeComponent },
+    { path: 'addstandup', component: AddStandupComponent },
     { path: 'changelog' , component: ChangelogComponent },
-    { path: 'share' , component: ShareComponent }
+    { path: 'mainapp' , component: MainAppComponent },
+    { path: 'setting' , component: SettingComponent },
+    { path: 'share' , component: ShareComponent },
+    { path: 'synclogin' , component: SyncLoginComponent },
+    { path: 'notify' , component: NotifyComponent }
 ];
 
 @NgModule({

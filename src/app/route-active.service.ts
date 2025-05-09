@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+const { ipcRenderer } = require( "electron" );
 
 @Injectable()
 export class RouteActiveService {
@@ -8,6 +9,10 @@ export class RouteActiveService {
   userToken = new BehaviorSubject<any>('');
   userProfile = new BehaviorSubject<any>('');
   currentDate = new BehaviorSubject<any>('');
+  idleTimeStatus = new BehaviorSubject<boolean>(true);
+  idleTimeLimited = new BehaviorSubject<any>(15); // time in minutes
+  idleTimeChoice = new BehaviorSubject<any>('');
+  currentTrackingStatus = new BehaviorSubject<boolean>(false);
 
   constructor() { }
 
@@ -29,5 +34,20 @@ export class RouteActiveService {
 
   setCurrentDate(date) {
     this.currentDate.next(date);
+  }
+
+  settingIdleTime(status, value) {
+    this.idleTimeStatus.next(status);
+    this.idleTimeLimited.next(value);
+    ipcRenderer.send("setStatus", status);
+    ipcRenderer.send("setDetectTime", value);
+  }
+
+  choiceIdleTime(choice) {
+    this.idleTimeChoice.next(choice);
+  }
+
+  changeTrackingStatus(status) {
+    this.currentTrackingStatus.next(status);
   }
 }

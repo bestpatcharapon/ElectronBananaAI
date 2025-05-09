@@ -1,0 +1,42 @@
+trigger:
+- none
+
+pool: AzureAgentUbuntu-22.04
+
+stages:
+- stage: Build
+  jobs:
+  - job:
+    steps:
+    - task: UseNode@1
+      inputs: 
+        version: '16.x'
+      displayName: 'Install Node'
+
+    - script: |
+        npm uninstall appdmg
+      displayName: 'Remove appdmg package'
+        
+    - script: |
+        npm run build:prod
+        npm run package
+        npm run make -- --platform linux
+      displayName: 'Build Package Install'
+    
+- stage: Publish_Artifacts
+  jobs:
+  - job:
+    steps:
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: '$(System.DefaultWorkingDirectory)'
+        Contents: '**/out/make/**/*.deb'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)'
+      displayName: 'Copy File Package Install'
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        artifactName: 'Package-Installer-Sandclock'
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        publishLocation: 'pipeline'
+      displayName: 'Publish NPM Artifact'

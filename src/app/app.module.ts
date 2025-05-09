@@ -19,13 +19,17 @@ import { WebviewDirective } from './directives/webview.directive';
 import { AppComponent } from './app.component';
 import { MainAppComponent } from './components/mainApp/mainApp.component';
 import { AddTrackTimeComponent } from './components/addTrackTime/addtracktime.component';
+import { AddStandupComponent } from './components/addStandup/addstandup.component';
 import { AboutComponent } from './components/about/about.component';
 import { UiModule } from './ui/ui.module';
 import { RouteActiveService } from './route-active.service';
 import { LoginComponent } from './components/login/login.component';
 import { ChangelogComponent } from './components/changelog/changelog.component';
 import { ShareComponent } from './components/share/share.component';
+import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
+import { SettingComponent } from './components/setting/setting.component';
 import { NgbModule, NgbDatepickerConfig } from '@ng-bootstrap/ng-bootstrap';
+import { NotifyComponent } from './components/notify/notify.component';
 
 
 // AoT requires an exported function for factories
@@ -39,10 +43,14 @@ export function HttpLoaderFactory(http: HttpClient) {
     WebviewDirective,
     MainAppComponent,
     AddTrackTimeComponent,
+    AddStandupComponent,
     AboutComponent,
     LoginComponent,
     ChangelogComponent,
-    ShareComponent
+    ShareComponent,
+    SyncLoginComponent,
+    SettingComponent,
+    NotifyComponent
   ],
   imports: [
     NgbModule,

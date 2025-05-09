@@ -1,0 +1,73 @@
+<div class="addtimer">
+  <div class="bg_alert" *ngIf="showCalendar" (click)="showCalendar = !showCalendar"></div>
+  <div class="col-12" style="text-align: center;">
+    <div class="row row no-gutters">
+      <div class="col-1">
+      </div>
+      <div class="col-10">
+        <p class="title_standing">{{ titlePage }}</p>
+      </div>
+      <div class="col-1">
+        <i class="fal fa-times" style="cursor:pointer" (click)="closeStanding()"></i>
+      </div>
+    </div>
+  </div>
+  <div class="add_standing">
+    <div class="col-12">
+      <ngb-datepicker [(ngModel)]="model" class="datepick" *ngIf="showCalendar"></ngb-datepicker>
+      <form (ngSubmit)="addNewTask(true)" #addStandingForm="ngForm">
+        <div class="row">
+          <div class="col-10 offset-1">
+
+            <div class="row">
+              <div class="col-12 task project">
+                <span>Project:</span> <span class="bolder"> {{projectName}} </span>
+                <input type="hidden" name="projectName" [(ngModel)]="projectName">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 task">
+                <span>What did you do yesterday?</span>
+                <small *ngIf="yesterday_taskInput.touched || !addStandingForm.form.valid" [hidden]="!yesterday_taskInput.hasError('required')">*</small>
+                <textarea class="task_area" type="text" name="yesterday_taskInput" [(ngModel)]="yesterday_task" #yesterday_taskInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 task">
+                <span>What will you do today?</span>
+                <small *ngIf="today_taskInput.touched || !addStandingForm.form.valid" [hidden]="!today_taskInput.hasError('required')">*</small>
+                <textarea class="task_area" type="text" name="today_taskInput" [(ngModel)]="today_task" #today_taskInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-12 task">
+                <span>Are there any impediments in you way?</span>
+                <small *ngIf="noteInput.touched || !addStandingForm.form.valid" [hidden]="!noteInput.hasError('required')">*</small>
+                <textarea class="task_area" type="text" name="noteInput" [(ngModel)]="note" #noteInput="ngModel" required autofocus>
+                </textarea> 
+              </div>
+            </div>
+
+            
+            <div class="row">
+              <div class="col-12 task">
+                <button class="btn_start" type="submit" [hidden]="this.editTask[0]" [disabled]="!addStandingForm.form.valid" ><i class="fal fa-paper-plane"></i> {{ btnStartName }}</button>
+              </div>
+              <div class="col-12 task">
+                <button class="btn_skip" [hidden]="this.editTask[0]" (click)="addNewTask(false)" >Skip</button>
+              </div>
+              <div class="col-12 task">
+                <button class="btn_skip" [hidden]="!this.editTask[0]" (click)="closeStanding()" >Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

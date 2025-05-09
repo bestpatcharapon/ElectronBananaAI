@@ -1,0 +1,146 @@
+.setting {
+  padding-left: 10px;
+  padding-right: 10px;
+  margin-top: 30px;
+}
+
+.show_profile {
+  width: 100%;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+p {
+  margin-bottom: 0px;
+  margin-top: 16px;
+}
+
+hr {
+  margin-top: 25px;
+  margin-bottom: 25px;
+}
+
+.title {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.check_detect {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.input_minute {
+  width: 70px;
+  margin-left: 10px;
+  margin-right: 10px;
+  text-align: center;
+}
+
+.submit {
+  text-align: center;
+  position: absolute;
+  top: 90%;
+  width: 92%;
+
+  .btn_update {
+    background-color: #F6852C;
+    border: none;
+    width: 100%;
+    color: #fff;
+    padding: 5px;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+}
+
+.setting_label {
+  font-weight: bold;
+}
+
+.btn_refresh {
+  background-color: #F6852C;
+  border: none;
+  color: #fff;
+  padding: 5px;
+  margin-top: 10px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.bg_alert {
+  position: absolute;
+  z-index: 1000;
+  height: 100%;
+  width: 100%;
+  background: black;
+  opacity: 0.3;
+  top: 0px;
+}
+
+.alertbox {
+  position: absolute;
+  z-index: 9999;
+  height: 25%;
+  width: 90%;
+  background-color: white;
+  margin-top: 45%;
+  margin-left: 5%;
+  color: black !important;
+  padding:20px;
+  border-radius:5px;
+  
+  .text {
+    text-align: center;
+    margin-top: 10px; 
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight:500;
+  }
+  
+  .confirm {
+    background-color: white;
+    color: #F6852C;
+    border: 1px solid #F6852C;
+    width: 100%;
+    padding: 5px;
+    cursor: pointer;
+    border-radius:5px;
+  }
+
+  .cancel {
+    background-color: white;
+    color: #F6852C;
+    border: 1px solid #F6852C;
+    width: 100%;
+    padding: 5px;
+    cursor: pointer;
+    border-radius:5px;
+  }
+}
+
+.color-yellow {
+  color: #FFC527;
+}
+
+.loading_bg {
+  width: 170px;
+  background-color: white;
+  text-align: center;
+  border-radius: 10px;
+  position: absolute;
+  z-index: 9999;
+  left: 32%;
+  top: 35%;
+}
+
+.fa-spinner {
+  margin-top: 20px;
+  color:darkgray !important;
+}
+
+.loading {
+  margin-top: 20px;
+}

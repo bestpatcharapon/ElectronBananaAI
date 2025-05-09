@@ -1,10 +1,29 @@
+<!-- confirm login message -->
+<div *ngIf="showAlertLogin">
+  <div class="bg_alert"></div>
+  <div class="alertbox-login-confrim">
+    <h1 class="warning"><i class="fas fa-exclamation-circle"></i></h1>
+    <p class="text">Multiple login found.<br> Please confirm to sync data</p> 
+    <div class="col-12 offset-1">
+      <div class="row">
+        <div class="col-5">
+          <button class="confirm" (click)="confirmLogin()">Confirm</button>
+        </div>
+        <div class="col-5">
+          <button class="cancel" (click)="cancelLogin()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="addtimer">
   <div class="col-12" style="text-align: center;">
     <div class="row">
       <div class="col-1">
       </div>
       <div class="col-10">
-        <h2>SandClock</h2>
+        <img src="assets/img/sandclock_logo.png" style="width:65%">
       </div>
     </div>
   </div>
@@ -17,25 +36,23 @@
               <span>Incorrect username or password.</span>
               <i class="fal fa-times fa-sm" (click)="unauthorized = !unauthorized"></i>
             </div>
-
-            <span>Email</span>
-            <input class="input" type="text" name="userNameInput" [(ngModel)]="username" required>
-            
-            <span>Password</span>
-            <input class="input" name="projectNote" type="password" [(ngModel)]="password" required>
-
-            <a id="forgot" href="http://banana.bananabreaking.com/users/password/new" target="_blank">Forgot password ?</a>
-            <button class="start" type="submit" [disabled]="!loginForm.form.valid || loading" >
-              <p class="login" [hidden]="loading">Log in</p>
+            <button *ngIf="hasLocalEmail" class="start" type="button" (click)="autoLogin365()">
+              <p class="login" [hidden]="loading">Sign in with {{ email }}</p>
               <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
             </button>
 
-            <span>Don't have an account? </span> 
-            <a id="sign_up" href="http://banana.bananabreaking.com/users/sign_up" target="_blank"> Sign up here</a> 
+            <button class="start" type="submit">
+              <p class="login" [hidden]="loading">Sign in with Office 365</p>
+              <i class="fa fa-spinner fa-spin" [hidden]="!loading"></i>
+            </button>
           </form>
         </div>
       </div>
   </div>
 </div>
 
-
+<footer class="footer">
+  <div class="container">
+    <span class="fa-layers-text fa-inverse" data-fa-transform="shrink-8 down-3">Version: 2.0.1</span>
+  </div>
+</footer>

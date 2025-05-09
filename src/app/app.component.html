@@ -1,4 +1,14 @@
-<app-header *ngIf="isStartTracking"></app-header>
+<app-header *ngIf="showHeaderMenu"></app-header>
+  <div *ngIf="showAlertIdleTime">
+    <div class="bg_alert"></div>
+    <div class="alertbox">
+      <p class="title">Do have been idle for {{ showIdleTime }}</p>
+      <p class="text">How would you like to handle your idle time?</p>
+      
+      <button class="btn_choice" (click)="optionalIdleTime('delete')">Remove {{ showIdleTime }} and Continue Timing.</button>
+      <button class="btn_choice" (click)="optionalIdleTime('ignore')">Continue Timing</button>
+    </div>
+  </div>
   <router-outlet></router-outlet>  
-<app-footer *ngIf="isStartTracking"></app-footer>
+<app-footer *ngIf="showFooterMenu"></app-footer>
 
