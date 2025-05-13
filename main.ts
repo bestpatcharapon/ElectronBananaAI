@@ -5,7 +5,8 @@ import { AppConfig } from './src/environments/environment';
 const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
 
-let win, serve, tray;
+// let win, serve, tray;
+let win, serve;
 const args = process.argv.slice(1);
 serve = args.some(val => val === '--serve');
 
@@ -45,52 +46,52 @@ function createWindow() {
     },
   });
 
-  win.on('minimize',function(event){
-      event.preventDefault();
-      if (win != null) {
-        win.hide();
-      }
-  });
+  // win.on('minimize',function(event){
+  //     event.preventDefault();
+  //     if (win != null) {
+  //       win.hide();
+  //     }
+  // });
 
-  win.on('close', function (event) {
-    if (win != null && tray != null) {
-      event.preventDefault();
-      win.hide();
-      return false;
-    }
-  });
+  // win.on('close', function (event) {
+  //   if (win != null && tray != null) {
+  //     event.preventDefault();
+  //     win.hide();
+  //     return false;
+  //   }
+  // });
 
-  tray = new Tray(icon.resize({ width: 32, height: 32 }))
-  tray.setIgnoreDoubleClickEvents(true)
-  tray.setTitle('Sandclock')
+  // tray = new Tray(icon.resize({ width: 32, height: 32 }))
+  // tray.setIgnoreDoubleClickEvents(true)
+  // tray.setTitle('Sandclock')
 
-  var trayMenu = Menu.buildFromTemplate([
-      {
-          label: 'Quit',
-          click: _ => {
-              const dialogOpts = {
-                type: 'info',
-                buttons: ['Quit', 'Cancel'],
-                title: 'Quit Application',
-                message: "Are you sure to quit application?"
-              }
+  // var trayMenu = Menu.buildFromTemplate([
+  //     {
+  //         label: 'Quit',
+  //         click: _ => {
+  //             const dialogOpts = {
+  //               type: 'info',
+  //               buttons: ['Quit', 'Cancel'],
+  //               title: 'Quit Application',
+  //               message: "Are you sure to quit application?"
+  //             }
         
-              dialog.showMessageBox(null, dialogOpts).then((response) => {
-                if (response.response === 0) {
-                  tray.destroy();
-                  win.webContents.send('app-close');
-                }
-              })
-          }
-      }
-  ]);
-  tray.setContextMenu(trayMenu)
+  //             dialog.showMessageBox(null, dialogOpts).then((response) => {
+  //               if (response.response === 0) {
+  //                 tray.destroy();
+  //                 win.webContents.send('app-close');
+  //               }
+  //             })
+  //         }
+  //     }
+  // ]);
+  // tray.setContextMenu(trayMenu)
 
   // Prevent menu from being shown on left click
   // Instead make main window visible (if it had been invisible)
-  tray.on('click', event => {
-      win.show()
-  })
+  // tray.on('click', event => {
+  //     win.show()
+  // })
 
   // Sets the spellchecker to check English US and French
   win.webContents.session.setSpellCheckerLanguages(['en-US', 'fr'])
@@ -124,8 +125,15 @@ function createWindow() {
     // win = null
     if (win) {
       e.preventDefault();
-      
-
+      const dialogOpts = {
+        type: 'info',
+        buttons: ['Quit', 'Cancel'],
+        title: 'Quit Application',
+        message: "Are you sure to quit application?"
+      }
+      dialog.showMessageBox(null, dialogOpts).then((response) => {
+        if (response.response === 0) win.webContents.send('app-close');
+      })
     }
   });
 
@@ -301,10 +309,10 @@ try {
     }
   });
 
-  app.on('before-quit', function (evt) {
-    console.log('Destroy tray');
-    tray.destroy();
-  });
+  // app.on('before-quit', function (evt) {
+  //   console.log('Destroy tray');
+  //   tray.destroy();
+  // });
 
   ipcMain.on('closed', () => {
     win = null;
@@ -381,15 +389,15 @@ try {
   autoUpdater.on('error', msg => {
     console.error('There was a problem updating the application')
     console.error(msg)
-    if (AppConfig.environment != 'PROD'){
-      let dialogOpts = {
-        type: 'error',
-        buttons: ['Close'],
-        title: 'Application Error',
-        message: msg.message
-      }
-      dialog.showMessageBox(null, dialogOpts).then((response) => {})   
-    }
+    // if (AppConfig.environment != 'PROD'){
+    //   let dialogOpts = {
+    //     type: 'error',
+    //     buttons: ['Close'],
+    //     title: 'Application Error',
+    //     message: msg.message
+    //   }
+    //   dialog.showMessageBox(null, dialogOpts).then((response) => {})   
+    // }
   })
 
 } catch (e) {
