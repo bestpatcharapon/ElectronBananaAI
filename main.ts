@@ -2,8 +2,14 @@ import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog, Tray, na
 import * as path from 'path';
 import * as url from 'url';
 import { AppConfig } from './src/environments/environment';
+import { init } from '@sentry/electron';
 const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
+
+
+init({
+  dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732",
+});
 
 // let win, serve, tray;
 let win, serve;
@@ -18,6 +24,8 @@ const suffix = process.platform === 'darwin' ? `/release.json?method=JSON&versio
 
 function createWindow() {
 
+  app.commandLine.appendSwitch('ignore-certificate-errors');
+
   if (require('electron-squirrel-startup')) return;
 
   // this should be placed at top of main.js to handle setup events quickly
@@ -25,7 +33,6 @@ function createWindow() {
     // squirrel event handled and app will exit in 1000ms, so don't do anything else
     return;
   }
-
   const electronScreen = screen;
   const size = electronScreen.getPrimaryDisplay().workAreaSize;
 
@@ -116,6 +123,7 @@ function createWindow() {
 
     // win.webContents.openDevTools();
   }
+  win.webContents.openDevTools();
 
   // Emitted when the window is closed.
   win.on('close', (e) => {
@@ -307,6 +315,13 @@ try {
     if (win === null) {
       createWindow();
     }
+  });
+
+  app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
+    // Prevent the default error behavior
+    event.preventDefault();
+    // Continue with the connection despite the error
+    callback(true);
   });
 
   // app.on('before-quit', function (evt) {
