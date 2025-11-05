@@ -115,7 +115,8 @@ export class SyncLoginComponent implements OnInit {
     await this.myDataService.syncStandupToPastel(token).subscribe(resp => {
       this.saveSyncToStorage(resp, false);
 
-      this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName, moment(new Date()))
+      const month_check = moment().add(-1, 'months');
+      this.myDataService.syncTaskToPastel(token, taskArray, timeEntryArray, machineName, moment(new Date()), month_check)
       .subscribe(resp => {
         this.saveSyncToStorage(resp, true);
       });
