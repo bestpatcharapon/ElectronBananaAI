@@ -1,14 +1,14 @@
 import { app, BrowserWindow, screen, powerMonitor, autoUpdater, dialog, Tray, nativeImage } from 'electron';
+import { init } from '@sentry/electron';
 import * as path from 'path';
 import * as url from 'url';
 import { AppConfig } from './src/environments/environment';
-import { init } from '@sentry/electron';
 const { ipcMain, Menu, MenuItem } = require('electron')
 const moment = require('moment');
 
 
 init({
-  dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732",
+  dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732"
 });
 
 // let win, serve, tray;

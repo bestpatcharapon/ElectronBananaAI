@@ -30,7 +30,11 @@ import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { SettingComponent } from './components/setting/setting.component';
 import { NgbModule, NgbDatepickerConfig } from '@ng-bootstrap/ng-bootstrap';
 import { NotifyComponent } from './components/notify/notify.component';
+import { init } from '@sentry/electron';
 
+init({
+  dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732"
+});
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
