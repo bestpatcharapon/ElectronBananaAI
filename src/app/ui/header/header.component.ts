@@ -152,7 +152,8 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName, moment(new Date())).subscribe(resp => {
+    const month_check = moment().add(-1, 'months');
+    this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName, moment(new Date()), month_check).subscribe(resp => {
       if(resp['error']){
         alert('Multiple login found.\nPlease log in again')
         storage.clear( (error) => {
