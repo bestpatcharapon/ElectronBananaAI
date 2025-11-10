@@ -47,6 +47,7 @@
     "@electron-forge/publisher-nucleus": "~7",
     "@electron-forge/publisher-s3": "~7",
     "@ng-bootstrap/ng-bootstrap": "~5",
+    "@sentry/electron": "^1.2.0",
     "aws-sdk": "^2.1692.0",
     "bootstrap": "^4.3.1",
     "crypto": "^1.0.1",
