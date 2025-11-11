@@ -105,6 +105,14 @@ p {
     font-size: 14px;
     word-wrap: break-word;
   }
+  
+  .task_link_title {
+    font-size: 14px;
+    word-wrap: break-word;        
+    color: blue; /* Or any other link color */
+    text-decoration: underline;
+    cursor: pointer; /* Changes cursor to a hand icon on hover */
+  }
 
   .project_title {
     font-size: 10px;

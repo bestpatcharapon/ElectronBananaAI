@@ -11,6 +11,7 @@ import uuidv4 from 'uuid/v4';
 import { NgbDatepickerConfig, NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { AppConfig } from '../../../environments/environment';
 import { Notifyarray } from '../../model/notifyarray';
+import { shell } from 'electron';
 const { remote } = require( "electron" );
 
 const os = require('os');
@@ -830,4 +831,23 @@ export class MainAppComponent implements OnInit {
     }
     
   }
+
+  isLink(text: string): boolean {
+    if (!text) {
+      return false;
+    }
+    try {
+      const url = new URL(text);
+      // Optional: enforce only http/https protocols
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch (_) {
+      // If the URL constructor throws an error, the string is not a valid URL
+      return false;
+    }
+  }
+
+  openExternal(link: string) {
+    shell.openExternal(link);
+  }
+
 }
