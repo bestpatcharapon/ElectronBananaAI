@@ -148,7 +148,7 @@
                 <div class="col-8 project_colum">
                   <p class="color-gray project_title">{{ myData.project }}</p>
                   <div *ngIf="isLink(myData.task)">
-                    <a target="_blank" class="task_link_title" (click)="openExternal(myData.task)">{{ myData.task }}</a>
+                    <a target="_blank" class="task_link_title" (click)="openExternal(myData.task)">{{ convertLinkDescription(myData.task) }}</a>
                   </div>     
                   <div *ngIf="!isLink(myData.task)">
                     <p class="task_title">{{ myData.task }}</p>

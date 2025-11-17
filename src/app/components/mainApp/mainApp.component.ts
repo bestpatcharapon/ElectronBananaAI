@@ -846,6 +846,22 @@ export class MainAppComponent implements OnInit {
     }
   }
 
+  convertLinkDescription(reportDescription: string): string {
+    return reportDescription.replace(/https?:\/\/([^\s]+)/g, (link) => {
+      let title = link.replace(/https?:\/\/([^\s]+)/, '$1');
+      title = title.toString().split('/').pop() || '';
+
+      if (/\d+-[^\s]+/.test(title)) {
+        title = title.replace('-', ' ');
+        title = title.charAt(0).toUpperCase() + title.slice(1);
+      } else {
+        title = link;
+      }
+
+      return title;
+    });
+  }
+
   openExternal(link: string) {
     shell.openExternal(link);
   }
