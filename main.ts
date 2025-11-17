@@ -82,7 +82,7 @@ function createWindow() {
   //               title: 'Quit Application',
   //               message: "Are you sure to quit application?"
   //             }
-        
+
   //             dialog.showMessageBox(null, dialogOpts).then((response) => {
   //               if (response.response === 0) {
   //                 tray.destroy();
@@ -146,7 +146,7 @@ function createWindow() {
 
   win.webContents.on('context-menu', (event, params) => {
     const menu = new Menu()
-  
+
     // Add each spelling suggestion
     for (const suggestion of params.dictionarySuggestions) {
       menu.append(new MenuItem({
@@ -154,7 +154,7 @@ function createWindow() {
         click: () => win.webContents.replaceMisspelling(suggestion)
       }))
     }
-  
+
     // Allow users to add the misspelled word to the dictionary
     if (params.misspelledWord) {
       menu.append(
@@ -164,7 +164,7 @@ function createWindow() {
         })
       )
     }
-  
+
     menu.popup()
   })
 
@@ -257,7 +257,7 @@ function getSettingIdleTime() {
     keepIdleTime = idletime > idleTimeLimited ? idletime : 0;
     startSuspendAt = moment.utc();
   });
-  
+
   powerMonitor.on('resume', () => {
     resumeAt = moment.utc();
     let diffTime = resumeAt.diff(startSuspendAt, 'seconds');
@@ -339,7 +339,7 @@ try {
     event.preventDefault()
     // and continue
     callback(true)
-  
+
   })
 
   let release_url = `${DOMAIN}/${process.platform}/${process.arch}${suffix}`
@@ -348,9 +348,9 @@ try {
     serverType: 'json',
   });
 
-  setInterval(() => {
-    autoUpdater.checkForUpdates()
-  }, 600000)
+  // setInterval(() => {
+  //   autoUpdater.checkForUpdates()
+  // }, 600000)
 
   // DEBUG on calling event
   // autoUpdater.on('checking-for-update', () => {
@@ -358,7 +358,7 @@ try {
   //     type: 'info',
   //     buttons: ['Close'],
   //     title: 'Application Update',
-  //     message: 'Checking for Update on ' + release_url 
+  //     message: 'Checking for Update on ' + release_url
   //   }
   //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
   //   console.log('Checking for update ...');
@@ -410,7 +410,7 @@ try {
     //     title: 'Application Error',
     //     message: msg.message
     //   }
-    //   dialog.showMessageBox(null, dialogOpts).then((response) => {})   
+    //   dialog.showMessageBox(null, dialogOpts).then((response) => {})
     // }
   })
 
