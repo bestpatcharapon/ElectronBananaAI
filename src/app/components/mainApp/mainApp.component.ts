@@ -799,6 +799,7 @@ export class MainAppComponent implements OnInit {
   }
 
   checkNotifyTask() {
+    this.notify_array = [];
     let currDate = moment(new Date());
     currDate = moment(currDate.add(-1, 'days'));
     let month_check =  moment().add(-1, 'months');
