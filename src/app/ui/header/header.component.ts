@@ -112,7 +112,7 @@ export class HeaderComponent implements OnInit {
   }
 
   fillterTaskToSync() {
-    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
+    const month_check = moment().utc().add(-1, 'months').format('YYYYMMDD');
     const task: Task[] = [];
 
     storage.getAll((error, data) => {
@@ -152,7 +152,7 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    const month_check = moment().add(-1, 'months');
+    const month_check = moment().utc().add(-1, 'months');
     this.myDataService.syncTaskToPastel(token, task, timeEntry, machineName, moment(new Date()), month_check).subscribe(resp => {
       if(resp['error']){
         alert('Multiple login found.\nPlease log in again')

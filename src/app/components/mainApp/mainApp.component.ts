@@ -314,7 +314,7 @@ export class MainAppComponent implements OnInit {
     let leaveArray = this.leaveArray.find(t => (t.date === this.currDate.format('YYYY-MM-DD')) && (t.isHalfDay == false));
     let isHoliday = (this.holidayArray.some(t => t === this.currDate.format('YYYY-MM-DD')) || this.currDate.format('dddd') == "Saturday" || this.currDate.format('dddd') == "Sunday");
     if (chktodayArray.length == 0 && leaveArray == undefined && !isHoliday) {
-      const month_check = moment().add(-1, 'months');
+      const month_check = moment().utc().add(-1, 'months');
       this.myDataService.syncTaskToPastel(this.routeActiveService.userToken.value, [], [], os.hostname(), this.currDate, month_check)
       .subscribe(resp => {
         this.saveSyncToStorage(resp);
