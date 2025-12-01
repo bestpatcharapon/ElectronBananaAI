@@ -127,7 +127,7 @@ export class AppComponent {
 
   syncTaskToPastel() {
     const token = this.routeActiveService.userToken.value;
-    const month_check = moment().add(-1, 'months').format('YYYYMMDD');
+    const month_check = moment().utc().add(-1, 'months').format('YYYYMMDD');
     const taskArray: Task[] = [];
     const timeEntryArray: TimeEntry[] = [];
 
@@ -180,8 +180,8 @@ export class AppComponent {
     });
 
     // Push Task and TimeEntry to Pastel
-    const month_check = moment().add(-1, 'months');
-    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryFilter, machineName, moment(new Date()), month_check)
+    const month_check = moment().utc().add(-1, 'months');
+    this.myDataService.syncTaskToPastel(token, taskArray, timeEntryFilter, machineName, moment(new Date()).utc(), month_check)
       .subscribe(resp => {
         if(resp['error']){
           alert('Multiple login found.\nPlease log in again');
