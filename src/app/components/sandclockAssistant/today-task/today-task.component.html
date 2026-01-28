@@ -1,0 +1,24 @@
+<div class="today-task-container">
+
+  <!-- Header -->
+  <div class="header">
+    <h2 class="title">Today's Tasks</h2>
+    <span class="date">21 March 2025</span>
+  </div>
+
+  <!-- Content -->
+  <textarea
+    class="today-task-area"
+    [(ngModel)]="taskText" 
+    [readonly]="true">
+[20575] - Goods flow
+[20031] - UX bootcamp layout
+[20032] - UI bootcamp layout
+  </textarea>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn-back" (click)="onBack()">Back</button>
+  </div>
+
+</div>

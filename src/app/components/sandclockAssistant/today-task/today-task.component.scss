@@ -1,0 +1,77 @@
+.today-task-container {
+  height: calc(100vh - 58px);
+  padding: 24px 16px 10px;
+  font-family: 'Roboto', sans-serif;
+  color: #2C2C2C;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  color: #000;
+}
+
+.date {
+  font-size: 14px;
+  font-weight: 600;
+  color: #F6852C;
+}
+
+.today-task-area {
+  flex: 1;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-family: 'Roboto', sans-serif;
+  color: #2C2C2C;
+  resize: none;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: #F6852C;
+  }
+
+  &::placeholder {
+    color: #BDBDBD;
+  }
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+.btn-back {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #F6852C;
+  background: #fff;
+  color: #F6852C;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #FFF4EC;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}

@@ -60,6 +60,12 @@ export class HeaderComponent implements OnInit {
       }else if (route == 'About') {
         this.title = "About";
         this.hideAddBtn = true;
+      }else if (route == 'Assistant') {
+        this.title = "SandClock Assistant";
+        this.hideAddBtn = true;
+      }else if (route == 'today-task') {
+        this.title = "SandClock Assistant";
+        this.hideAddBtn = true;
       } else {
         this.title = "SandClock";
         this.hideAddBtn = false;

@@ -1,0 +1,45 @@
+<div class="assistant-container">
+
+  <!-- Header / Logo -->
+  <div class="header">
+    <div class="logo-container">
+      <img src="./assets/img/sparkles.svg" alt="">
+    </div>
+
+    <div class="content-wrapper header-content">
+      <div class="title-container">
+        <span class="title-welcome">Welcome to </span>
+        <span class="title-brand">SandClock Assistant</span>
+      </div>
+
+      <div class="subtitle">
+        What would you like to check?
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions content-wrapper">
+    <button class="task-button" (click)="goToTodayTasks()">
+      <div class="button-title">Today's Tasks</div>
+      <div class="button-subtitle">
+        See what you need to do today
+      </div>
+    </button>
+
+    <button class="task-button" (click)="goToLastWeekTasks()">
+      <div class="button-title">Last Week's Tasks</div>
+      <div class="button-subtitle">
+        Review your recent progress
+      </div>
+    </button>
+
+    <button class="task-button" (click)="goToLeavePlan()">
+      <div class="button-title">Leave Plan</div>
+      <div class="button-subtitle">
+        Check if you can take a day off
+      </div>
+    </button>
+  </div>
+</div>
+

@@ -31,6 +31,8 @@ import { SettingComponent } from './components/setting/setting.component';
 import { NgbModule, NgbDatepickerConfig } from '@ng-bootstrap/ng-bootstrap';
 import { NotifyComponent } from './components/notify/notify.component';
 import { init } from '@sentry/electron';
+import { TodayTaskComponent } from './components/sandclockAssistant/today-task/today-task.component';
+import { SandclockAssistantComponent } from './components/sandclockAssistant/sandclock-assistant/sandclock-assistant.component';
 
 init({
   dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732"
@@ -54,7 +56,9 @@ export function HttpLoaderFactory(http: HttpClient) {
     ShareComponent,
     SyncLoginComponent,
     SettingComponent,
-    NotifyComponent
+    NotifyComponent,
+    TodayTaskComponent,
+    SandclockAssistantComponent
   ],
   imports: [
     NgbModule,

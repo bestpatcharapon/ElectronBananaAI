@@ -70,6 +70,14 @@ export class AppComponent {
         } else if (resp === 'Notify') {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
+        } else if (resp === 'Assistant') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['assistant']);
+        } else if (resp === 'today-task') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['today-task']);
         } else {
           this.showHeaderMenu = true;
           this.showFooterMenu = true;

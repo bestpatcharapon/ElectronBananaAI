@@ -11,6 +11,8 @@ import { SyncLoginComponent } from './components/syncLogin/syncLogin.component';
 import { UiModule } from './ui/ui.module';
 import { AddStandupComponent } from './components/addStandup/addstandup.component';
 import { NotifyComponent } from './components/notify/notify.component';
+import { SandclockAssistantComponent } from './components/sandclockAssistant/sandclock-assistant/sandclock-assistant.component';
+import { TodayTaskComponent } from './components/sandclockAssistant/today-task/today-task.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
@@ -22,7 +24,9 @@ const routes: Routes = [
     { path: 'setting' , component: SettingComponent },
     { path: 'share' , component: ShareComponent },
     { path: 'synclogin' , component: SyncLoginComponent },
-    { path: 'notify' , component: NotifyComponent }
+    { path: 'notify' , component: NotifyComponent },
+    { path: 'assistant' , component: SandclockAssistantComponent },
+    { path: 'today-task' , component: TodayTaskComponent },
 ];
 
 @NgModule({

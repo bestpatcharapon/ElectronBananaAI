@@ -19,4 +19,8 @@ export class FooterComponent {
   share() {
     this.routeActiveService.changeRoute('Share');
   }
+
+  sandclockAssistant() {
+    this.routeActiveService.changeRoute('Assistant');
+  }
 }
