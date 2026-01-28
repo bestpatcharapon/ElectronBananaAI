@@ -12,5 +12,6 @@ export const AppConfig = {
   tenant_id: 'c70ad7a7-3297-49cc-aa05-725ddcb5f870',
   redirect_uri: 'https://login.microsoftonline.com/common/oauth2/nativeclient',
   scope: 'https://graph.microsoft.com/.default offline_access',
-  azureDevOpsScope: 'https://app.vssps.visualstudio.com/vso.work offline_access'
+  azureDevOpsScope: 'https://app.vssps.visualstudio.com/vso.work offline_access',
+  assistant_url: 'http://localhost:3000'
 };
