@@ -12,8 +12,9 @@ const axios = require('axios');
 const oauth = require('axios-oauth-client');
 import { AppConfig } from '../../../environments/environment';
 
-const TOKEN_ENDPOINJT = 'https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/token';
+const TOKEN_ENDPOINT = 'https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/token';
 const AUTH_ENDPOINT ='https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/authorize?client_id=' + AppConfig.app_id + '&response_type=code&scope=' + AppConfig.scope + '&redirect_uri=' + AppConfig.redirect_uri;
+
 
 @Component({
   selector: 'app-login',
@@ -46,6 +47,7 @@ export class LoginComponent implements OnInit {
     this.email = '';
     this.timeEntryArray = [];
 
+    window.localStorage.setItem(AppConfig.environment + '_machine_name', machineName);
     window.localStorage.setItem(AppConfig.environment + '_mstoken','');
     const refresh_token = window.localStorage.getItem(AppConfig.environment + '_refreshtoken');
     if(refresh_token != undefined && refresh_token != "") {
@@ -73,10 +75,13 @@ export class LoginComponent implements OnInit {
 
     authenWin.webContents.on('did-redirect-navigation', async function(event, url) {
       if (url.indexOf("code=") >= 0) {
+        // Hide window immediately to prevent "Phishing" warning or blank page
+        authenWin.hide(); 
+        
         let params = url.split("code=");
         let code_param = params[1].split("&session_state");
         const getClientCredentials  = oauth.client(axios.create(), {
-          url: TOKEN_ENDPOINJT,
+          url: TOKEN_ENDPOINT,
           grant_type: 'authorization_code',
           client_id: AppConfig.app_id,
           redirect_uri: AppConfig.redirect_uri,
@@ -84,8 +89,27 @@ export class LoginComponent implements OnInit {
           scope: AppConfig.scope,
         });
         const auth = await getClientCredentials();
+        
+        // 1. Save Graph Token (Existing logic)
         window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
         window.localStorage.setItem(AppConfig.environment + '_refreshtoken', auth.refresh_token);
+
+        // 2. Request Azure DevOps Token using Refresh Token (New logic)
+        try {
+          const getAdoToken = oauth.client(axios.create(), {
+            url: TOKEN_ENDPOINT,
+            grant_type: 'refresh_token',
+            client_id: AppConfig.app_id,
+            refresh_token: auth.refresh_token,
+            scope: AppConfig.azureDevOpsScope, 
+          });
+          
+          const adoAuth = await getAdoToken();
+          window.localStorage.setItem(AppConfig.environment + '_azuredevops_token', adoAuth.access_token);
+          console.log(' Azure DevOps Token acquired successfully');
+        } catch (error) {
+          console.error('Failed to get Azure DevOps token:', error);
+        }
         
       }else {
         alert("Something went wrong and we couldn't" +
@@ -104,8 +128,10 @@ export class LoginComponent implements OnInit {
         if(token['warning']){
           this.showAlertLogin = true;
         } else {
+          window.localStorage.setItem(AppConfig.environment + '_pastel_token', token['auth_token']);
           this.routeActiveService.setUserToken(token);
           this.getProfile(token);
+          //console.log('Pastel Token:', token);
         }
       }, e => {
         // Incorrect username or password
@@ -122,7 +148,7 @@ export class LoginComponent implements OnInit {
   async autoLogin365() {
     const refresh_token = window.localStorage.getItem(AppConfig.environment + '_refreshtoken');
     const getClientCredentials  = oauth.client(axios.create(), {
-      url: TOKEN_ENDPOINJT,
+      url: TOKEN_ENDPOINT,
       grant_type: 'refresh_token',
       client_id: AppConfig.app_id,
       redirect_uri: AppConfig.redirect_uri,
@@ -130,6 +156,21 @@ export class LoginComponent implements OnInit {
     });
     const auth = await getClientCredentials();
     window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
+    
+    // Refresh Azure DevOps token as well
+    try {
+      const getAdoToken = oauth.client(axios.create(), {
+        url: TOKEN_ENDPOINT,
+        grant_type: 'refresh_token',
+        client_id: AppConfig.app_id,
+        refresh_token: refresh_token,
+        scope: AppConfig.azureDevOpsScope,
+      });
+      const adoAuth = await getAdoToken();
+      window.localStorage.setItem(AppConfig.environment + '_azuredevops_token', adoAuth.access_token);
+    } catch (error) {
+      console.error('Failed to refresh Azure DevOps token:', error);
+    }
     this.confirmLogin();
   }
 
@@ -137,6 +178,7 @@ export class LoginComponent implements OnInit {
     // this.loginPastel();
     this.mstoken = window.localStorage.getItem(AppConfig.environment + '_mstoken');
     this.myDataService.getPastelToken365(this.mstoken, machineName, true).subscribe(token => {
+      window.localStorage.setItem(AppConfig.environment + '_pastel_token', token['auth_token']);
       this.routeActiveService.setUserToken(token);
       this.getProfile(token);
     })
