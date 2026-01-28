@@ -78,6 +78,10 @@ export class AppComponent {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
           this.router.navigate(['today-task']);
+        } else if (resp === 'last-week-task') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['last-week-task']);
         } else {
           this.showHeaderMenu = true;
           this.showFooterMenu = true;

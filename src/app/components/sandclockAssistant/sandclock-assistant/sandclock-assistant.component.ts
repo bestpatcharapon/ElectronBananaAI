@@ -18,7 +18,7 @@ export class SandclockAssistantComponent implements OnInit {
   }
 
   goToLastWeekTasks() {
-    this.routeActiveService.changeRoute('last-week-tasks');
+    this.routeActiveService.changeRoute('last-week-task');
   }
 
   goToLeavePlan() {

@@ -13,6 +13,7 @@ import { AddStandupComponent } from './components/addStandup/addstandup.componen
 import { NotifyComponent } from './components/notify/notify.component';
 import { SandclockAssistantComponent } from './components/sandclockAssistant/sandclock-assistant/sandclock-assistant.component';
 import { TodayTaskComponent } from './components/sandclockAssistant/today-task/today-task.component';
+import { LastWeekTaskComponent } from './components/sandclockAssistant/last-week-task/last-week-task.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
@@ -27,6 +28,7 @@ const routes: Routes = [
     { path: 'notify' , component: NotifyComponent },
     { path: 'assistant' , component: SandclockAssistantComponent },
     { path: 'today-task' , component: TodayTaskComponent },
+    { path: 'last-week-task' , component: LastWeekTaskComponent },
 ];
 
 @NgModule({
