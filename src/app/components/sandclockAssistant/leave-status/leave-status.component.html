@@ -1,0 +1,25 @@
+<div class="leave-status-container">
+
+  <div class="header">
+    <h2 class="title">
+      {{ leaveDate | date:'d MMMM y' }}
+    </h2>
+  </div>
+
+  <div class="status-card">
+    <textarea
+      class="status-textarea"
+      readonly>
+    </textarea>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" (click)="onChangeDate()">
+      Change date
+    </button>
+    <button class="btn-secondary" (click)="onBack()">
+      Back
+    </button>
+  </div>
+
+</div>

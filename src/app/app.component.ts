@@ -82,6 +82,14 @@ export class AppComponent {
           this.showHeaderMenu = true;
           this.showFooterMenu = false;
           this.router.navigate(['last-week-task']);
+        } else if (resp === 'leave-plan') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['leave-plan']);
+        } else if (resp === 'leave-status') {
+          this.showHeaderMenu = true;
+          this.showFooterMenu = false;
+          this.router.navigate(['leave-status']);
         } else {
           this.showHeaderMenu = true;
           this.showFooterMenu = true;

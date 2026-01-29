@@ -13,6 +13,7 @@ export class RouteActiveService {
   idleTimeLimited = new BehaviorSubject<any>(15); // time in minutes
   idleTimeChoice = new BehaviorSubject<any>('');
   currentTrackingStatus = new BehaviorSubject<boolean>(false);
+  selectedLeaveDate = new BehaviorSubject<Date | null>(null);
 
   constructor() { }
 

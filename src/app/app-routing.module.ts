@@ -14,6 +14,8 @@ import { NotifyComponent } from './components/notify/notify.component';
 import { SandclockAssistantComponent } from './components/sandclockAssistant/sandclock-assistant/sandclock-assistant.component';
 import { TodayTaskComponent } from './components/sandclockAssistant/today-task/today-task.component';
 import { LastWeekTaskComponent } from './components/sandclockAssistant/last-week-task/last-week-task.component';
+import { LeavePlanComponent } from './components/sandclockAssistant/leave-plan/leave-plan.component';
+import { LeaveStatusComponent } from './components/sandclockAssistant/leave-status/leave-status.component';
 
 const routes: Routes = [
     { path: '', component: LoginComponent },
@@ -29,6 +31,8 @@ const routes: Routes = [
     { path: 'assistant' , component: SandclockAssistantComponent },
     { path: 'today-task' , component: TodayTaskComponent },
     { path: 'last-week-task' , component: LastWeekTaskComponent },
+    { path: 'leave-plan' , component: LeavePlanComponent },
+    { path: 'leave-status' , component: LeaveStatusComponent },
 ];
 
 @NgModule({

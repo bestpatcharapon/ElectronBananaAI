@@ -1,0 +1,63 @@
+<div class="leave-plan-container">
+
+  <div class="header">
+    <h2 class="title">Let's plan your time off.</h2>
+    <p class="subtitle">Which day are you planning to take off?</p>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar-wrapper">
+
+    <div class="calendar-header">
+      <button class="nav-btn" (click)="previousMonth()"
+        [class.is-disabled]="currentMonth === 0 && currentYear === minYear"><i class="fas fa-chevron-left"></i></button>
+
+      <div class="month-year-selector">
+        <div class="select-wrapper">
+          <select [(ngModel)]="currentMonth" (change)="onMonthYearChange()">
+            <option *ngFor="let month of monthNames; let i = index" [ngValue]="i">
+              {{ month }}
+            </option>
+          </select>
+
+          <i class="fas fa-sort sort-icon"></i>
+        </div>
+
+        <div class="select-wrapper">
+          <select [(ngModel)]="currentYear" (change)="onMonthYearChange()">
+            <option *ngFor="let year of yearRange" [ngValue]="year">
+              {{ year }}
+            </option>
+          </select>
+
+          <i class="fas fa-sort sort-icon"></i>
+        </div>
+
+      </div>
+
+      <button class="nav-btn" (click)="nextMonth()"
+        [class.is-disabled]="currentMonth === 11 && currentYear === maxYear"><i
+          class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <div class="calendar-grid day-names">
+      <div *ngFor="let dayName of dayNames">{{ dayName }}</div>
+    </div>
+
+    <div class="calendar-grid days">
+      <div *ngFor="let day of calendarDays" class="calendar-day" [class.empty]="day === null"
+        [class.selected]="isSelectedDate(day)" [class.disabled]="isPastDate(day)" [class.today]="isToday(day)"
+        (click)="selectDate(day)">
+        <span *ngIf="day !== null">{{ day }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn-confirm" (click)="confirmDate()">Confirm date</button>
+    <button class="btn-back" (click)="onBack()">Back</button>
+  </div>
+
+</div>

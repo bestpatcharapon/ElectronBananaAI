@@ -34,6 +34,8 @@ import { init } from '@sentry/electron';
 import { TodayTaskComponent } from './components/sandclockAssistant/today-task/today-task.component';
 import { SandclockAssistantComponent } from './components/sandclockAssistant/sandclock-assistant/sandclock-assistant.component';
 import { LastWeekTaskComponent } from './components/sandclockAssistant/last-week-task/last-week-task.component';
+import { LeavePlanComponent } from './components/sandclockAssistant/leave-plan/leave-plan.component';
+import { LeaveStatusComponent } from './components/sandclockAssistant/leave-status/leave-status.component';
 
 init({
   dsn: "https://1eff1162d9d54149a73b607071fe4a73@o206587.ingest.us.sentry.io/1456732"
@@ -60,7 +62,9 @@ export function HttpLoaderFactory(http: HttpClient) {
     NotifyComponent,
     TodayTaskComponent,
     SandclockAssistantComponent,
-    LastWeekTaskComponent
+    LastWeekTaskComponent,
+    LeavePlanComponent,
+    LeaveStatusComponent
   ],
   imports: [
     NgbModule,
