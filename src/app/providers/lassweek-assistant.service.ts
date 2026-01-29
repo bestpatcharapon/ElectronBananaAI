@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../../environments/environment';
+import { RouteActiveService } from '../route-active.service';
 const os = require('os');
 
 @Injectable({
@@ -9,7 +10,7 @@ const os = require('os');
 })
 export class LassweekAssistantService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private routeActiveService: RouteActiveService) { }
 
   private getMachineName(): string {
     let machineName = window.localStorage.getItem(AppConfig.environment + '_machine_name');
@@ -24,15 +25,9 @@ export class LassweekAssistantService {
   }
 
   getLastWeekTasks() {
-    const pastelToken =
-      window.localStorage.getItem(
-        AppConfig.environment + '_pastel_token'
-      );
+    const pastelToken = this.routeActiveService.userToken.value.auth_token;
 
-    const pastelEmail =
-      window.localStorage.getItem(
-        AppConfig.environment + '_email'
-      );
+    const pastelEmail = this.routeActiveService.userProfile.value.email;
 
     const machineName = this.getMachineName();
 
@@ -54,8 +49,8 @@ export class LassweekAssistantService {
   }
 
   getLastWeekTasksStream() {
-    const pastelToken = window.localStorage.getItem(AppConfig.environment + '_pastel_token');
-    const pastelEmail = window.localStorage.getItem(AppConfig.environment + '_email');
+    const pastelToken = this.routeActiveService.userToken.value.auth_token;
+    const pastelEmail = this.routeActiveService.userProfile.value.email;
     const machineName = this.getMachineName();
 
     console.log('Streaming Pastel Token:', pastelToken);
