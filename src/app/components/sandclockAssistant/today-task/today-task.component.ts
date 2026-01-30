@@ -9,6 +9,7 @@ import { TodayAssistantService } from '../../../providers/today-assistant.servic
 })
 export class TodayTaskComponent implements OnInit {
 
+  todayDate: string = '';
   taskText = 'Loading tasks...';
 
   constructor(
@@ -16,7 +17,18 @@ export class TodayTaskComponent implements OnInit {
     private todayAssistantService: TodayAssistantService
   ) { }
 
+  private setTodayDate() {
+    const today = new Date();
+
+    this.todayDate = today.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
   ngOnInit() {
+    this.setTodayDate();
     this.fetchTasks();
   }
   fetchTasks() {
