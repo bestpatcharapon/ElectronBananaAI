@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
-const { ipcRenderer } = require( "electron" );
+const { ipcRenderer } = require("electron");
 
 @Injectable()
 export class RouteActiveService {
@@ -14,6 +14,7 @@ export class RouteActiveService {
   idleTimeChoice = new BehaviorSubject<any>('');
   currentTrackingStatus = new BehaviorSubject<boolean>(false);
   selectedLeaveDate = new BehaviorSubject<Date | null>(null);
+  leaveResult = new BehaviorSubject<any>(null);
 
   constructor() { }
 

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../../route-active.service';
+import { LeaveplanAssistantService } from '../../../providers/leaveplan-assistant.service';
 
 @Component({
   selector: 'app-leave-plan',
@@ -23,7 +24,9 @@ export class LeavePlanComponent implements OnInit {
 
   yearRange: number[] = [];
 
-  constructor(private routeActiveService: RouteActiveService) { }
+  constructor(private routeActiveService: RouteActiveService,
+    private leaveplanAssistantService: LeaveplanAssistantService
+  ) { }
 
   ngOnInit(): void {
     this.currentYear = this.today.getFullYear();
@@ -153,12 +156,19 @@ export class LeavePlanComponent implements OnInit {
       return;
     }
 
-    console.log('Selected date:', this.selectedDate);
+    const yyyy = this.selectedDate.getFullYear();
+    const mm = String(this.selectedDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(this.selectedDate.getDate()).padStart(2, '0');
 
-    // ส่งวันที่ไปที่ Service
+    const formattedDate = `${yyyy}-${mm}-${dd}`;
+
+    // เก็บวันที่ที่เลือกไว้ใน RouteActiveService
     this.routeActiveService.selectedLeaveDate.next(this.selectedDate);
 
-    // เปลี่ยนไปหน้า Leave Status
+    // เก็บวันที่ส่ง formatted date เพื่อให้ leave-status ส่ง request
+    this.routeActiveService.leaveResult.next({ date: formattedDate });
+
+    // ไปหน้า leave-status
     this.routeActiveService.changeRoute('leave-status');
   }
 

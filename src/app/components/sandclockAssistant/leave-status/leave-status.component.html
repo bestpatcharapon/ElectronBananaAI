@@ -7,9 +7,7 @@
   </div>
 
   <div class="status-card">
-    <textarea
-      class="status-textarea"
-      readonly>
+    <textarea class="status-textarea" [(ngModel)]="statusText" placeholder="Leave status loading..." [readonly]="true">
     </textarea>
   </div>
 
