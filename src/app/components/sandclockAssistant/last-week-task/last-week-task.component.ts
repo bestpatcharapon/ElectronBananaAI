@@ -8,15 +8,42 @@ import { LassweekAssistantService } from '../../../providers/lassweek-assistant.
 })
 export class LastWeekTaskComponent implements OnInit {
 
+  weekRange: string = '';
   taskText = '';
   loading = false;
 
-  constructor( 
+  constructor(
     private routeActiveService: RouteActiveService,
     private pastelAssistantService: LassweekAssistantService
   ) { }
 
+  private setLastWeekRange() {
+    const today = new Date();
+
+    // วันจันทร์ของสัปดาห์นี้
+    const currentMonday = new Date(today);
+    const day = currentMonday.getDay(); // 0 = Sun, 1 = Mon
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    currentMonday.setDate(today.getDate() + diffToMonday);
+
+    // สัปดาห์ก่อน
+    const lastWeekMonday = new Date(currentMonday);
+    lastWeekMonday.setDate(currentMonday.getDate() - 7);
+
+    const lastWeekSunday = new Date(lastWeekMonday);
+    lastWeekSunday.setDate(lastWeekMonday.getDate() + 6);
+
+    const startDay = lastWeekMonday.getDate();
+    const endDay = lastWeekSunday.getDate();
+    const month = lastWeekSunday.toLocaleDateString('en-GB', { month: 'long' });
+    const year = lastWeekSunday.getFullYear();
+
+    this.weekRange = `${startDay}–${endDay} ${month} ${year}`;
+  }
+
+
   ngOnInit() {
+    this.setLastWeekRange();
     this.loadLastWeekTasks();
   }
 
