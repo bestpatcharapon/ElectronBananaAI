@@ -128,7 +128,6 @@ export class LoginComponent implements OnInit {
         if(token['warning']){
           this.showAlertLogin = true;
         } else {
-          window.localStorage.setItem(AppConfig.environment + '_pastel_token', token['auth_token']);
           this.routeActiveService.setUserToken(token);
           this.getProfile(token);
           //console.log('Pastel Token:', token);
@@ -178,7 +177,6 @@ export class LoginComponent implements OnInit {
     // this.loginPastel();
     this.mstoken = window.localStorage.getItem(AppConfig.environment + '_mstoken');
     this.myDataService.getPastelToken365(this.mstoken, machineName, true).subscribe(token => {
-      window.localStorage.setItem(AppConfig.environment + '_pastel_token', token['auth_token']);
       this.routeActiveService.setUserToken(token);
       this.getProfile(token);
     })
