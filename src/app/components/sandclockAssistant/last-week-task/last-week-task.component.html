@@ -1,20 +1,13 @@
 <div class="last-task-container">
 
-  <!-- Header -->
   <div class="header">
     <h2 class="title">Last Week's Tasks</h2>
     <span class="date">{{ weekRange }}</span>
   </div>
 
-  <!-- Content -->
-  <textarea
-    class="last-task-area"
-    placeholder="Loading data..."
-    [(ngModel)]="taskText"
-    [readonly]="true">
+  <textarea class="last-task-area" placeholder="task last week's work loading..." [(ngModel)]="taskText" [readonly]="true">
   </textarea>
 
-  <!-- Actions -->
   <div class="actions">
     <button class="btn-back" (click)="onBack()">Back</button>
   </div>
