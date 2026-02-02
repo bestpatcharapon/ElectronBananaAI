@@ -65,14 +65,15 @@
 
 .select-wrapper {
   position: relative;
-  width: 94px;
+  width: auto;
+  min-width: 94px;
   height: 28px;
 
   select {
     width: 100%;
     height: 100%;
     padding-left: 16px;
-    padding-right: 16px;
+    padding-right: 24px;
 
     border-radius: 6px;
     border: 1px solid #d9d9d9;
@@ -96,6 +97,9 @@
     font-size: 12px;
     color: #222;
     pointer-events: none;
+  }
+  :focus {
+    outline: none;
   }
 }
 
@@ -137,19 +141,19 @@
   font-style: italic;
   transition: all 0.2s;
 
-  &:not(.empty):not(.disabled):hover {
-    background: #FFF4EC;
+  &:not(.empty):not(.disabled):not(.selected):not(.today):hover {
+    background: #F2F2F2;
   }
 
   &.disabled {
-    color: #ccc;
+    color: #A0A0A0;
     cursor: not-allowed;
     font-style: normal;
   }
 
   &.today {
     background: #E6E6E6;
-    font-weight: 500;
+    font-weight: 700;
   }
 
   &.selected {
@@ -174,7 +178,7 @@
 .btn-back {
   width: 100%;
   height: 48px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -186,10 +190,6 @@
   border: none;
   color: #fff;
 
-  &:hover {
-    background: #E57520;
-  }
-
   &:active {
     transform: scale(0.98);
   }
@@ -199,10 +199,6 @@
   background: #fff;
   border: 1px solid #F6852C;
   color: #F6852C;
-
-  &:hover {
-    background: #FFF4EC;
-  }
 
   &:active {
     transform: scale(0.98);

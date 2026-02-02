@@ -40,7 +40,6 @@
 
   &:focus {
     outline: none;
-    border-color: #F6852C;
   }
 }
 
@@ -51,42 +50,34 @@
   gap: 12px;
 }
 
-.btn-primary {
+.btn-change-date {
   width: 100%;
   height: 48px;
   background: #F6852C;
   color: #FFFFFF;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
-
-  &:hover {
-    background: #E57520;
-  }
 
   &:active {
     transform: scale(0.98);
   }
 }
 
-.btn-secondary {
+.btn-back {
   width: 100%;
   height: 48px;
   background: #FFFFFF;
   color: #F6852C;
   border: 1px solid #F6852C;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
-
-  &:hover {
-    background: #FFF4EC;
-  }
 
   &:active {
     transform: scale(0.98);
