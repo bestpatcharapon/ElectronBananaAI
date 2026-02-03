@@ -10,25 +10,7 @@ export class TodayAssistantService {
 
   constructor(private http: HttpClient) { }
 
-  getTodayTasks(prompt: string) {
-    const azureDevOpsToken =
-      window.localStorage.getItem(
-        AppConfig.environment + '_azuredevops_token'
-      );
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Azure-Token': azureDevOpsToken || ''
-    });
-
-    return this.http.post<Object>(
-      `${AppConfig.assistant_url}/api/v1/ai/summary_azure_tasks`,
-      { prompt },
-      { headers }
-    );
-  }
-
-  getTodayTasksStream(prompt: string) {
+  getTodayTasksStream() {
     const azureDevOpsToken = window.localStorage.getItem(AppConfig.environment + '_azuredevops_token');
 
     return new Observable<string>((observer) => {
@@ -41,7 +23,7 @@ export class TodayAssistantService {
           'Content-Type': 'application/json',
           'Azure-Token': azureDevOpsToken || ''
         },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({}),
         signal
       }).then(async (response) => {
         if (!response.body) {
@@ -60,11 +42,6 @@ export class TodayAssistantService {
 
             const chunk = decoder.decode(value, { stream: true });
             buffer += chunk;
-
-            // Assuming Newline Delimited JSON or distinct JSON chunks
-            // We split by newlines (if NDJSON) or attempt to parse accumulated buffer
-            // Since the user showed a JSON object, it's likely SSE-style or NDJSON.
-            // Let's assume standard formatting where each JSON object might be separated or we try to parse.
 
             const lines = buffer.split('\n');
             buffer = lines.pop() || ''; // Keep the last incomplete part

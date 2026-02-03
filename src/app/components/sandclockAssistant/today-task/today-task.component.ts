@@ -10,7 +10,7 @@ import { TodayAssistantService } from '../../../providers/today-assistant.servic
 export class TodayTaskComponent implements OnInit {
 
   todayDate: string = '';
-  taskText = 'Loading tasks...';
+  taskText = '';
 
   constructor(
     private routeActiveService: RouteActiveService,
@@ -34,7 +34,7 @@ export class TodayTaskComponent implements OnInit {
   fetchTasks() {
     this.taskText = ''; // Clear predefined text
     this.todayAssistantService
-      .getTodayTasksStream('วันนี้ฉันมีงานอะไรบ้าง')
+      .getTodayTasksStream()
       .subscribe({
         next: (textChunk) => {
           this.taskText += textChunk;
@@ -50,7 +50,6 @@ export class TodayTaskComponent implements OnInit {
         }
       });
   }
-
 
   onBack() {
     this.routeActiveService.changeRoute('Assistant');
