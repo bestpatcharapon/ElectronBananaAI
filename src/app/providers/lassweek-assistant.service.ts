@@ -24,30 +24,6 @@ export class LassweekAssistantService {
     return machineName || 'Unknown';
   }
 
-  getLastWeekTasks() {
-    const pastelToken = this.routeActiveService.userToken.value.auth_token;
-
-    const pastelEmail = this.routeActiveService.userProfile.value.email;
-
-    const machineName = this.getMachineName();
-
-    console.log('Pastel Token:', pastelToken);
-    console.log('Pastel Email:', pastelEmail);
-    console.log('Machine Name:', machineName);
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Pastel-Token': pastelToken || '',
-      'Pastel-Email': pastelEmail || ''
-    });
-
-    return this.http.post<Object>(
-      `${AppConfig.assistant_url}/api/v1/ai/summary_lastweek_tasks`,
-      { machine_name: machineName },
-      { headers }
-    );
-  }
-
   getLastWeekTasksStream() {
     const pastelToken = this.routeActiveService.userToken.value.auth_token;
     const pastelEmail = this.routeActiveService.userProfile.value.email;

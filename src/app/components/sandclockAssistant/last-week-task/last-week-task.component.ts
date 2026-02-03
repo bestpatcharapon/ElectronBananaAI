@@ -20,13 +20,13 @@ export class LastWeekTaskComponent implements OnInit {
   private setLastWeekRange() {
     const today = new Date();
 
-    // วันจันทร์ของสัปดาห์นี้
+    // This week's Monday
     const currentMonday = new Date(today);
     const day = currentMonday.getDay(); // 0 = Sun, 1 = Mon
     const diffToMonday = day === 0 ? -6 : 1 - day;
     currentMonday.setDate(today.getDate() + diffToMonday);
 
-    // สัปดาห์ก่อน
+    // last week
     const lastWeekMonday = new Date(currentMonday);
     lastWeekMonday.setDate(currentMonday.getDate() - 7);
 
@@ -40,7 +40,6 @@ export class LastWeekTaskComponent implements OnInit {
 
     this.weekRange = `${startDay}–${endDay} ${month} ${year}`;
   }
-
 
   ngOnInit() {
     this.setLastWeekRange();
