@@ -10,28 +10,6 @@ export class LeaveplanAssistantService {
 
   constructor(private http: HttpClient) { }
 
-  checkLeave(date: string) {
-    const m365Token = localStorage.getItem(
-      AppConfig.environment + '_mstoken'
-    );
-
-    const azureToken = localStorage.getItem(
-      AppConfig.environment + '_azuredevops_token'
-    );
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'M365-Token': m365Token || '',
-      'Azure-Token': azureToken || ''
-    });
-
-    return this.http.post(
-      `${AppConfig.assistant_url}/api/v1/ai/check_leave_plan`,
-      { date },
-      { headers }
-    );
-  }
-
   checkLeaveStream(date: string): Observable<string> {
     const m365Token = localStorage.getItem(
       AppConfig.environment + '_mstoken'
