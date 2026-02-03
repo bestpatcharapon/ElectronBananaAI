@@ -19,10 +19,6 @@ export class LeaveplanAssistantService {
       AppConfig.environment + '_azuredevops_token'
     );
 
-    console.log('Streaming Leave Check - Date:', date);
-    console.log('Streaming Leave Check - M365 Token:', m365Token);
-    console.log('Streaming Leave Check - Azure Token:', azureToken);
-
     return new Observable<string>((observer) => {
       const controller = new AbortController();
       const signal = controller.signal;
