@@ -8,7 +8,7 @@ const os = require('os');
 @Injectable({
   providedIn: 'root'
 })
-export class LassweekAssistantService {
+export class LastweekAssistantService {
 
   constructor(private http: HttpClient, private routeActiveService: RouteActiveService) { }
 
@@ -28,10 +28,6 @@ export class LassweekAssistantService {
     const pastelToken = this.routeActiveService.userToken.value.auth_token;
     const pastelEmail = this.routeActiveService.userProfile.value.email;
     const machineName = this.getMachineName();
-
-    console.log('Streaming Pastel Token:', pastelToken);
-    console.log('Streaming Pastel Email:', pastelEmail);
-    console.log('Streaming Machine Name:', machineName);
 
     return new Observable<string>((observer) => {
       const controller = new AbortController();

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../../route-active.service';
-import { LassweekAssistantService } from '../../../providers/lassweek-assistant.service';
+import { LastweekAssistantService } from '../../../providers/lastweek-assistant.service';
 @Component({
   selector: 'app-last-week-task',
   templateUrl: './last-week-task.component.html',
@@ -14,7 +14,7 @@ export class LastWeekTaskComponent implements OnInit {
 
   constructor(
     private routeActiveService: RouteActiveService,
-    private pastelAssistantService: LassweekAssistantService
+    private pastelAssistantService: LastweekAssistantService
   ) { }
 
   private setLastWeekRange() {
