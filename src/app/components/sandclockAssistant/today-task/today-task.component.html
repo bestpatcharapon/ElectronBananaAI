@@ -5,12 +5,7 @@
     <span class="date">{{ todayDate }}</span>
   </div>
 
-  <textarea
-    class="today-task-area"
-    [(ngModel)]="taskText"
-    placeholder="Today work loading..." 
-    [readonly]="true">
-  </textarea>
+  <textarea class="today-task-area" [(ngModel)]="taskText" placeholder="Today work loading..." [readonly]="true"></textarea>
 
   <div class="actions">
     <button class="btn-back" (click)="onBack()">Back</button>
