@@ -47,7 +47,6 @@ export class LoginComponent implements OnInit {
     this.email = '';
     this.timeEntryArray = [];
 
-    window.localStorage.setItem(AppConfig.environment + '_machine_name', machineName);
     window.localStorage.setItem(AppConfig.environment + '_mstoken','');
     const refresh_token = window.localStorage.getItem(AppConfig.environment + '_refreshtoken');
     if(refresh_token != undefined && refresh_token != "") {
@@ -130,7 +129,6 @@ export class LoginComponent implements OnInit {
         } else {
           this.routeActiveService.setUserToken(token);
           this.getProfile(token);
-          //console.log('Pastel Token:', token);
         }
       }, e => {
         // Incorrect username or password
