@@ -10,6 +10,7 @@ export class LastWeekTaskComponent implements OnInit {
 
   weekRange: string = '';
   taskText = '';
+  placeholderText = 'Banana AI is processing your task...';
   loading = false;
 
   constructor(
@@ -49,20 +50,29 @@ export class LastWeekTaskComponent implements OnInit {
   loadLastWeekTasks() {
     this.loading = true;
     this.taskText = '';
+    this.placeholderText = 'Banana AI is processing your task...';
 
     this.pastelAssistantService.getLastWeekTasksStream()
       .subscribe({
         next: (textChunk) => {
-          this.taskText += textChunk;
-          this.loading = false;
+          if (textChunk === 'It may take time. Please wait...') {
+            this.placeholderText = textChunk;
+          } else if (textChunk === '') {
+            this.placeholderText = 'Banana AI is processing your task...';
+          } else {
+            this.placeholderText = '';
+            this.taskText += textChunk;
+          }
         },
         error: (err) => {
           console.error(err);
-          this.taskText = 'Failed to load last week tasks';
+          this.taskText = err;
+          this.placeholderText = '';
           this.loading = false;
         },
         complete: () => {
           this.loading = false;
+          this.placeholderText = '';
           if (!this.taskText) {
             this.taskText = 'No tasks found.';
           }

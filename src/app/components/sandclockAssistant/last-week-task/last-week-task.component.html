@@ -5,7 +5,7 @@
     <span class="date">{{ weekRange }}</span>
   </div>
 
-  <textarea class="last-task-area" placeholder="task last week's work loading..." [(ngModel)]="taskText" [readonly]="true">
+  <textarea class="last-task-area" [placeholder]="placeholderText" [(ngModel)]="taskText" [readonly]="true">
   </textarea>
 
   <div class="actions">
