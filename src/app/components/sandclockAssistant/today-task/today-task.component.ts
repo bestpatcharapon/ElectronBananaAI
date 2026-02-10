@@ -11,6 +11,7 @@ export class TodayTaskComponent implements OnInit {
 
   todayDate: string = '';
   taskText = '';
+  placeholderText = 'Banana AI is processing your task...';
 
   constructor(
     private routeActiveService: RouteActiveService,
@@ -32,18 +33,29 @@ export class TodayTaskComponent implements OnInit {
     this.fetchTasks();
   }
   fetchTasks() {
-    this.taskText = ''; // Clear predefined text
+    this.taskText = '';
+    this.placeholderText = 'Banana AI is processing your task...';
+
     this.todayAssistantService
       .getTodayTasksStream()
       .subscribe({
         next: (textChunk) => {
-          this.taskText += textChunk;
+          if (textChunk === 'It may take time. Please wait...') {
+            this.placeholderText = textChunk;
+          } else if (textChunk === '') {
+            this.placeholderText = 'Banana AI is processing your task...';
+          } else {
+            this.placeholderText = '';
+            this.taskText += textChunk;
+          }
         },
         error: (err) => {
           console.error(err);
-          this.taskText = 'Failed to load tasks';
+          this.taskText = err;
+          this.placeholderText = '';
         },
         complete: () => {
+          this.placeholderText = '';
           if (!this.taskText) {
             this.taskText = 'No tasks found.';
           }
