@@ -11,6 +11,7 @@ export class LeaveStatusComponent implements OnInit {
 
   leaveDate: Date | null = null;
   statusText = '';
+  placeholderText = 'Banana AI is processing your leave plan...';
   loading = false;
 
   constructor(
@@ -35,20 +36,29 @@ export class LeaveStatusComponent implements OnInit {
   loadLeaveStatus(date: string) {
     this.loading = true;
     this.statusText = '';
+    this.placeholderText = 'Banana AI is processing your leave plan...';
 
     this.leaveplanAssistantService.checkLeaveStream(date)
       .subscribe({
         next: (textChunk) => {
-          this.statusText += textChunk;
-          this.loading = false;
+          if (textChunk === 'It may take time. Please wait...') {
+            this.placeholderText = textChunk;
+          } else if (textChunk === '') {
+            this.placeholderText = 'Banana AI is processing your leave plan...';
+          } else {
+            this.placeholderText = '';
+            this.statusText += textChunk;
+          }
         },
         error: (err) => {
           console.error(err);
-          this.statusText = 'Failed to check leave status';
+          this.statusText = err;
+          this.placeholderText = '';
           this.loading = false;
         },
         complete: () => {
           this.loading = false;
+          this.placeholderText = '';
           if (!this.statusText) {
             this.statusText = 'No leave information available.';
           }
