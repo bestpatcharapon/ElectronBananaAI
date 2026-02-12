@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { RouteActiveService } from '../../../route-active.service';
 import { LeaveplanAssistantService } from '../../../providers/leaveplan-assistant.service';
 import { MarkdownService } from '../../../providers/markdown.service';
@@ -14,6 +15,7 @@ export class LeaveStatusComponent implements OnInit {
   statusText = '';
   placeholderText = 'Banana AI is processing your leave plan...';
   loading = false;
+  private taskSubscription?: Subscription;
 
   constructor(
     private routeActiveService: RouteActiveService,
@@ -22,12 +24,10 @@ export class LeaveStatusComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    // รับวันที่ที่เลือก
     this.routeActiveService.selectedLeaveDate.subscribe(date => {
       this.leaveDate = date;
     });
-
-    // รับข้อมูลจาก leave-plan และเริ่ม streaming
+    
     this.routeActiveService.leaveResult.subscribe(data => {
       if (data && data.date) {
         this.loadLeaveStatus(data.date);
@@ -40,7 +40,11 @@ export class LeaveStatusComponent implements OnInit {
     this.statusText = '';
     this.placeholderText = 'Banana AI is processing your leave plan...';
 
-    this.leaveplanAssistantService.checkLeaveStream(date)
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
+
+    this.taskSubscription = this.leaveplanAssistantService.checkLeaveStream(date)
       .subscribe({
         next: (textChunk) => {
           if (textChunk === 'It may take time. Please wait...') {
@@ -73,7 +77,17 @@ export class LeaveStatusComponent implements OnInit {
   }
 
   onBack() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+      this.taskSubscription = undefined;
+    }
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  ngOnDestroy() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
   }
 
   parseMarkdown(text: string): string {

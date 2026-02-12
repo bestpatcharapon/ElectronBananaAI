@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { RouteActiveService } from '../../../route-active.service';
 import { LastweekAssistantService } from '../../../providers/lastweek-assistant.service';
 import { MarkdownService } from '../../../providers/markdown.service';
@@ -7,12 +8,13 @@ import { MarkdownService } from '../../../providers/markdown.service';
   templateUrl: './last-week-task.component.html',
   styleUrls: ['./last-week-task.component.scss']
 })
-export class LastWeekTaskComponent implements OnInit {
+export class LastWeekTaskComponent implements OnInit, OnDestroy {
 
   weekRange: string = '';
   taskText = '';
   placeholderText = 'Banana AI is processing your task...';
   loading = false;
+  private taskSubscription?: Subscription;
 
   constructor(
     private routeActiveService: RouteActiveService,
@@ -25,7 +27,7 @@ export class LastWeekTaskComponent implements OnInit {
 
     // This week's Monday
     const currentMonday = new Date(today);
-    const day = currentMonday.getDay(); // 0 = Sun, 1 = Mon
+    const day = currentMonday.getDay();
     const diffToMonday = day === 0 ? -6 : 1 - day;
     currentMonday.setDate(today.getDate() + diffToMonday);
 
@@ -54,7 +56,11 @@ export class LastWeekTaskComponent implements OnInit {
     this.taskText = '';
     this.placeholderText = 'Banana AI is processing your task...';
 
-    this.pastelAssistantService.getLastWeekTasksStream()
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
+
+    this.taskSubscription = this.pastelAssistantService.getLastWeekTasksStream()
       .subscribe({
         next: (textChunk) => {
           if (textChunk === 'It may take time. Please wait...') {
@@ -83,7 +89,17 @@ export class LastWeekTaskComponent implements OnInit {
   }
 
   onBack() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+      this.taskSubscription = undefined;
+    }
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  ngOnDestroy() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
   }
 
   parseMarkdown(text: string): string {

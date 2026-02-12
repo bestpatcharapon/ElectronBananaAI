@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { RouteActiveService } from '../../../route-active.service';
 import { TodayAssistantService } from '../../../providers/today-assistant.service';
 import { MarkdownService } from '../../../providers/markdown.service';
@@ -8,11 +9,12 @@ import { MarkdownService } from '../../../providers/markdown.service';
   templateUrl: './today-task.component.html',
   styleUrls: ['./today-task.component.scss']
 })
-export class TodayTaskComponent implements OnInit {
+export class TodayTaskComponent implements OnInit, OnDestroy {
 
   todayDate: string = '';
   taskText = '';
   placeholderText = 'Banana AI is processing your task...';
+  private taskSubscription?: Subscription;
 
   constructor(
     private routeActiveService: RouteActiveService,
@@ -38,7 +40,11 @@ export class TodayTaskComponent implements OnInit {
     this.taskText = '';
     this.placeholderText = 'Banana AI is processing your task...';
 
-    this.todayAssistantService
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
+
+    this.taskSubscription = this.todayAssistantService
       .getTodayTasksStream()
       .subscribe({
         next: (textChunk) => {
@@ -66,7 +72,17 @@ export class TodayTaskComponent implements OnInit {
   }
 
   onBack() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+      this.taskSubscription = undefined;
+    }
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  ngOnDestroy() {
+    if (this.taskSubscription) {
+      this.taskSubscription.unsubscribe();
+    }
   }
 
   parseMarkdown(text: string): string {
