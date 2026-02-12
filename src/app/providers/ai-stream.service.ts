@@ -118,6 +118,13 @@ export class AiStreamService {
                                         }
                                     }
                                     observer.next(data.delta.text);
+                                } else if (data.type === 'content_block_stop') {
+                                    if (data.index === 0 || data.index === 1) {
+                                        observer.next('\n');
+                                    }
+                                } else if (data.type === 'error') {
+                                    console.error('Stream error:', data.error);
+                                    observer.next('\n\n Error: ' + data.error);
                                 }
                             } catch (e) {
                                 console.warn('Error parsing JSON chunk', e);

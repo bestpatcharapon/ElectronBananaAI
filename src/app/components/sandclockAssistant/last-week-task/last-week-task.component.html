@@ -5,8 +5,9 @@
     <span class="date">{{ weekRange }}</span>
   </div>
 
-  <textarea class="last-task-area" [placeholder]="placeholderText" [(ngModel)]="taskText" [readonly]="true">
-  </textarea>
+  <div class="last-task-area" [innerHTML]="taskText ? parseMarkdown(taskText) : ''"
+    [attr.data-placeholder]="placeholderText" [class.empty]="!taskText">
+  </div>
 
   <div class="actions">
     <button class="btn-back" (click)="onBack()">Back</button>

@@ -7,8 +7,9 @@
   </div>
 
   <div class="status-card">
-    <textarea class="status-textarea" [(ngModel)]="statusText" [placeholder]="placeholderText" [readonly]="true">
-    </textarea>
+    <div class="status-content" [innerHTML]="statusText ? parseMarkdown(statusText) : ''"
+      [attr.data-placeholder]="placeholderText" [class.empty]="!statusText">
+    </div>
   </div>
 
   <div class="actions">

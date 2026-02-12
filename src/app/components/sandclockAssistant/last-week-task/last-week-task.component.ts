@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../../route-active.service';
 import { LastweekAssistantService } from '../../../providers/lastweek-assistant.service';
+import { MarkdownService } from '../../../providers/markdown.service';
 @Component({
   selector: 'app-last-week-task',
   templateUrl: './last-week-task.component.html',
@@ -15,7 +16,8 @@ export class LastWeekTaskComponent implements OnInit {
 
   constructor(
     private routeActiveService: RouteActiveService,
-    private pastelAssistantService: LastweekAssistantService
+    private pastelAssistantService: LastweekAssistantService,
+    private markdownService: MarkdownService
   ) { }
 
   private setLastWeekRange() {
@@ -82,6 +84,10 @@ export class LastWeekTaskComponent implements OnInit {
 
   onBack() {
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  parseMarkdown(text: string): string {
+    return this.markdownService.parseMarkdown(text);
   }
 
 }

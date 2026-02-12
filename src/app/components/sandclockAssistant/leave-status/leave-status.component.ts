@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../../route-active.service';
 import { LeaveplanAssistantService } from '../../../providers/leaveplan-assistant.service';
+import { MarkdownService } from '../../../providers/markdown.service';
 
 @Component({
   selector: 'app-leave-status',
@@ -16,7 +17,8 @@ export class LeaveStatusComponent implements OnInit {
 
   constructor(
     private routeActiveService: RouteActiveService,
-    private leaveplanAssistantService: LeaveplanAssistantService
+    private leaveplanAssistantService: LeaveplanAssistantService,
+    private markdownService: MarkdownService
   ) { }
 
   ngOnInit() {
@@ -72,6 +74,10 @@ export class LeaveStatusComponent implements OnInit {
 
   onBack() {
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  parseMarkdown(text: string): string {
+    return this.markdownService.parseMarkdown(text);
   }
 
 }

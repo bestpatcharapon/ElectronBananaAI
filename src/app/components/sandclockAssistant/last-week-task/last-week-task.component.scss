@@ -38,11 +38,12 @@
   line-height: 1.4;
   font-family: 'Roboto', sans-serif;
   color: #2C2C2C;
-  resize: none;
   box-sizing: border-box;
   outline: none;
+  overflow-y: auto;
 
-  &::placeholder {
+  &.empty::before {
+    content: attr(data-placeholder);
     color: #BDBDBD;
   }
 }

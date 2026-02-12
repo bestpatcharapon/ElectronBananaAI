@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouteActiveService } from '../../../route-active.service';
 import { TodayAssistantService } from '../../../providers/today-assistant.service';
+import { MarkdownService } from '../../../providers/markdown.service';
 
 @Component({
   selector: 'app-today-task',
@@ -15,7 +16,8 @@ export class TodayTaskComponent implements OnInit {
 
   constructor(
     private routeActiveService: RouteActiveService,
-    private todayAssistantService: TodayAssistantService
+    private todayAssistantService: TodayAssistantService,
+    private markdownService: MarkdownService
   ) { }
 
   private setTodayDate() {
@@ -65,6 +67,10 @@ export class TodayTaskComponent implements OnInit {
 
   onBack() {
     this.routeActiveService.changeRoute('Assistant');
+  }
+
+  parseMarkdown(text: string): string {
+    return this.markdownService.parseMarkdown(text);
   }
 
 }
