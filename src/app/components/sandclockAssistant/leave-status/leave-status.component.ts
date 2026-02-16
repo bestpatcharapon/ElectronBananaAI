@@ -9,7 +9,7 @@ import { MarkdownService } from '../../../providers/markdown.service';
   templateUrl: './leave-status.component.html',
   styleUrls: ['./leave-status.component.scss']
 })
-export class LeaveStatusComponent implements OnInit {
+export class LeaveStatusComponent implements OnInit, OnDestroy {
 
   leaveDate: Date | null = null;
   statusText = '';
