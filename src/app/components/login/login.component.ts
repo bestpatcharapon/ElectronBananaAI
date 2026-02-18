@@ -15,7 +15,6 @@ import { AppConfig } from '../../../environments/environment';
 const TOKEN_ENDPOINT = 'https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/token';
 const AUTH_ENDPOINT ='https://login.microsoftonline.com/' + AppConfig.tenant_id + '/oauth2/v2.0/authorize?client_id=' + AppConfig.app_id + '&response_type=code&scope=' + AppConfig.scope + '&redirect_uri=' + AppConfig.redirect_uri;
 
-
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -74,7 +73,6 @@ export class LoginComponent implements OnInit {
 
     authenWin.webContents.on('did-redirect-navigation', async function(event, url) {
       if (url.indexOf("code=") >= 0) {
-        // Hide window immediately to prevent "Phishing" warning or blank page
         authenWin.hide(); 
         
         let params = url.split("code=");
@@ -89,11 +87,9 @@ export class LoginComponent implements OnInit {
         });
         const auth = await getClientCredentials();
         
-        // 1. Save Graph Token (Existing logic)
         window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
         window.localStorage.setItem(AppConfig.environment + '_refreshtoken', auth.refresh_token);
 
-        // 2. Request Azure DevOps Token using Refresh Token (New logic)
         try {
           const getAdoToken = oauth.client(axios.create(), {
             url: TOKEN_ENDPOINT,
@@ -119,7 +115,6 @@ export class LoginComponent implements OnInit {
       authenWin.close();
     });
     await authenWin.loadURL(AUTH_ENDPOINT);
-
 
     authenWin.on('close', (e) => {
       this.mstoken = window.localStorage.getItem(AppConfig.environment + '_mstoken');
@@ -154,7 +149,6 @@ export class LoginComponent implements OnInit {
     const auth = await getClientCredentials();
     window.localStorage.setItem(AppConfig.environment + '_mstoken', auth.access_token);
     
-    // Refresh Azure DevOps token as well
     try {
       const getAdoToken = oauth.client(axios.create(), {
         url: TOKEN_ENDPOINT,

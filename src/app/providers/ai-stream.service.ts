@@ -67,7 +67,7 @@ export class AiStreamService {
                 body: JSON.stringify(body),
                 signal
             }).then(async (response) => {
-                // Check HTTP status
+                
                 if (!response.ok) {
                     if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                     if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
@@ -95,24 +95,23 @@ export class AiStreamService {
                         buffer += chunk;
 
                         const lines = buffer.split('\n');
-                        buffer = lines.pop() || ''; // Keep the last incomplete part
+                        buffer = lines.pop() || '';
 
                         for (const line of lines) {
                             if (!line.trim()) continue;
                             try {
-                                // Remove "data: " prefix if it's SSE
+                                
                                 const cleanLine = line.replace(/^data: /, '').trim();
                                 if (cleanLine === '[DONE]') continue;
 
                                 const data = JSON.parse(cleanLine);
                                 if (data.type === 'content_block_delta' && data.delta && data.delta.text) {
-                                    // Clear timeout if we get the first chunk
+                                    
                                     if (!isFirstDataReceived) {
                                         if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                                         if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
                                         isFirstDataReceived = true;
 
-                                        // Clear the "please wait" message if shown
                                         if (hasShownWaiting) {
                                             observer.next('');
                                         }
@@ -138,8 +137,7 @@ export class AiStreamService {
                     handleError(err);
                 }
             }).catch(err => handleError(err));
-
-            //Cleanup when Observable is unsubscribed
+           
             return () => {
                 if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                 if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);

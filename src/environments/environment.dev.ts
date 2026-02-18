@@ -13,5 +13,5 @@ export const AppConfig = {
   redirect_uri: 'https://login.microsoftonline.com/common/oauth2/nativeclient',
   scope: 'https://graph.microsoft.com/.default offline_access',
   azureDevOpsScope: 'https://app.vssps.visualstudio.com/vso.work offline_access',
-  assistant_url: 'http://localhost:3000'
+  assistant_url: 'https://sixthly-nonadministrant-kinsley.ngrok-free.dev'
 };

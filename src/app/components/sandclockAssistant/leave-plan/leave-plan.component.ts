@@ -32,7 +32,6 @@ export class LeavePlanComponent implements OnInit {
     this.currentYear = this.today.getFullYear();
     this.currentMonth = this.today.getMonth();
 
-    //ช่วงปี
     const startYear = this.currentYear;
     const endYear = this.currentYear + 5;
 
@@ -53,7 +52,6 @@ export class LeavePlanComponent implements OnInit {
     const daysInMonth = lastDay.getDate();
 
     let firstDayOfWeek = firstDay.getDay();
-    // Monday = 0
     firstDayOfWeek = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
 
     this.calendarDays = [];
@@ -120,7 +118,6 @@ export class LeavePlanComponent implements OnInit {
 
     const date = new Date(this.currentYear, this.currentMonth, day);
 
-    // ตัดเวลาออก เพื่อเทียบแค่วันที่
     const today = new Date(
       this.today.getFullYear(),
       this.today.getMonth(),
@@ -162,13 +159,8 @@ export class LeavePlanComponent implements OnInit {
 
     const formattedDate = `${yyyy}-${mm}-${dd}`;
 
-    // เก็บวันที่ที่เลือกไว้ใน RouteActiveService
     this.routeActiveService.selectedLeaveDate.next(this.selectedDate);
-
-    // เก็บวันที่ส่ง formatted date เพื่อให้ leave-status ส่ง request
     this.routeActiveService.leaveResult.next({ date: formattedDate });
-
-    // ไปหน้า leave-status
     this.routeActiveService.changeRoute('leave-status');
   }
 

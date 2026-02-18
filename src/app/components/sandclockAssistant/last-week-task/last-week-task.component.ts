@@ -25,13 +25,11 @@ export class LastWeekTaskComponent implements OnInit, OnDestroy {
   private setLastWeekRange() {
     const today = new Date();
 
-    // This week's Monday
     const currentMonday = new Date(today);
     const day = currentMonday.getDay();
     const diffToMonday = day === 0 ? -6 : 1 - day;
     currentMonday.setDate(today.getDate() + diffToMonday);
 
-    // last week
     const lastWeekMonday = new Date(currentMonday);
     lastWeekMonday.setDate(currentMonday.getDate() - 7);
 
