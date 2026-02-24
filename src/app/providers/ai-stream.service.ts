@@ -67,12 +67,12 @@ export class AiStreamService {
                 body: JSON.stringify(body),
                 signal
             }).then(async (response) => {
-                
+
                 if (!response.ok) {
                     if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                     if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
                     console.error('Server responded with status:', response.status);
-                    observer.error('The server is not responding.');
+                    observer.error('⚠️ The server is not responding.');
                     return;
                 }
 
@@ -101,13 +101,22 @@ export class AiStreamService {
                         for (const line of lines) {
                             if (!line.trim()) continue;
                             try {
-                                
+
                                 const cleanLine = line.replace(/^data: /, '').trim();
                                 if (cleanLine === '[DONE]') continue;
 
                                 const data = JSON.parse(cleanLine);
+
+                                if (data.type === 'error' && data.error) {
+                                    if (softTimeoutId !== null) clearTimeout(softTimeoutId);
+                                    if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
+                                    console.error('AI API error:', data.error);
+                                    observer.error('⚠️ It is not possible to connect to the AI service at this time.');
+                                    return;
+                                }
+
                                 if (data.type === 'content_block_delta' && data.delta && data.delta.text) {
-                                    
+
                                     if (!isFirstDataReceived) {
                                         if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                                         if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
@@ -122,9 +131,6 @@ export class AiStreamService {
                                     if (data.index === 0 || data.index === 1) {
                                         observer.next('\n');
                                     }
-                                } else if (data.type === 'error') {
-                                    console.error('Stream error:', data.error);
-                                    observer.next('\n\n Error: ' + data.error);
                                 }
                             } catch (e) {
                                 console.warn('Error parsing JSON chunk', e);
@@ -138,7 +144,7 @@ export class AiStreamService {
                     handleError(err);
                 }
             }).catch(err => handleError(err));
-           
+
             return () => {
                 if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                 if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
