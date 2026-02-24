@@ -2,7 +2,7 @@
 
   <div class="header">
     <h2 class="title">Today's Tasks</h2>
-    <span class="date">{{ todayDate }}</span>
+    <span class="date">[{{ todayDate }}]</span>
   </div>
 
   <div class="today-task-area" [innerHTML]="taskText ? parseMarkdown(taskText) : ''"
