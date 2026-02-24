@@ -71,7 +71,8 @@ export class AiStreamService {
                 if (!response.ok) {
                     if (softTimeoutId !== null) clearTimeout(softTimeoutId);
                     if (hardTimeoutId !== null) clearTimeout(hardTimeoutId);
-                    observer.error(`Server error: ${response.status} ${response.statusText}`);
+                    console.error('Server responded with status:', response.status);
+                    observer.error('The server is not responding.');
                     return;
                 }
 
