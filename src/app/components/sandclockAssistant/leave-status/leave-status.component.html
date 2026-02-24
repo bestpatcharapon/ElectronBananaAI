@@ -6,10 +6,8 @@
     </h2>
   </div>
 
-  <div class="status-card">
-    <div class="status-content" [innerHTML]="statusText ? parseMarkdown(statusText) : ''"
-      [attr.data-placeholder]="placeholderText" [class.empty]="!statusText">
-    </div>
+  <div class="status-content" [innerHTML]="statusText ? parseMarkdown(statusText) : ''"
+    [attr.data-placeholder]="placeholderText" [class.empty]="!statusText">
   </div>
 
   <div class="actions">
