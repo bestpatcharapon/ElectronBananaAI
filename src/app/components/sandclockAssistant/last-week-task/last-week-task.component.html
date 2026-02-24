@@ -2,7 +2,7 @@
 
   <div class="header">
     <h2 class="title">Last Week's Tasks</h2>
-    <span class="date">{{ weekRange }}</span>
+    <span class="date">[{{ weekRange }}]</span>
   </div>
 
   <div class="last-task-area" [innerHTML]="taskText ? parseMarkdown(taskText) : ''"
