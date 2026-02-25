@@ -16,7 +16,9 @@ export class LeaveStatusComponent implements OnInit, OnDestroy {
   placeholderText = 'Banana AI is processing your leave plan...';
   loading = false;
   private taskSubscription?: Subscription;
-
+  private leaveDateSubscription?: Subscription;
+  private leaveResultSubscription?: Subscription;
+ 
   constructor(
     private routeActiveService: RouteActiveService,
     private leaveplanAssistantService: LeaveplanAssistantService,
@@ -24,12 +26,13 @@ export class LeaveStatusComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-    this.routeActiveService.selectedLeaveDate.subscribe(date => {
+    this.leaveDateSubscription = this.routeActiveService.selectedLeaveDate.subscribe(date => {
       this.leaveDate = date;
     });
-    
-    this.routeActiveService.leaveResult.subscribe(data => {
+ 
+    this.leaveResultSubscription = this.routeActiveService.leaveResult.subscribe(data => {
       if (data && data.date) {
+        this.routeActiveService.leaveResult.next(null);
         this.loadLeaveStatus(data.date);
       }
     });
@@ -87,6 +90,12 @@ export class LeaveStatusComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.taskSubscription) {
       this.taskSubscription.unsubscribe();
+    }
+    if (this.leaveDateSubscription) {
+      this.leaveDateSubscription.unsubscribe();
+    }
+    if (this.leaveResultSubscription) {
+      this.leaveResultSubscription.unsubscribe();
     }
   }
 
