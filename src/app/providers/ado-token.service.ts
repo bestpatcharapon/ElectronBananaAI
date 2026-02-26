@@ -12,7 +12,7 @@ const TOKEN_ENDPOINT = 'https://login.microsoftonline.com/' + AppConfig.tenant_i
 })
 export class AdoTokenService implements OnDestroy {
 
-    private readonly REFRESH_INTERVAL_MS = 1 * 60 * 1000;
+    private readonly REFRESH_INTERVAL_MS = 45 * 60 * 1000;
 
     private refreshTimer: ReturnType<typeof setInterval> | null = null;
     private isRefreshing = false;
