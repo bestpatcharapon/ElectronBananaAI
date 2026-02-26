@@ -1,4 +1,5 @@
 import { User } from '../../model/user';
+import { AdoTokenService } from '../../providers/ado-token.service';
 import { RouteActiveService } from '../../route-active.service';
 import { MyDataService } from '../../providers/my_data.service';
 import { Component, OnInit } from '@angular/core';
@@ -31,7 +32,7 @@ export class LoginComponent implements OnInit {
   email: string;
   hasLocalEmail: boolean;
 
-  constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService) {
+  constructor(private router: Router, private myDataService: MyDataService, private routeActiveService: RouteActiveService, private tokenService: AdoTokenService) {
   }
 
   async ngOnInit() {
@@ -185,6 +186,9 @@ export class LoginComponent implements OnInit {
     this.myDataService.getTitleName365(this.mstoken).subscribe(resp => {
       this.routeActiveService.setUserProfile(resp);
       window.localStorage.setItem(AppConfig.environment + '_email', this.routeActiveService.userProfile.value.email);
+
+      this.tokenService.startAutoRefresh();
+
       this.toSync();
     }, e => {
       this.loading = false;

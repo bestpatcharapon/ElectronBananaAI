@@ -19,8 +19,8 @@ export class TodayAssistantService {
         'Azure-Token': azureDevOpsToken || ''
       },
       body: {},
-      softTimeoutMs: 5000,
-      hardTimeoutMs: 10000
+      softTimeoutMs: 10000,
+      hardTimeoutMs: 30000
     });
   }
 }

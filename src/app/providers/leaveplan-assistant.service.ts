@@ -21,8 +21,8 @@ export class LeaveplanAssistantService {
         'Azure-Token': azureToken || ''
       },
       body: { date },
-      softTimeoutMs: 5000,
-      hardTimeoutMs: 10000
+      softTimeoutMs: 10000,
+      hardTimeoutMs: 30000
     });
   }
 }

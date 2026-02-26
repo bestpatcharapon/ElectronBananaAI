@@ -21,8 +21,8 @@ export class AiStreamService {
             url,
             headers = {},
             body = {},
-            softTimeoutMs = 5000,
-            hardTimeoutMs = 10000
+            softTimeoutMs = 10000,
+            hardTimeoutMs = 30000
         } = config;
 
         return new Observable<string>((observer) => {
