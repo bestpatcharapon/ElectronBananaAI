@@ -11,6 +11,9 @@
     "typeRoots": [
       "node_modules/@types"
     ],
+    "types": [
+      "node"
+    ],
     "lib": [
       "es2017",
       "es2016",
@@ -20,7 +23,8 @@
   },
   "include": [
     "main.ts",
-    "src/**/*"
+    "src/**/*",
+    "playwright.config.ts"
   ],
   "exclude": [
     "node_modules"
